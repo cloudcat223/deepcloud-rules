@@ -52,11 +52,15 @@ function buildIndex() {
         } catch {}
       }
 
+      const isDeepApp = ruleData.kind === 'DeepApp' && ruleData.app && typeof ruleData.app === 'object';
       const id = `${cat.name}:${slug}`;
-      const title = ruleData.title || ruleData.name || slug;
-      const author = ruleData.author || metaData.author || '社区贡献';
-      const version = String(ruleData.version ?? metaData.version ?? '1.0.0');
-      const description = metaData.description || ruleData.find_rule ? `海阔视界 ${title} 规则` : 'DeepCloud 社区规则';
+      const title = ruleData.title || ruleData.name || (isDeepApp ? ruleData.app.name : '') || slug;
+      const author = ruleData.author || (isDeepApp ? ruleData.app.author : '') || metaData.author || '社区贡献';
+      const version = String(ruleData.version ?? (isDeepApp ? ruleData.app.version : undefined) ?? metaData.version ?? '1.0.0');
+      const description =
+        metaData.description ||
+        (isDeepApp ? ruleData.app.description : '') ||
+        (ruleData.find_rule ? `海阔视界 ${title} 规则` : 'DeepCloud 社区规则');
 
       const ruleItem = {
         id,
@@ -68,7 +72,8 @@ function buildIndex() {
         description,
         icon: metaData.icon || undefined,
         sourceType: 'community',
-        assetKind: cat.name === 'crawler' ? 'scraper_spec' : 'hiker_rule',
+        assetKind: isDeepApp ? 'deep_app' : (cat.name === 'crawler' ? 'scraper_spec' : 'hiker_rule'),
+        engine: isDeepApp ? 'deep-dsl-v1' : undefined,
         ruleUrl: `${REPO_RAW_BASE}/rules/${cat.name}/${slug}/rule.json`,
         updatedAt: metaData.updatedAt || new Date().toISOString().split('T')[0],
         installStatus: 'available',

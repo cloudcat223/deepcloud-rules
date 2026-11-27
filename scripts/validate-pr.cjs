@@ -66,10 +66,11 @@ function scanRules() {
         continue;
       }
 
-      // 2. 必填属性检查
-      const title = ruleData.title || ruleData.name;
+      // 2. 必填属性检查（兼容存量 Hiker 规则与新一代 DeepPage DSL v1 DeepApp）
+      const isDeepApp = ruleData.kind === 'DeepApp' && ruleData.app && typeof ruleData.app === 'object';
+      const title = ruleData.title || ruleData.name || (isDeepApp ? ruleData.app.name : '');
       if (!title) {
-        issues.push(`[${cat.name}/${slug}] rule.json 缺失必填字段 title`);
+        issues.push(`[${cat.name}/${slug}] rule.json 缺失必填字段 title (或 app.name)`);
         continue;
       }
 
@@ -89,8 +90,8 @@ function scanRules() {
           category: cat.name,
           slug,
           title,
-          author: ruleData.author || '社区贡献',
-          version: ruleData.version ?? '1.0.0',
+          author: ruleData.author || (isDeepApp ? ruleData.app.author : '') || '社区贡献',
+          version: ruleData.version ?? (isDeepApp ? ruleData.app.version : undefined) ?? '1.0.0',
         });
       }
     }

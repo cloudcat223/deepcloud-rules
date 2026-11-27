@@ -1,0 +1,12 @@
+{
+  "id": "hot-trends-board",
+  "name": "全网热搜风向标",
+  "title": "全网热搜风向标",
+  "category": "tool",
+  "engine": "deep-dsl-v1",
+  "version": 1,
+  "author": "DeepCloud Community",
+  "description": "可独立打开浏览亦可作为搜索页动态榜单供词扩展的 DeepPage DSL v1 发现组件（涵盖热播剧集、口碑电影、高分动漫、海外剧集与热播综艺实时榜单，点击条目直达全网聚合搜索）",
+  "tags": ["热门榜单", "发现组件", "SearchDiscovery", "DeepDSL"],
+  "updatedAt": "2026-11-28"
+}

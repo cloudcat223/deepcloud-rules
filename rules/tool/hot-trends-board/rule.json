@@ -1,0 +1,218 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "hot-trends-board",
+    "name": "全网热搜风向标",
+    "author": "DeepCloud Community",
+    "version": 1,
+    "entryPage": "home",
+    "description": "独立热搜榜单与搜索发现供词小程序组件：提供热播影视、口碑电影、高分动漫、海外热剧与综艺实时风向标，既可单独打开浏览，也可自动为搜索页供词，点击条目直达全网聚合检索。"
+  },
+  "styleRecipe": {
+    "preset": "cinema",
+    "heroVariant": "cinema-bleed",
+    "cardVariant": "poster",
+    "filterVariant": "glass",
+    "sectionHeaderVariant": "minimal-clean",
+    "episodeVariant": "soft",
+    "density": "default"
+  },
+  "roles": ["search-discovery", "trending-provider"],
+  "exports": {
+    "pipelines": {
+      "fetchTrending": {
+        "description": "多维实时公开榜单与搜索推荐词导出接口（供主客户端搜索页热榜与右侧伴随热搜消费）"
+      }
+    }
+  },
+  "pipelines": {
+    "fetchHome": {
+      "description": "按频道拉取实时公开热门影视与动漫榜",
+      "cacheTtlMs": 180000,
+      "steps": [
+        {
+          "op": "http",
+          "method": "GET",
+          "urls": [
+            "https://m.douban.com/rexxar/api/v2/subject_collection/${state.category}/items?start=0&count=18"
+          ],
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
+            "Referer": "https://m.douban.com/"
+          }
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.subject_collection_items[*]",
+          "fields": {
+            "id": "id",
+            "title": "title | trim",
+            "cover": "pic.large || pic.normal | resolveUrl",
+            "banner": "pic.large || pic.normal | resolveUrl",
+            "badge": "episodes_info || year | trim",
+            "subtitle": "card_subtitle | trim",
+            "description": "comment || card_subtitle | trim",
+            "rating": "rating.value | toNumber",
+            "year": "year"
+          }
+        }
+      ]
+    },
+    "fetchTrending": {
+      "description": "并发拉取多榜实时热搜风向标与推荐词",
+      "cacheTtlMs": 180000,
+      "steps": [
+        {
+          "op": "federate",
+          "mode": "discovery",
+          "concurrency": 4,
+          "timeoutMs": 3200,
+          "safeFilter": true,
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
+            "Referer": "https://m.douban.com/"
+          },
+          "sources": [
+            {
+              "id": "tv_hot",
+              "label": "热播剧集榜",
+              "icon": "movie",
+              "color": "#EF4444",
+              "urls": [
+                "https://m.douban.com/rexxar/api/v2/subject_collection/tv_hot/items?start=0&count=10"
+              ]
+            },
+            {
+              "id": "tv_animation",
+              "label": "高分动漫榜",
+              "icon": "animation",
+              "color": "#FF6B35",
+              "urls": [
+                "https://m.douban.com/rexxar/api/v2/subject_collection/tv_animation/items?start=0&count=10"
+              ]
+            },
+            {
+              "id": "movie_hot_gaia",
+              "label": "口碑电影榜",
+              "icon": "movie",
+              "color": "#10B981",
+              "urls": [
+                "https://m.douban.com/rexxar/api/v2/subject_collection/movie_hot_gaia/items?start=0&count=10"
+              ]
+            },
+            {
+              "id": "tv_american",
+              "label": "海外剧集榜",
+              "icon": "tv",
+              "color": "#6366F1",
+              "urls": [
+                "https://m.douban.com/rexxar/api/v2/subject_collection/tv_american/items?start=0&count=10"
+              ]
+            }
+          ],
+          "extract": {
+            "root": "$.subject_collection_items[*]",
+            "fields": {
+              "id": "id",
+              "title": "title | trim",
+              "sub": "card_subtitle | trim",
+              "tag": "episodes_info || type | trim",
+              "score": "rating.value",
+              "hot": "year | trim",
+              "cover": "pic.large || pic.normal | resolveUrl"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "全网热搜风向标",
+      "targets": ["desktop", "mobile"],
+      "state": {
+        "category": "tv_hot",
+        "items": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHome",
+          "assignTo": "state.items"
+        }
+      ],
+      "root": {
+        "id": "trends_home_page",
+        "type": "Page",
+        "children": [
+          {
+            "id": "trends_channel_bar",
+            "type": "FilterBar",
+            "variant": "pill",
+            "props": {
+              "activeValue": "${state.category}",
+              "options": [
+                { "label": "热播剧集", "value": "tv_hot" },
+                { "label": "口碑电影", "value": "movie_hot_gaia" },
+                { "label": "高分动漫", "value": "tv_animation" },
+                { "label": "海外剧集", "value": "tv_american" },
+                { "label": "热播综艺", "value": "tv_variety_show" }
+              ]
+            },
+            "onChange": [
+              {
+                "type": "setState",
+                "patch": {
+                  "category": "${event.value}"
+                }
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "fetchHome",
+                "assignTo": "state.items"
+              }
+            ]
+          },
+          {
+            "id": "trends_hero_banner",
+            "type": "HeroBanner",
+            "variant": "cinema-bleed",
+            "bind": "${state.items}",
+            "onClick": [
+              {
+                "type": "openSearch",
+                "keyword": "${item.title}"
+              }
+            ]
+          },
+          {
+            "id": "trends_grid",
+            "type": "Grid",
+            "props": {
+              "columns": {
+                "desktop": 6,
+                "mobile": 3,
+                "tv": 6
+              },
+              "gap": 16
+            },
+            "bind": "${state.items}",
+            "itemTemplate": {
+              "id": "trends_card",
+              "type": "MediaCard",
+              "variant": "poster",
+              "onClick": [
+                {
+                  "type": "openSearch",
+                  "keyword": "${item.title}"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

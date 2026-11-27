@@ -3,11 +3,100 @@
   "isRule": true,
   "sourceType": "import_command",
   "type": "rule_interface",
-  "title": "海阔视界云简搜索引擎 (128条)",
+  "title": "海阔视界云简搜索引擎 (全集离线版)",
   "targetRule": "云盘君.简",
   "importCode": "$.require('import?rule='+\"云盘君.简\")(input)",
-  "rawInput": "海阔视界云简搜索引擎，共「128」条，复制整条口令打开软件就会自动导入$云5oooole/tht5$b",
-  "fullText": "海阔视界云简搜索引擎，共「128」条，复制整条口令打开软件就会自动导入$云5oooole/tht5$b@import=js:$.require('import?rule='+\"云盘君.简\")(input)",
+  "rawInput": "海阔视界云简搜索引擎，共「21」条，已包含完整脱机规则，一键自动导入$W3sibmFtZSI6IuWwj+S6kSIsInBhZ2UiOnRydWV9LHsibmFtZSI6Iua3t+WQiOebmCIsInBhZ2UiOnRydWV9LHsibmFtZSI6Iui1hOa6kOW4riIsInBhZ2UiOnRydWV9LHsibmFtZSI6IuS6keebmOi1hOa6kCIsInBhZ2UiOnRydWV9LHsibmFtZSI6IlVQ5LqR5pCcIiwicGFnZSI6dHJ1ZX0seyJuYW1lIjoi54yr54u455uY5pCcIiwicGFnZSI6ZmFsc2V9LHsibmFtZSI6IuaYk+aQnCIsInBhZ2UiOnRydWUsInJlZ2lzdGVyVXJsIjoiaHR0cHM6Ly95aXNvLmZ1biJ9LHsibmFtZSI6IuWwj+e6uOadoSIsInBhZ2UiOmZhbHNlfSx7Im5hbWUiOiLnjqnlgbblk6Xlk6UiLCJwYWdlIjp0cnVlLCJiYXNpY1VybCI6Imh0dHA6Ly93b2dnLnh5eiJ9LHsibmFtZSI6IumYv+mHjOS6keebmOe9kSIsInBhZ2UiOnRydWUsImJhc2ljVXJsIjoiaHR0cHM6Ly93d3cuYWx5cHcuY24ifSx7Im5hbWUiOiLlnJ/mi6jpvKAiLCJwYWdlIjpmYWxzZX0seyJuYW1lIjoi6Zi/6YeM5pCcIiwicGFnZSI6dHJ1ZX0seyJuYW1lIjoi5LqR55uY5YiG5Lqr56S+IiwicGFnZSI6ZmFsc2V9LHsibmFtZSI6IuebmOaQnCIsInBhZ2UiOnRydWV9LHsibmFtZSI6IkRPVljmkJwiLCJwYWdlIjpmYWxzZX0seyJuYW1lIjoi5b+F5bqUIiwicGFnZSI6dHJ1ZX0seyJuYW1lIjoiQ0NPRiIsInBhZ2UiOnRydWV9LHsibmFtZSI6IumYv+mHjOWwj+ermSIsInBhZ2UiOnRydWV9LHsibmFtZSI6IuS6keebmOWIhuS6q+ekvuWMuiIsInBhZ2UiOnRydWV9LHsibmFtZSI6IueIseeci+e+juWJpyIsInBhZ2UiOnRydWV9LHsibmFtZSI6IuWlh+WmmeaQnOe0oiIsInBhZ2UiOnRydWV9XQ==$b",
+  "fullText": "海阔视界云简搜索引擎，共「21」条，已包含完整脱机规则，一键自动导入$W3sibmFtZSI6IuWwj+S6kSIsInBhZ2UiOnRydWV9LHsibmFtZSI6Iua3t+WQiOebmCIsInBhZ2UiOnRydWV9LHsibmFtZSI6Iui1hOa6kOW4riIsInBhZ2UiOnRydWV9LHsibmFtZSI6IuS6keebmOi1hOa6kCIsInBhZ2UiOnRydWV9LHsibmFtZSI6IlVQ5LqR5pCcIiwicGFnZSI6dHJ1ZX0seyJuYW1lIjoi54yr54u455uY5pCcIiwicGFnZSI6ZmFsc2V9LHsibmFtZSI6IuaYk+aQnCIsInBhZ2UiOnRydWUsInJlZ2lzdGVyVXJsIjoiaHR0cHM6Ly95aXNvLmZ1biJ9LHsibmFtZSI6IuWwj+e6uOadoSIsInBhZ2UiOmZhbHNlfSx7Im5hbWUiOiLnjqnlgbblk6Xlk6UiLCJwYWdlIjp0cnVlLCJiYXNpY1VybCI6Imh0dHA6Ly93b2dnLnh5eiJ9LHsibmFtZSI6IumYv+mHjOS6keebmOe9kSIsInBhZ2UiOnRydWUsImJhc2ljVXJsIjoiaHR0cHM6Ly93d3cuYWx5cHcuY24ifSx7Im5hbWUiOiLlnJ/mi6jpvKAiLCJwYWdlIjpmYWxzZX0seyJuYW1lIjoi6Zi/6YeM5pCcIiwicGFnZSI6dHJ1ZX0seyJuYW1lIjoi5LqR55uY5YiG5Lqr56S+IiwicGFnZSI6ZmFsc2V9LHsibmFtZSI6IuebmOaQnCIsInBhZ2UiOnRydWV9LHsibmFtZSI6IkRPVljmkJwiLCJwYWdlIjpmYWxzZX0seyJuYW1lIjoi5b+F5bqUIiwicGFnZSI6dHJ1ZX0seyJuYW1lIjoiQ0NPRiIsInBhZ2UiOnRydWV9LHsibmFtZSI6IumYv+mHjOWwj+ermSIsInBhZ2UiOnRydWV9LHsibmFtZSI6IuS6keebmOWIhuS6q+ekvuWMuiIsInBhZ2UiOnRydWV9LHsibmFtZSI6IueIseeci+e+juWJpyIsInBhZ2UiOnRydWV9LHsibmFtZSI6IuWlh+WmmeaQnOe0oiIsInBhZ2UiOnRydWV9XQ==$b@import=js:$.require('import?rule='+\"云盘君.简\")(input)",
   "isTargetRuleInstalled": true,
-  "actualTargetRule": "云盘君.简"
+  "actualTargetRule": "云盘君.简",
+  "subRules": [
+    {
+      "name": "小云",
+      "page": true
+    },
+    {
+      "name": "混合盘",
+      "page": true
+    },
+    {
+      "name": "资源帮",
+      "page": true
+    },
+    {
+      "name": "云盘资源",
+      "page": true
+    },
+    {
+      "name": "UP云搜",
+      "page": true
+    },
+    {
+      "name": "猫狸盘搜",
+      "page": false
+    },
+    {
+      "name": "易搜",
+      "page": true,
+      "registerUrl": "https://yiso.fun"
+    },
+    {
+      "name": "小纸条",
+      "page": false
+    },
+    {
+      "name": "玩偶哥哥",
+      "page": true,
+      "basicUrl": "http://wogg.xyz"
+    },
+    {
+      "name": "阿里云盘网",
+      "page": true,
+      "basicUrl": "https://www.alypw.cn"
+    },
+    {
+      "name": "土拨鼠",
+      "page": false
+    },
+    {
+      "name": "阿里搜",
+      "page": true
+    },
+    {
+      "name": "云盘分享社",
+      "page": false
+    },
+    {
+      "name": "盘搜",
+      "page": true
+    },
+    {
+      "name": "DOVX搜",
+      "page": false
+    },
+    {
+      "name": "必应",
+      "page": true
+    },
+    {
+      "name": "CCOF",
+      "page": true
+    },
+    {
+      "name": "阿里小站",
+      "page": true
+    },
+    {
+      "name": "云盘分享社区",
+      "page": true
+    },
+    {
+      "name": "爱看美剧",
+      "page": true
+    },
+    {
+      "name": "奇妙搜索",
+      "page": true
+    }
+  ]
 }

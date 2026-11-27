@@ -1,0 +1,530 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "ysc-vod-matrix",
+    "name": "影视仓多源直连矩阵",
+    "author": "Lightconer & DeepCloud",
+    "version": 3,
+    "entryPage": "home",
+    "description": "基于十仓与 80+ 二级子仓穿透实测精选的 11 路高速 M3U8 直连聚合影院（流式首包秒出、死源熔断对冲、11 大频道精准分类与静默竞速播放）"
+  },
+  "styleRecipe": {
+    "preset": "cinema",
+    "heroVariant": "cinema-bleed",
+    "cardVariant": "poster",
+    "filterVariant": "glass",
+    "sectionHeaderVariant": "minimal-clean",
+    "episodeVariant": "soft",
+    "density": "default"
+  },
+  "roles": ["searchable-source"],
+  "exports": {
+    "pipelines": {
+      "search": {
+        "description": "十仓 11 路高速直连源并发流式聚合搜索与自动故障熔断接口"
+      }
+    }
+  },
+  "pipelines": {
+    "fetchHome": {
+      "description": "11 路实测存活直连源按响应速度分级并发拉取（600ms 首包流式上屏，后台静默补全多源候选流）",
+      "cacheTtlMs": 120000,
+      "steps": [
+        {
+          "op": "federate",
+          "mode": "list",
+          "category": "${state.category}",
+          "concurrency": 10,
+          "timeoutMs": 2600,
+          "requirePlayable": true,
+          "headers": {
+            "User-Agent": "okhttp/4.12.0"
+          },
+          "sources": [
+            {
+              "id": "hhzy",
+              "categoryMap": { "": "", "1": "2", "2": "1", "3": "27", "4": "17", "38": "38", "28": "16", "6": "9", "7": "11", "8": "10", "9": "12" },
+              "urls": [
+                "https://hhzyapi.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
+              ]
+            },
+            {
+              "id": "zy360",
+              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "38": "46", "28": "27", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "urls": [
+                "https://360zy.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
+              ]
+            },
+            {
+              "id": "hnzy",
+              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "28": "20", "6": "5", "7": "6", "8": "7", "9": "8" },
+              "urls": [
+                "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}",
+                "https://www.hongniuzy3.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
+              ]
+            },
+            {
+              "id": "wjzy",
+              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "urls": [
+                "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}",
+                "https://api.wujinapi.net/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
+              ]
+            },
+            {
+              "id": "ffzy",
+              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "38": "36", "28": "20", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "urls": [
+                "http://ffzy.tv/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
+              ]
+            },
+            {
+              "id": "sdzy",
+              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "38": "36", "28": "20", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "urls": [
+                "http://sdzyapi.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
+              ]
+            },
+            {
+              "id": "bdzy",
+              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "28": "21", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "urls": [
+                "https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
+              ]
+            },
+            {
+              "id": "yyzy",
+              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "6": "5", "7": "6", "8": "7", "9": "8" },
+              "urls": [
+                "https://api.yyzy-tv.vip/inc/apijson.php?ac=videolist&pg=${state.page}&t=${source.category}"
+              ]
+            },
+            {
+              "id": "bfzy",
+              "categoryMap": { "": "", "1": "20", "2": "30", "3": "45", "4": "39", "38": "58", "28": "28", "6": "21", "7": "22", "8": "25", "9": "24" },
+              "urls": [
+                "https://app.bfzyapi.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
+              ]
+            },
+            {
+              "id": "tyzy",
+              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "28": "20", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "urls": [
+                "http://tyyszy.com/api.php/provide/vod?ac=videolist&pg=${state.page}&t=${source.category}"
+              ]
+            },
+            {
+              "id": "lzizy",
+              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "38": "36", "28": "20", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "urls": [
+                "https://lzizy1.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
+              ]
+            }
+          ],
+          "extract": {
+            "root": "$.list[*]",
+            "fields": {
+              "id": "vod_id",
+              "title": "vod_name | trim",
+              "cover": "vod_pic | resolveUrl",
+              "banner": "vod_pic_slide || vod_pic | resolveUrl",
+              "badge": "vod_remarks || type_name | trim",
+              "typeName": "type_name | trim",
+              "rating": "vod_score | toNumber",
+              "subtitle": "vod_actor || vod_director || type_name | trim",
+              "description": "vod_blurb || vod_content | regex('([^<>]+)', 1) | trim",
+              "year": "vod_year",
+              "region": "vod_area",
+              "playFrom": "vod_play_from",
+              "playUrl": "vod_play_url"
+            }
+          }
+        }
+      ]
+    },
+    "search": {
+      "description": "11 路直连源全网并发流式聚合搜索（首包秒出、同名去重、多线直连合一与相关性排序）",
+      "cacheTtlMs": 60000,
+      "steps": [
+        {
+          "op": "federate",
+          "mode": "search",
+          "keyword": "${params.keyword}",
+          "concurrency": 10,
+          "timeoutMs": 2800,
+          "requirePlayable": true,
+          "headers": {
+            "User-Agent": "okhttp/4.12.0"
+          },
+          "sources": [
+            { "id": "hhzy", "urls": ["https://hhzyapi.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
+            { "id": "zy360", "urls": ["https://360zy.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
+            {
+              "id": "hnzy",
+              "urls": [
+                "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1",
+                "https://www.hongniuzy3.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "wjzy",
+              "urls": [
+                "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1",
+                "https://api.wujinapi.net/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"
+              ]
+            },
+            { "id": "ffzy", "urls": ["http://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
+            { "id": "sdzy", "urls": ["http://sdzyapi.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
+            { "id": "bdzy", "urls": ["https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
+            { "id": "yyzy", "urls": ["https://api.yyzy-tv.vip/inc/apijson.php?ac=videolist&wd=${params.keyword}&pg=1"] },
+            { "id": "bfzy", "urls": ["https://app.bfzyapi.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
+            { "id": "tyzy", "urls": ["http://tyyszy.com/api.php/provide/vod?ac=videolist&wd=${params.keyword}&pg=1"] },
+            { "id": "lzizy", "urls": ["https://lzizy1.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] }
+          ],
+          "extract": {
+            "root": "$.list[*]",
+            "fields": {
+              "id": "vod_id",
+              "title": "vod_name | trim",
+              "cover": "vod_pic | resolveUrl",
+              "banner": "vod_pic_slide || vod_pic | resolveUrl",
+              "badge": "vod_remarks || type_name | trim",
+              "typeName": "type_name | trim",
+              "rating": "vod_score | toNumber",
+              "subtitle": "vod_actor || vod_director || type_name | trim",
+              "description": "vod_blurb || vod_content | regex('([^<>]+)', 1) | trim",
+              "year": "vod_year",
+              "region": "vod_area",
+              "playFrom": "vod_play_from",
+              "playUrl": "vod_play_url"
+            }
+          }
+        }
+      ]
+    },
+    "searchInline": {
+      "description": "主页内联 11 源流式聚合快搜",
+      "cacheTtlMs": 60000,
+      "steps": [
+        {
+          "op": "federate",
+          "mode": "search",
+          "keyword": "${state.keyword}",
+          "concurrency": 10,
+          "timeoutMs": 2800,
+          "requirePlayable": true,
+          "headers": {
+            "User-Agent": "okhttp/4.12.0"
+          },
+          "sources": [
+            { "id": "hhzy", "urls": ["https://hhzyapi.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
+            { "id": "zy360", "urls": ["https://360zy.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
+            {
+              "id": "hnzy",
+              "urls": [
+                "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}",
+                "https://www.hongniuzy3.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"
+              ]
+            },
+            {
+              "id": "wjzy",
+              "urls": [
+                "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}",
+                "https://api.wujinapi.net/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"
+              ]
+            },
+            { "id": "ffzy", "urls": ["http://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
+            { "id": "sdzy", "urls": ["http://sdzyapi.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
+            { "id": "bdzy", "urls": ["https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
+            { "id": "yyzy", "urls": ["https://api.yyzy-tv.vip/inc/apijson.php?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
+            { "id": "bfzy", "urls": ["https://app.bfzyapi.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
+            { "id": "tyzy", "urls": ["http://tyyszy.com/api.php/provide/vod?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
+            { "id": "lzizy", "urls": ["https://lzizy1.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] }
+          ],
+          "extract": {
+            "root": "$.list[*]",
+            "fields": {
+              "id": "vod_id",
+              "title": "vod_name | trim",
+              "cover": "vod_pic | resolveUrl",
+              "banner": "vod_pic_slide || vod_pic | resolveUrl",
+              "badge": "vod_remarks || type_name | trim",
+              "typeName": "type_name | trim",
+              "rating": "vod_score | toNumber",
+              "subtitle": "vod_actor || vod_director || type_name | trim",
+              "description": "vod_blurb || vod_content | regex('([^<>]+)', 1) | trim",
+              "year": "vod_year",
+              "region": "vod_area",
+              "playFrom": "vod_play_from",
+              "playUrl": "vod_play_url"
+            }
+          }
+        }
+      ]
+    },
+    "fetchDetail": {
+      "description": "秒出已有选集并后台并发汇聚 11 源全量备用直连流",
+      "cacheTtlMs": 120000,
+      "steps": [
+        {
+          "op": "federate",
+          "mode": "detail",
+          "single": true,
+          "keyword": "${route.title}",
+          "seedPlaylists": "${route.playlists}",
+          "concurrency": 10,
+          "timeoutMs": 2400,
+          "requirePlayable": true,
+          "headers": {
+            "User-Agent": "okhttp/4.12.0"
+          },
+          "sources": [
+            { "id": "hhzy", "urls": ["https://hhzyapi.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
+            { "id": "zy360", "urls": ["https://360zy.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
+            {
+              "id": "hnzy",
+              "urls": [
+                "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1",
+                "https://www.hongniuzy3.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "wjzy",
+              "urls": [
+                "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1",
+                "https://api.wujinapi.net/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"
+              ]
+            },
+            { "id": "ffzy", "urls": ["http://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
+            { "id": "sdzy", "urls": ["http://sdzyapi.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
+            { "id": "bdzy", "urls": ["https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
+            { "id": "yyzy", "urls": ["https://api.yyzy-tv.vip/inc/apijson.php?ac=videolist&wd=${source.keyword}&pg=1"] },
+            { "id": "bfzy", "urls": ["https://app.bfzyapi.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
+            { "id": "lzizy", "urls": ["https://lzizy1.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] }
+          ],
+          "extract": {
+            "root": "$.list[*]",
+            "fields": {
+              "id": "vod_id",
+              "title": "vod_name | trim",
+              "cover": "vod_pic | resolveUrl",
+              "typeName": "type_name | trim",
+              "description": "vod_blurb || vod_content | regex('([^<>]+)', 1) | trim",
+              "year": "vod_year",
+              "region": "vod_area",
+              "rating": "vod_score | toNumber",
+              "playFrom": "vod_play_from",
+              "playUrl": "vod_play_url"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "影视仓多源直连矩阵",
+      "targets": ["desktop", "mobile"],
+      "state": {
+        "category": "",
+        "keyword": "",
+        "page": 1,
+        "items": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHome",
+          "assignTo": "state.items"
+        }
+      ],
+      "onReachBottom": [
+        {
+          "type": "setState",
+          "patch": {
+            "page": "${state.page}"
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHome",
+          "assignTo": "state.items",
+          "mode": "append"
+        }
+      ],
+      "root": {
+        "id": "ysc_home_page",
+        "type": "Page",
+        "children": [
+          {
+            "id": "ysc_category_bar",
+            "type": "FilterBar",
+            "variant": "pill",
+            "props": {
+              "activeValue": "${state.category}",
+              "options": [
+                { "label": "最新热播", "value": "" },
+                { "label": "连续剧", "value": "2" },
+                { "label": "电影", "value": "1" },
+                { "label": "动漫", "value": "4" },
+                { "label": "综艺", "value": "3" },
+                { "label": "短剧", "value": "38" },
+                { "label": "纪录片", "value": "28" },
+                { "label": "动作片", "value": "6" },
+                { "label": "喜剧片", "value": "7" },
+                { "label": "爱情片", "value": "8" },
+                { "label": "科幻片", "value": "9" }
+              ]
+            },
+            "onChange": [
+              {
+                "type": "setState",
+                "patch": {
+                  "category": "${event.value}",
+                  "keyword": "",
+                  "page": 1
+                }
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "fetchHome",
+                "assignTo": "state.items"
+              }
+            ]
+          },
+          {
+            "id": "ysc_hero_banner",
+            "type": "HeroBanner",
+            "variant": "cinema-bleed",
+            "bind": "${state.items}",
+            "onClick": [
+              {
+                "type": "navigate",
+                "page": "detail",
+                "params": {
+                  "id": "${item.id}",
+                  "title": "${item.title}",
+                  "cover": "${item.cover}",
+                  "description": "${item.description}",
+                  "year": "${item.year}",
+                  "region": "${item.region}",
+                  "rating": "${item.rating}",
+                  "playlists": "${item.playlists}"
+                }
+              }
+            ]
+          },
+          {
+            "id": "ysc_search_bar",
+            "type": "SearchBar",
+            "props": {
+              "placeholder": "聚合搜索剧名、电影、短剧、演员..."
+            },
+            "onSubmit": [
+              {
+                "type": "setState",
+                "patch": {
+                  "keyword": "${event.keyword}",
+                  "page": 1
+                }
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "searchInline",
+                "assignTo": "state.items"
+              }
+            ]
+          },
+          {
+            "id": "ysc_vod_grid",
+            "type": "Grid",
+            "props": {
+              "columns": {
+                "desktop": 6,
+                "mobile": 3,
+                "tv": 6
+              },
+              "gap": 16
+            },
+            "bind": "${state.items}",
+            "itemTemplate": {
+              "id": "ysc_vod_card",
+              "type": "MediaCard",
+              "variant": "poster",
+              "onClick": [
+                {
+                  "type": "navigate",
+                  "page": "detail",
+                  "params": {
+                    "id": "${item.id}",
+                    "title": "${item.title}",
+                    "cover": "${item.cover}",
+                    "description": "${item.description}",
+                    "year": "${item.year}",
+                    "region": "${item.region}",
+                    "rating": "${item.rating}",
+                    "playlists": "${item.playlists}"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "detail": {
+      "title": "详情",
+      "targets": ["desktop", "mobile"],
+      "state": {
+        "detail": {}
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchDetail",
+          "assignTo": "state.detail"
+        }
+      ],
+      "root": {
+        "id": "ysc_detail_page",
+        "type": "Page",
+        "children": [
+          {
+            "id": "ysc_detail_header",
+            "type": "DetailHeader",
+            "props": {
+              "title": "${route.title}",
+              "cover": "${route.cover}",
+              "description": "${route.description}",
+              "year": "${route.year}",
+              "region": "${route.region}",
+              "rating": "${route.rating}"
+            }
+          },
+          {
+            "id": "ysc_episode_matrix",
+            "type": "EpisodeMatrix",
+            "variant": "soft",
+            "props": {
+              "hideSourceTabs": true,
+              "fallbackPlaylists": "${route.playlists}"
+            },
+            "bind": "${state.detail.playlists}",
+            "onClick": [
+              {
+                "type": "playMedia",
+                "mediaType": "video",
+                "url": "${item.url}",
+                "urls": "${item.urls}",
+                "title": "${route.title}",
+                "episodeTitle": "${item.name}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

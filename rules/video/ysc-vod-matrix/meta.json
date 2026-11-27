@@ -1,0 +1,10 @@
+{
+  "id": "ysc-vod-matrix",
+  "title": "影视仓多源直连矩阵",
+  "category": "video",
+  "engine": "deep-dsl-v1",
+  "version": 3,
+  "author": "Lightconer & DeepCloud",
+  "description": "基于十仓与 80+ 二级子仓穿透实测精选的 11 路高速 M3U8 直连聚合影院（流式首包秒出、死源熔断对冲、11 大频道精准分类与静默竞速播放）",
+  "tags": ["影视", "流式聚合", "无感秒播", "DeepDSL"]
+}
