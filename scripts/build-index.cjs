@@ -13,7 +13,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const RULES_DIR = path.join(ROOT_DIR, 'rules');
 const OUTPUT_INDEX = path.join(ROOT_DIR, 'rules-index.json');
 
-const REPO_RAW_BASE = 'https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main';
+const REPO_RAW_BASE = 'https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main';
 
 function buildIndex() {
   const allRules = [];

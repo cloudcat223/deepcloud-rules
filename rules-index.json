@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 14,
-  "updatedAt": "2026-11-27T16:33:43.202Z",
+  "updatedAt": "2026-11-27T16:41:37.257Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -13,7 +13,7 @@
       "description": "初次提交通用",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/audio/rule-author/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-author/rule.json",
       "updatedAt": "2026-11-14",
       "installStatus": "available"
     },
@@ -27,7 +27,7 @@
       "description": "初次提交",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/comic/rule-0-ai/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-0-ai/rule.json",
       "updatedAt": "2026-11-13",
       "installStatus": "available"
     },
@@ -41,7 +41,7 @@
       "description": "初次提交",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/comic/rule-author/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-author/rule.json",
       "updatedAt": "2026-11-14",
       "installStatus": "available"
     },
@@ -55,7 +55,7 @@
       "description": "1",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/comic/rule-loydgik/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-loydgik/rule.json",
       "updatedAt": "2026-11-13",
       "installStatus": "available"
     },
@@ -69,7 +69,7 @@
       "description": "初次提交",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/comic/rule-xiao/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-xiao/rule.json",
       "updatedAt": "2026-11-14",
       "installStatus": "available"
     },
@@ -84,7 +84,7 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/tool/hot-trends-board/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/hot-trends-board/rule.json",
       "updatedAt": "2026-11-28",
       "installStatus": "available"
     },
@@ -98,7 +98,7 @@
       "description": "云盘君简规则",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/video/128-author/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/128-author/rule.json",
       "updatedAt": "2026-11-13",
       "installStatus": "available"
     },
@@ -112,7 +112,7 @@
       "description": "初次提交",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/video/4k-ai/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/4k-ai/rule.json",
       "updatedAt": "2026-11-14",
       "installStatus": "available"
     },
@@ -126,7 +126,7 @@
       "description": "首次提交",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/video/4k-author/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/4k-author/rule.json",
       "updatedAt": "2026-11-13",
       "installStatus": "available"
     },
@@ -140,7 +140,7 @@
       "description": "初次提交",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/video/6-author/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/6-author/rule.json",
       "updatedAt": "2026-11-14",
       "installStatus": "available"
     },
@@ -154,7 +154,7 @@
       "description": "动漫共和国官方精选番剧、日漫国漫与剧场版超清原画在线播放，支持21:9大屏沉浸轮播与最高画质稳定原画专线",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/video/dmghk/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/dmghk/rule.json",
       "updatedAt": "2026-11-06",
       "installStatus": "available"
     },
@@ -168,7 +168,7 @@
       "description": "枫叶影院影视聚合小程序，支持首页热播、分类浏览、搜索与多线路高清解析播放",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/video/fengye-cinema/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/fengye-cinema/rule.json",
       "updatedAt": "2026-11-12",
       "installStatus": "available"
     },
@@ -183,7 +183,7 @@
       "icon": "https://www.hello8oo6shuf.com/favicon.ico",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/video/t9-cinema/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/t9-cinema/rule.json",
       "updatedAt": "2026-11-12",
       "installStatus": "available"
     },
@@ -198,7 +198,7 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/Mowen559/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
       "updatedAt": "2026-11-27",
       "installStatus": "available"
     }
