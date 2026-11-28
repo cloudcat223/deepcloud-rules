@@ -1,0 +1,716 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-tvbox-live-hub",
+    "name": "TVBox 与直播源工具包",
+    "version": 1,
+    "entryPage": "home",
+    "description": "纯白盒 TVBox (CMS/Python) 与 M3U/TXT 直播源工具包：支持多文件/文件夹/ZIP 本地包导入与跨应用复用。",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "searchable-source"
+  ],
+  "exports": {
+    "pipelines": {
+      "fetchCategories": {
+        "description": "读取 TVBox 或直播分组"
+      },
+      "fetchHome": {
+        "description": "读取 TVBox 或直播节目单"
+      },
+      "search": {
+        "description": "TVBox / 直播频道搜索"
+      },
+      "fetchDetail": {
+        "description": "读取详情或直播线路"
+      },
+      "runPythonMethod": {
+        "description": "对外复用 Python Spider 方法调用"
+      }
+    }
+  },
+  "pipelines": {
+    "loadSources": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tvboxLive",
+          "action": "listSources"
+        }
+      ]
+    },
+    "fetchCategories": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "mediaCatalog",
+          "stage": "categories",
+          "sourceId": "${state.activeSourceId}"
+        }
+      ]
+    },
+    "fetchHome": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "mediaCatalog",
+          "stage": "list",
+          "sourceId": "${state.activeSourceId}",
+          "category": "${state.category}",
+          "page": "${state.page}"
+        }
+      ]
+    },
+    "searchMedia": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "mediaCatalog",
+          "stage": "search",
+          "sourceId": "${state.activeSourceId}",
+          "keyword": "${state.keyword}",
+          "page": 1
+        }
+      ]
+    },
+    "search": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "mediaCatalog",
+          "stage": "search",
+          "sourceId": "${params.sourceId}",
+          "keyword": "${params.keyword}",
+          "page": "${params.page}"
+        }
+      ]
+    },
+    "fetchDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "mediaCatalog",
+          "stage": "detail",
+          "sourceId": "${route.sourceId}",
+          "id": "${route.id}",
+          "title": "${route.title}",
+          "cover": "${route.cover}",
+          "detailUrl": "${route.detailUrl}"
+        }
+      ]
+    },
+    "runPythonMethod": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "pythonSpider",
+          "action": "invoke",
+          "pyPath": "${params.pyPath}",
+          "method": "${params.method}",
+          "args": "${params.args}",
+          "ext": "${params.ext}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "TVBox 与直播源工具包",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "page": 1,
+        "category": "",
+        "keyword": "",
+        "activeSourceId": "auto",
+        "apiBaseUrl": "",
+        "items": [],
+        "searchResults": [],
+        "sources": [],
+        "categoryOptions": [
+          {
+            "label": "全部频道",
+            "value": ""
+          }
+        ]
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadSources",
+          "assignTo": "state.sources"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchCategories",
+          "assignTo": "state.categoryOptions"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHome",
+          "assignTo": "state.items"
+        }
+      ],
+      "root": {
+        "id": "tv_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "TVBox / 直播",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "搜索",
+                  "value": "search",
+                  "icon": "search"
+                },
+                {
+                  "label": "片单",
+                  "value": "home",
+                  "icon": "home"
+                }
+              ]
+            },
+            {
+              "title": "导入",
+              "items": [
+                {
+                  "label": "源与导入",
+                  "value": "sources",
+                  "icon": "source"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "onChange": [
+          {
+            "type": "setState",
+            "patch": {
+              "activeView": "${event.value}"
+            }
+          }
+        ],
+        "children": [
+          {
+            "id": "tv_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "view_home",
+                "type": "Column",
+                "props": {
+                  "viewKey": "home",
+                  "gap": 20
+                },
+                "children": [
+                  {
+                    "id": "home_top_pills",
+                    "type": "Row",
+                    "props": {
+                      "justify": "end",
+                      "gap": 10
+                    },
+                    "children": [
+                      {
+                        "id": "pill_source_picker",
+                        "type": "SelectPill",
+                        "props": {
+                          "icon": "code",
+                          "label": "数据源",
+                          "value": "${state.activeSourceId}",
+                          "options": "${state.sources}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "activeSourceId": "${event.value}",
+                              "apiBaseUrl": "${event.url}",
+                              "category": "",
+                              "page": 1
+                            }
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchCategories",
+                            "assignTo": "state.categoryOptions"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchHome",
+                            "assignTo": "state.items"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "pill_channel_picker",
+                        "type": "SelectPill",
+                        "props": {
+                          "icon": "layers",
+                          "label": "频道筛选",
+                          "value": "${state.category}",
+                          "options": "${state.categoryOptions}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "category": "${event.value}",
+                              "page": 1
+                            }
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchHome",
+                            "assignTo": "state.items"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_hero_split",
+                    "type": "SplitRow",
+                    "props": {
+                      "ratios": [
+                        56,
+                        44
+                      ],
+                      "gap": 22
+                    },
+                    "children": [
+                      {
+                        "id": "home_hero_banner",
+                        "type": "HeroBanner",
+                        "variant": "split-poster-card",
+                        "bind": "${state.items}",
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "id": "${item.id}",
+                              "title": "${item.title}",
+                              "cover": "${item.cover}",
+                              "description": "${item.description}",
+                              "detailUrl": "${item.url}",
+                              "sourceId": "${item.sourceId}",
+                              "sourceType": "${item.sourceType}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "home_right_picks_sec",
+                        "type": "Section",
+                        "variant": "minimal-clean",
+                        "props": {
+                          "title": "热门推荐"
+                        },
+                        "children": [
+                          {
+                            "id": "home_right_picks_grid",
+                            "type": "Grid",
+                            "props": {
+                              "columns": {
+                                "desktop": 3,
+                                "tv": 3,
+                                "mobile": 3
+                              },
+                              "gap": 12,
+                              "maxItems": 3
+                            },
+                            "bind": "${state.items}",
+                            "itemTemplate": {
+                              "id": "top_pick_card",
+                              "type": "MediaCard",
+                              "variant": "poster",
+                              "props": {
+                                "showCornerRibbon": false,
+                                "badgePosition": "bottom-right",
+                                "subtitle": ""
+                              },
+                              "onClick": [
+                                {
+                                  "type": "navigate",
+                                  "page": "detail",
+                                  "params": {
+                                    "id": "${item.id}",
+                                    "title": "${item.title}",
+                                    "cover": "${item.cover}",
+                                    "description": "${item.description}",
+                                    "detailUrl": "${item.url}",
+                                    "sourceId": "${item.sourceId}",
+                                    "sourceType": "${item.sourceType}"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_hot_sec",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "热门推荐"
+                    },
+                    "children": [
+                      {
+                        "id": "home_hot_rail",
+                        "type": "Rail",
+                        "props": {
+                          "cardWidth": 136,
+                          "ratio": "3:4",
+                          "gap": 14
+                        },
+                        "bind": "${state.items}",
+                        "itemTemplate": {
+                          "id": "hot_rail_card",
+                          "type": "MediaCard",
+                          "variant": "poster",
+                          "props": {
+                            "showCornerRibbon": false,
+                            "badgePosition": "bottom-right",
+                            "subtitle": ""
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}",
+                                "cover": "${item.cover}",
+                                "description": "${item.description}",
+                                "detailUrl": "${item.url}",
+                                "sourceId": "${item.sourceId}",
+                                "sourceType": "${item.sourceType}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_latest_sec",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "最新电影",
+                      "trailingText": "全部 >"
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "activeView": "search"
+                        }
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "home_latest_rail",
+                        "type": "Rail",
+                        "props": {
+                          "cardWidth": 136,
+                          "ratio": "3:4",
+                          "gap": 14
+                        },
+                        "bind": "${state.items}",
+                        "itemTemplate": {
+                          "id": "latest_rail_card",
+                          "type": "MediaCard",
+                          "variant": "poster",
+                          "props": {
+                            "showCornerRibbon": false,
+                            "badgePosition": "bottom-right",
+                            "subtitle": ""
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}",
+                                "cover": "${item.cover}",
+                                "description": "${item.description}",
+                                "detailUrl": "${item.url}",
+                                "sourceId": "${item.sourceId}",
+                                "sourceType": "${item.sourceType}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "view_search",
+                "type": "Column",
+                "props": {
+                  "viewKey": "search",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "search_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "搜索",
+                      "size": "2xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "shell_search_bar",
+                    "type": "SearchBar",
+                    "props": {
+                      "placeholder": "输入片名、关键词在已连接源中检索...",
+                      "defaultValue": "${state.keyword}"
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "keyword": "${event.keyword}"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "searchMedia",
+                        "assignTo": "state.searchResults"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "shell_search_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "desktop": 6,
+                        "tv": 6,
+                        "mobile": 3
+                      },
+                      "gap": 14
+                    },
+                    "bind": "${state.searchResults}",
+                    "itemTemplate": {
+                      "id": "search_card",
+                      "type": "MediaCard",
+                      "variant": "poster",
+                      "props": {
+                        "showCornerRibbon": false,
+                        "badgePosition": "bottom-right",
+                        "subtitle": ""
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}",
+                            "description": "${item.description}",
+                            "detailUrl": "${item.url}",
+                            "sourceId": "${item.sourceId}",
+                            "sourceType": "${item.sourceType}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "tv_view_sources",
+                "type": "Column",
+                "props": {
+                  "viewKey": "sources",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "tv_imp_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "从本地导入与添加源",
+                      "size": "2xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "tv_imp_group",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "tv_row_files",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "file",
+                          "iconColor": "indigo",
+                          "title": "导入文件",
+                          "subtitle": "py / TVBox 配置 / 直播列表，可多选"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitImportFiles"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadSources",
+                            "assignTo": "state.sources"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "tv_row_live",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "live",
+                          "iconColor": "amber",
+                          "title": "导入直播列表文件",
+                          "subtitle": "本地 M3U / TXT 直播源，可多选"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitImportLiveFiles"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadSources",
+                            "assignTo": "state.sources"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "tv_row_dir",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "folder",
+                          "iconColor": "purple",
+                          "title": "导入文件夹里的源",
+                          "subtitle": "递归导入文件夹中的 py / json / txt / m3u"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitImportFolder"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadSources",
+                            "assignTo": "state.sources"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "tv_row_zip",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "zip",
+                          "iconColor": "blue",
+                          "title": "从 ZIP 本地包导入",
+                          "subtitle": "带 py / 配置附件的 TVBox 本地包"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitImportZip"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadSources",
+                            "assignTo": "state.sources"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "detail": {
+      "title": "节目详情",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "detail": {},
+        "playlists": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchDetail",
+          "assignTo": "state.detail"
+        }
+      ],
+      "root": {
+        "id": "tk_detail_root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "tk_detail_header",
+            "type": "DetailHeader",
+            "props": {
+              "title": "${route.title}",
+              "cover": "${route.cover}",
+              "description": "${state.detail.description}",
+              "year": "${state.detail.year}",
+              "rating": "${state.detail.rating}"
+            }
+          },
+          {
+            "id": "tk_detail_episodes",
+            "type": "EpisodeMatrix",
+            "variant": "pill",
+            "bind": "${state.detail.playlists}",
+            "onClick": [
+              {
+                "type": "playMedia",
+                "mediaType": "video",
+                "url": "${item.url}",
+                "urls": "${item.urls}",
+                "title": "${route.title}",
+                "episodeTitle": "${item.name}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

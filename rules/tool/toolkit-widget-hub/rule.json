@@ -1,0 +1,195 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-widget-hub",
+    "name": "组件仓库与自定义页面工具包",
+    "version": 1,
+    "entryPage": "home",
+    "description": "纯白盒 Forward / CapyPlayer 组件仓库（QuickJS 桌面+移动全端运行）与自定义多区块首页工具包。",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "searchable-source"
+  ],
+  "exports": {
+    "pipelines": {
+      "listWidgets": {
+        "description": "读取已安装 Forward / CapyPlayer 组件列表"
+      },
+      "listCustomPages": {
+        "description": "读取已创建的自定义页面清单"
+      },
+      "runWidget": {
+        "description": "跨端运行指定组件模块并输出标准化 MediaItem 列表"
+      },
+      "renderCustomPage": {
+        "description": "渲染自定义页面所有区块与绑定结果"
+      }
+    }
+  },
+  "pipelines": {
+    "listWidgets": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "widget",
+          "action": "listWidgets"
+        }
+      ]
+    },
+    "listCustomPages": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "widget",
+          "action": "listCustomPages"
+        }
+      ]
+    },
+    "runWidget": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "widget",
+          "action": "runWidget",
+          "widgetId": "${params.widgetId}",
+          "functionName": "${params.functionName}",
+          "params": "${params.params}"
+        }
+      ]
+    },
+    "renderCustomPage": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "widget",
+          "action": "renderCustomPage",
+          "pageId": "${params.pageId}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "组件仓库与自定义页面工具包",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "widgets": [],
+        "customPages": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "listWidgets",
+          "assignTo": "state.widgets"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "listCustomPages",
+          "assignTo": "state.customPages"
+        }
+      ],
+      "root": {
+        "id": "wh_root",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "组件与页面",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "组件仓库",
+                  "value": "home",
+                  "icon": "source"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "children": [
+          {
+            "id": "wh_col",
+            "type": "Column",
+            "props": {
+              "viewKey": "home",
+              "gap": 16
+            },
+            "children": [
+              {
+                "id": "wh_open_btn",
+                "type": "ActionButton",
+                "props": {
+                  "label": "打开组件仓库与自定义页面工作台",
+                  "variant": "primary"
+                },
+                "onClick": [
+                  {
+                    "type": "openHost",
+                    "target": "toolkitWidgetHub"
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "listWidgets",
+                    "assignTo": "state.widgets"
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "listCustomPages",
+                    "assignTo": "state.customPages"
+                  }
+                ]
+              },
+              {
+                "id": "wh_grid",
+                "type": "Grid",
+                "props": {
+                  "columns": {
+                    "desktop": 3,
+                    "tv": 3,
+                    "mobile": 1
+                  },
+                  "gap": 12
+                },
+                "bind": "${state.widgets}",
+                "itemTemplate": {
+                  "id": "wh_card",
+                  "type": "SourceCard",
+                  "props": {
+                    "title": "${item.title}",
+                    "badge": "${item.badge}",
+                    "statusText": "${item.statusText}",
+                    "metricLeft": "${item.metricLeft}",
+                    "metricRight": "${item.metricRight}"
+                  },
+                  "onClick": [
+                    {
+                      "type": "openHost",
+                      "target": "toolkitWidgetHub"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

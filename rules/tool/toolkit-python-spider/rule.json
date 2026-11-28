@@ -1,0 +1,199 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-python-spider",
+    "name": "Python 爬虫执行工具包",
+    "version": 1,
+    "entryPage": "home",
+    "description": "纯白盒 Python Spider 常驻守护执行、依赖体检与方法调用工具包（供多源小程序复用）。",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "searchable-source"
+  ],
+  "exports": {
+    "pipelines": {
+      "invoke": {
+        "description": "调用已导入 Python 爬虫方法"
+      },
+      "probe": {
+        "description": "对 Python 爬虫执行真实连通与首屏探活"
+      },
+      "inspect": {
+        "description": "静态 AST 语法与缺失三方库诊断"
+      }
+    }
+  },
+  "pipelines": {
+    "invoke": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "pythonSpider",
+          "action": "invoke",
+          "pyPath": "${params.pyPath}",
+          "method": "${params.method}",
+          "args": "${params.args}",
+          "ext": "${params.ext}"
+        }
+      ]
+    },
+    "probe": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "pythonSpider",
+          "action": "probe",
+          "pyPath": "${params.pyPath}",
+          "ext": "${params.ext}"
+        }
+      ]
+    },
+    "inspect": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "pythonSpider",
+          "action": "inspect",
+          "pyPath": "${params.pyPath}"
+        }
+      ]
+    },
+    "loadSources": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tvboxLive",
+          "action": "listSources"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "Python 爬虫执行工具包",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "sources": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadSources",
+          "assignTo": "state.sources"
+        }
+      ],
+      "root": {
+        "id": "py_tk_root",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "Python 工具包",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "已导入源",
+                  "value": "home",
+                  "icon": "source"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "children": [
+          {
+            "id": "view_home",
+            "type": "Column",
+            "props": {
+              "viewKey": "home",
+              "gap": 16
+            },
+            "children": [
+              {
+                "id": "py_header_row",
+                "type": "Row",
+                "props": {
+                  "justify": "between"
+                },
+                "children": [
+                  {
+                    "id": "py_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "Python 引擎能力工具包",
+                      "size": "2xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "py_refresh_btn",
+                    "type": "IconButton",
+                    "variant": "capsule",
+                    "props": {
+                      "icon": "refresh",
+                      "label": "刷新",
+                      "iconOnly": true
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "loadSources",
+                        "assignTo": "state.sources"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "py_grid",
+                "type": "Grid",
+                "props": {
+                  "columns": {
+                    "desktop": 6,
+                    "tv": 6,
+                    "mobile": 3
+                  },
+                  "gap": 14
+                },
+                "bind": "state.sources",
+                "itemTemplate": {
+                  "id": "py_card",
+                  "type": "MediaCard",
+                  "variant": "poster",
+                  "props": {
+                    "showCornerRibbon": false,
+                    "badgePosition": "bottom-right",
+                    "subtitle": ""
+                  },
+                  "onClick": [
+                    {
+                      "type": "openHost",
+                      "target": "toolkitImportFiles"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

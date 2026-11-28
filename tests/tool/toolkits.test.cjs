@@ -1,0 +1,49 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT_DIR = path.resolve(__dirname, '../..');
+const TOOL_SLUGS = [
+  'toolkit-media-server',
+  'toolkit-tvbox-live-hub',
+  'toolkit-netdisk-resolver',
+  'toolkit-python-spider',
+  'toolkit-tmdb-scraper',
+  'toolkit-widget-hub',
+  'biecuile-shell-template',
+  'utility-toolbox-hub',
+];
+
+test('工具分类下全部 DeepPage DSL v1 模板与工具包格式完备且零预置商业域名', () => {
+  const index = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'rules-index.json'), 'utf8'));
+  const indexMap = new Map((index.rules || []).map((r) => [r.id, r]));
+
+  for (const slug of TOOL_SLUGS) {
+    const dir = path.join(ROOT_DIR, 'rules', 'tool', slug);
+    const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
+    const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'rule.json'), 'utf8'));
+
+    assert.equal(meta.id, slug);
+    assert.equal(meta.category, 'tool');
+    assert.equal(meta.engine, 'deep-dsl-v1');
+    assert.equal(pkg.kind, 'DeepApp');
+    assert.equal(pkg.schemaVersion, '1.0');
+    assert.equal(pkg.engine, 'deep-dsl-v1');
+    assert.ok(pkg.app && pkg.app.name && pkg.pages && pkg.pages[pkg.app.entryPage]);
+
+    // 严禁内置任何真实第三方 HTTP/HTTPS 网址（仅允许 RFC 2606 占位提示如 .example / .invalid）
+    const urls = (JSON.stringify(pkg).match(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/gi) || [])
+      .filter((u) => !/\.(?:example|invalid)$/i.test(u));
+    assert.deepEqual(urls, [], `${slug} 不得硬编码外部域名: ${urls.join(', ')}`);
+
+    // 确认 rules-index.json 已正确收录并标记引擎版本
+    const indexed = indexMap.get(`tool:${slug}`);
+    assert.ok(indexed, `rules-index.json 缺少 tool:${slug}`);
+    assert.equal(indexed.engine, 'deep-dsl-v1');
+    assert.equal(indexed.assetKind, 'deep_app');
+    assert.equal(indexed.category, 'tool');
+  }
+});

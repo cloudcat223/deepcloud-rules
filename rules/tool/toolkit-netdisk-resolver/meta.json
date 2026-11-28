@@ -1,0 +1,18 @@
+{
+  "id": "toolkit-netdisk-resolver",
+  "name": "网盘挂载与直链解析工具包",
+  "title": "网盘挂载与直链解析工具包",
+  "category": "tool",
+  "engine": "deep-dsl-v1",
+  "version": 1,
+  "author": "DeepCloud Community",
+  "description": "纯白盒 WebDAV / AList / 用户授权阿里云盘与夸克目录浏览与直链解析工具包，开放 exports.pipelines 给其他小程序调用。",
+  "tags": [
+    "工具包",
+    "WebDAV",
+    "AList",
+    "网盘解析",
+    "DeepDSL"
+  ],
+  "updatedAt": "2026-11-29"
+}

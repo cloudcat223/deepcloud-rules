@@ -1,0 +1,491 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-tmdb-scraper",
+    "name": "TMDB 影视刮削与资料库工具包",
+    "version": 1,
+    "entryPage": "home",
+    "description": "纯白盒 TMDB 影视刮削、文件名剧集清洗与元数据工具包（支持独立使用与被 Widget.tmdb / callProvider 跨应用复用，零内置 API Key）。",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "searchable-source"
+  ],
+  "exports": {
+    "pipelines": {
+      "getConfig": {
+        "description": "读取本地 TMDB API Key 与反代配置状态"
+      },
+      "saveConfig": {
+        "description": "保存用户自定义的 TMDB Key 与代理配置"
+      },
+      "fetchCategories": {
+        "description": "获取 TMDB 榜单与发现分类"
+      },
+      "fetchHome": {
+        "description": "拉取 TMDB 流行趋势或高分片单"
+      },
+      "search": {
+        "description": "TMDB 关键词影视检索导出管道"
+      },
+      "discover": {
+        "description": "TMDB 条件筛选发现片单"
+      },
+      "scrapeFilename": {
+        "description": "文件名 SxxExx 清洗与 TMDB 自动匹配刮削"
+      },
+      "matchTitle": {
+        "description": "片名手动校对并返回 TMDB 候选列表"
+      },
+      "fetchDetail": {
+        "description": "获取 TMDB 详情、演职表与相似影片"
+      }
+    }
+  },
+  "pipelines": {
+    "getConfig": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "getConfig"
+        }
+      ]
+    },
+    "saveConfig": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "saveConfig",
+          "apiKey": "${params.apiKey}",
+          "apiProxy": "${params.apiProxy}",
+          "imageProxy": "${params.imageProxy}",
+          "language": "${params.language}"
+        }
+      ]
+    },
+    "fetchCategories": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "categories"
+        }
+      ]
+    },
+    "fetchHome": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "list",
+          "category": "${state.category}",
+          "page": "${state.page}"
+        }
+      ]
+    },
+    "search": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "search",
+          "keyword": "${params.keyword}",
+          "mediaType": "${params.mediaType}",
+          "page": "${params.page}"
+        }
+      ]
+    },
+    "searchUi": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "search",
+          "keyword": "${state.keyword}",
+          "page": 1
+        }
+      ]
+    },
+    "discover": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "discover",
+          "mediaType": "${params.mediaType}",
+          "sortBy": "${params.sortBy}",
+          "genre": "${params.genre}",
+          "page": "${params.page}"
+        }
+      ]
+    },
+    "scrapeFilename": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "scrapeFilename",
+          "filename": "${params.filename}",
+          "year": "${params.year}",
+          "mediaType": "${params.mediaType}"
+        }
+      ]
+    },
+    "matchTitle": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "matchTitle",
+          "title": "${params.title}",
+          "year": "${params.year}",
+          "mediaType": "${params.mediaType}"
+        }
+      ]
+    },
+    "fetchDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "detail",
+          "id": "${route.id}",
+          "tmdbId": "${route.tmdbId}",
+          "mediaType": "${route.mediaType}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "TMDB 影视刮削与资料库工具包",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "category": "trending_all",
+        "page": 1,
+        "keyword": "",
+        "categoryOptions": [],
+        "items": [],
+        "searchResults": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchCategories",
+          "assignTo": "state.categoryOptions"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHome",
+          "assignTo": "state.items"
+        }
+      ],
+      "root": {
+        "id": "tmdb_root",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "TMDB 刮削器",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "发现片单",
+                  "value": "home",
+                  "icon": "home"
+                },
+                {
+                  "label": "搜片与刮削",
+                  "value": "search",
+                  "icon": "search"
+                }
+              ]
+            }
+          ],
+          "footerItems": [
+            {
+              "label": "设置凭据",
+              "value": "settings",
+              "icon": "settings"
+            }
+          ]
+        },
+        "onChange": [
+          {
+            "type": "setState",
+            "patch": {
+              "activeView": "${event.value}"
+            }
+          }
+        ],
+        "children": [
+          {
+            "id": "tmdb_switcher",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "tmdb_view_home",
+                "type": "Column",
+                "props": {
+                  "viewKey": "home",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "tmdb_home_bar",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between",
+                      "gap": 10
+                    },
+                    "children": [
+                      {
+                        "id": "tmdb_cat_strip",
+                        "type": "FilterBar",
+                        "props": {
+                          "options": "${state.categoryOptions}",
+                          "value": "${state.category}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "category": "${event.value}",
+                              "page": 1
+                            }
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchHome",
+                            "assignTo": "state.items"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "tmdb_key_btn",
+                        "type": "ActionButton",
+                        "props": {
+                          "label": "配置 API Key",
+                          "variant": "secondary"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitConfigTmdb"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchHome",
+                            "assignTo": "state.items"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tmdb_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "desktop": 5,
+                        "tv": 5,
+                        "mobile": 3
+                      },
+                      "gap": 14
+                    },
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "tmdb_card",
+                      "type": "MediaCard",
+                      "variant": "poster",
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}",
+                            "tmdbId": "${item.tmdbId}",
+                            "mediaType": "${item.mediaType}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}",
+                            "description": "${item.description}",
+                            "year": "${item.year}",
+                            "rating": "${item.rating}",
+                            "sourceId": "toolkit-tmdb-scraper",
+                            "sourceType": "tmdb"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "tmdb_view_search",
+                "type": "Column",
+                "props": {
+                  "viewKey": "search",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "tmdb_search_box",
+                    "type": "SearchBar",
+                    "props": {
+                      "placeholder": "输入片名、剧名在 TMDB 检索..."
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "keyword": "${event.keyword}"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "searchUi",
+                        "assignTo": "state.searchResults"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tmdb_manual_scrape_btn",
+                    "type": "ActionButton",
+                    "props": {
+                      "label": "打开文件名刮削与手动匹配器",
+                      "variant": "primary"
+                    },
+                    "onClick": [
+                      {
+                        "type": "openHost",
+                        "target": "toolkitTmdbMatch"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tmdb_search_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "desktop": 5,
+                        "tv": 5,
+                        "mobile": 3
+                      },
+                      "gap": 14
+                    },
+                    "bind": "${state.searchResults}",
+                    "itemTemplate": {
+                      "id": "tmdb_search_card",
+                      "type": "MediaCard",
+                      "variant": "poster",
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}",
+                            "tmdbId": "${item.tmdbId}",
+                            "mediaType": "${item.mediaType}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}",
+                            "description": "${item.description}",
+                            "year": "${item.year}",
+                            "rating": "${item.rating}",
+                            "sourceId": "toolkit-tmdb-scraper",
+                            "sourceType": "tmdb"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "tmdb_view_settings",
+                "type": "Column",
+                "props": {
+                  "viewKey": "settings",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "tmdb_cfg_btn",
+                    "type": "ActionButton",
+                    "props": {
+                      "label": "编辑 TMDB Key / 反代与语言偏好",
+                      "variant": "primary"
+                    },
+                    "onClick": [
+                      {
+                        "type": "openHost",
+                        "target": "toolkitConfigTmdb"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "detail": {
+      "title": "TMDB 影视详情",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "detail": {}
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchDetail",
+          "assignTo": "state.detail"
+        }
+      ],
+      "root": {
+        "id": "tmdb_detail_root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "tmdb_detail_header",
+            "type": "DetailHeader",
+            "props": {
+              "title": "${state.detail.title}",
+              "cover": "${state.detail.cover}",
+              "description": "${state.detail.description}",
+              "year": "${state.detail.year}",
+              "rating": "${state.detail.rating}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

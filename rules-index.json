@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 14,
-  "updatedAt": "2026-11-27T16:41:37.257Z",
+  "total": 22,
+  "updatedAt": "2026-11-28T19:51:53.423Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -74,6 +74,21 @@
       "installStatus": "available"
     },
     {
+      "id": "tool:biecuile-shell-template",
+      "name": "BieCuiLe",
+      "title": "BieCuiLe",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影视仓多源矩阵）、存量海阔小程序与自定义 VOD 接口。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/biecuile-shell-template/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
       "id": "tool:hot-trends-board",
       "name": "全网热搜风向标",
       "title": "全网热搜风向标",
@@ -86,6 +101,111 @@
       "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/hot-trends-board/rule.json",
       "updatedAt": "2026-11-28",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-media-server",
+      "name": "媒体服务器工具包（Emby / 飞牛 / Jellyfin）",
+      "title": "媒体服务器工具包（Emby / 飞牛 / Jellyfin）",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "纯白盒 Emby / 飞牛影视 (fnOS) / Jellyfin 工具包：既可独立运行，也可作为通用媒体库能力被其他小程序通过 callProvider 复用。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-media-server/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-netdisk-resolver",
+      "name": "网盘挂载与直链解析工具包",
+      "title": "网盘挂载与直链解析工具包",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "纯白盒 WebDAV / AList / 用户授权阿里云盘与夸克目录浏览与直链解析工具包，开放 exports.pipelines 给其他小程序调用。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-resolver/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-python-spider",
+      "name": "Python 爬虫执行工具包",
+      "title": "Python 爬虫执行工具包",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "纯白盒 Python Spider 常驻守护执行、依赖体检与方法调用工具包（供多源小程序复用）。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-python-spider/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-tmdb-scraper",
+      "name": "TMDB 影视刮削与资料库工具包",
+      "title": "TMDB 影视刮削与资料库工具包",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "纯白盒 TMDB 影视刮削、文件名剧集清洗与元数据工具包（支持独立使用与被 Widget.tmdb / callProvider 跨应用复用，零内置 API Key）。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tmdb-scraper/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-tvbox-live-hub",
+      "name": "TVBox 与直播源工具包",
+      "title": "TVBox 与直播源工具包",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "纯白盒 TVBox (CMS/Python) 与 M3U/TXT 直播源工具包：支持多文件/文件夹/ZIP 本地包导入与跨应用复用。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tvbox-live-hub/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-widget-hub",
+      "name": "组件仓库与自定义页面工具包",
+      "title": "组件仓库与自定义页面工具包",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "纯白盒 Forward / CapyPlayer 组件仓库（QuickJS 桌面+移动全端运行）与自定义多区块首页工具包。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-widget-hub/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:utility-toolbox-hub",
+      "name": "官方效率工具箱",
+      "title": "官方效率工具箱",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "基于 ListGroup/ListRow 与 openModal 构建的纯白盒工具类微应用模板（测速、口令解析、接口调试）。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/utility-toolbox-hub/rule.json",
+      "updatedAt": "2026-11-29",
       "installStatus": "available"
     },
     {
@@ -199,7 +319,7 @@
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
-      "updatedAt": "2026-11-27",
+      "updatedAt": "2026-11-28",
       "installStatus": "available"
     }
   ]

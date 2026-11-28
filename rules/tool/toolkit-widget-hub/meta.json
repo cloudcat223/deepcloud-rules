@@ -1,0 +1,18 @@
+{
+  "id": "toolkit-widget-hub",
+  "name": "组件仓库与自定义页面工具包",
+  "title": "组件仓库与自定义页面工具包",
+  "category": "tool",
+  "engine": "deep-dsl-v1",
+  "version": 1,
+  "author": "DeepCloud Community",
+  "description": "纯白盒 Forward / CapyPlayer 组件仓库（QuickJS 桌面+移动全端运行）与自定义多区块首页工具包。",
+  "tags": [
+    "工具包",
+    "组件仓库",
+    "ForwardWidget",
+    "自定义页面",
+    "DeepDSL"
+  ],
+  "updatedAt": "2026-11-29"
+}

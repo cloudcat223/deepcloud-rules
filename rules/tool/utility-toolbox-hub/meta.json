@@ -1,0 +1,17 @@
+{
+  "id": "utility-toolbox-hub",
+  "name": "官方效率工具箱",
+  "title": "官方效率工具箱",
+  "category": "tool",
+  "engine": "deep-dsl-v1",
+  "version": 1,
+  "author": "DeepCloud Community",
+  "description": "基于 ListGroup/ListRow 与 openModal 构建的纯白盒工具类微应用模板（测速、口令解析、接口调试）。",
+  "tags": [
+    "工具箱",
+    "官方模板",
+    "测速调试",
+    "DeepDSL"
+  ],
+  "updatedAt": "2026-11-29"
+}

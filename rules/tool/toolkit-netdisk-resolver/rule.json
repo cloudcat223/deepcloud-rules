@@ -1,0 +1,542 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-netdisk-resolver",
+    "name": "网盘挂载与直链解析工具包",
+    "version": 1,
+    "entryPage": "home",
+    "description": "纯白盒 WebDAV / AList / 用户授权阿里云盘与夸克目录浏览与直链解析工具包，开放 exports.pipelines 给其他小程序调用。",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "stream-resolver"
+  ],
+  "exports": {
+    "pipelines": {
+      "listDrives": {
+        "description": "列举已挂载网盘与 WebDAV 驱动"
+      },
+      "browseFolder": {
+        "description": "列举指定网盘目录文件"
+      },
+      "fetchDetail": {
+        "description": "获取网盘文件直链详情与请求头"
+      },
+      "resolvePlayUrl": {
+        "description": "根据驱动与文件 ID 解析防盗链播放地址"
+      }
+    }
+  },
+  "pipelines": {
+    "listDrives": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdisk",
+          "action": "listDrives"
+        }
+      ]
+    },
+    "browseFolder": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdisk",
+          "action": "browse",
+          "sourceId": "${params.sourceId}",
+          "category": "${params.dirId}"
+        }
+      ]
+    },
+    "fetchHome": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdisk",
+          "action": "browse",
+          "sourceId": "${state.activeSourceId}",
+          "category": "${state.category}"
+        }
+      ]
+    },
+    "fetchCategories": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdisk",
+          "action": "categories",
+          "sourceId": "${state.activeSourceId}"
+        }
+      ]
+    },
+    "fetchDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdisk",
+          "action": "detail",
+          "sourceId": "${route.sourceId}",
+          "id": "${route.id}",
+          "title": "${route.title}"
+        }
+      ]
+    },
+    "resolvePlayUrl": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdisk",
+          "action": "play",
+          "sourceId": "${params.sourceId}",
+          "id": "${params.fileId}",
+          "title": "${params.title}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "网盘挂载与直链解析工具包",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "page": 1,
+        "category": "",
+        "activeSourceId": "auto",
+        "apiBaseUrl": "",
+        "items": [],
+        "sources": [],
+        "categoryOptions": [
+          {
+            "label": "根目录",
+            "value": ""
+          }
+        ]
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "listDrives",
+          "assignTo": "state.sources"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHome",
+          "assignTo": "state.items"
+        }
+      ],
+      "root": {
+        "id": "nd_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "网盘直链包",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "文件浏览",
+                  "value": "home",
+                  "icon": "home"
+                },
+                {
+                  "label": "挂载管理",
+                  "value": "sources",
+                  "icon": "source"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "onChange": [
+          {
+            "type": "setState",
+            "patch": {
+              "activeView": "${event.value}"
+            }
+          }
+        ],
+        "children": [
+          {
+            "id": "nd_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "view_home",
+                "type": "Column",
+                "props": {
+                  "viewKey": "home",
+                  "gap": 20
+                },
+                "children": [
+                  {
+                    "id": "home_top_pills",
+                    "type": "Row",
+                    "props": {
+                      "justify": "end",
+                      "gap": 10
+                    },
+                    "children": [
+                      {
+                        "id": "pill_source_picker",
+                        "type": "SelectPill",
+                        "props": {
+                          "icon": "code",
+                          "label": "数据源",
+                          "value": "${state.activeSourceId}",
+                          "options": "${state.sources}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "activeSourceId": "${event.value}",
+                              "apiBaseUrl": "${event.url}",
+                              "category": "",
+                              "page": 1
+                            }
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchCategories",
+                            "assignTo": "state.categoryOptions"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchHome",
+                            "assignTo": "state.items"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "pill_channel_picker",
+                        "type": "SelectPill",
+                        "props": {
+                          "icon": "layers",
+                          "label": "频道筛选",
+                          "value": "${state.category}",
+                          "options": "${state.categoryOptions}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "category": "${event.value}",
+                              "page": 1
+                            }
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchHome",
+                            "assignTo": "state.items"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_hero_split",
+                    "type": "SplitRow",
+                    "props": {
+                      "ratios": [
+                        56,
+                        44
+                      ],
+                      "gap": 22
+                    },
+                    "children": [
+                      {
+                        "id": "home_hero_banner",
+                        "type": "HeroBanner",
+                        "variant": "split-poster-card",
+                        "bind": "${state.items}",
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "id": "${item.id}",
+                              "title": "${item.title}",
+                              "cover": "${item.cover}",
+                              "description": "${item.description}",
+                              "detailUrl": "${item.url}",
+                              "sourceId": "${item.sourceId}",
+                              "sourceType": "${item.sourceType}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "home_right_picks_sec",
+                        "type": "Section",
+                        "variant": "minimal-clean",
+                        "props": {
+                          "title": "热门推荐"
+                        },
+                        "children": [
+                          {
+                            "id": "home_right_picks_grid",
+                            "type": "Grid",
+                            "props": {
+                              "columns": {
+                                "desktop": 3,
+                                "tv": 3,
+                                "mobile": 3
+                              },
+                              "gap": 12,
+                              "maxItems": 3
+                            },
+                            "bind": "${state.items}",
+                            "itemTemplate": {
+                              "id": "top_pick_card",
+                              "type": "MediaCard",
+                              "variant": "poster",
+                              "props": {
+                                "showCornerRibbon": false,
+                                "badgePosition": "bottom-right",
+                                "subtitle": ""
+                              },
+                              "onClick": [
+                                {
+                                  "type": "navigate",
+                                  "page": "detail",
+                                  "params": {
+                                    "id": "${item.id}",
+                                    "title": "${item.title}",
+                                    "cover": "${item.cover}",
+                                    "description": "${item.description}",
+                                    "detailUrl": "${item.url}",
+                                    "sourceId": "${item.sourceId}",
+                                    "sourceType": "${item.sourceType}"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_hot_sec",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "热门推荐"
+                    },
+                    "children": [
+                      {
+                        "id": "home_hot_rail",
+                        "type": "Rail",
+                        "props": {
+                          "cardWidth": 136,
+                          "ratio": "3:4",
+                          "gap": 14
+                        },
+                        "bind": "${state.items}",
+                        "itemTemplate": {
+                          "id": "hot_rail_card",
+                          "type": "MediaCard",
+                          "variant": "poster",
+                          "props": {
+                            "showCornerRibbon": false,
+                            "badgePosition": "bottom-right",
+                            "subtitle": ""
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}",
+                                "cover": "${item.cover}",
+                                "description": "${item.description}",
+                                "detailUrl": "${item.url}",
+                                "sourceId": "${item.sourceId}",
+                                "sourceType": "${item.sourceType}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_latest_sec",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "最新电影",
+                      "trailingText": "全部 >"
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "activeView": "search"
+                        }
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "home_latest_rail",
+                        "type": "Rail",
+                        "props": {
+                          "cardWidth": 136,
+                          "ratio": "3:4",
+                          "gap": 14
+                        },
+                        "bind": "${state.items}",
+                        "itemTemplate": {
+                          "id": "latest_rail_card",
+                          "type": "MediaCard",
+                          "variant": "poster",
+                          "props": {
+                            "showCornerRibbon": false,
+                            "badgePosition": "bottom-right",
+                            "subtitle": ""
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}",
+                                "cover": "${item.cover}",
+                                "description": "${item.description}",
+                                "detailUrl": "${item.url}",
+                                "sourceId": "${item.sourceId}",
+                                "sourceType": "${item.sourceType}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "nd_view_mount",
+                "type": "Column",
+                "props": {
+                  "viewKey": "sources",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "nd_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "网盘与 WebDAV 挂载",
+                      "size": "2xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "nd_group",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "nd_row_add",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "cloud",
+                          "iconColor": "blue",
+                          "title": "添加 WebDAV / AList / 阿里云盘 / 夸克",
+                          "subtitle": "凭证仅保存在本地沙箱"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitConfigNetdisk"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "listDrives",
+                            "assignTo": "state.sources"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "detail": {
+      "title": "文件播放",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "detail": {},
+        "playlists": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchDetail",
+          "assignTo": "state.detail"
+        }
+      ],
+      "root": {
+        "id": "tk_detail_root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "tk_detail_header",
+            "type": "DetailHeader",
+            "props": {
+              "title": "${route.title}",
+              "cover": "${route.cover}",
+              "description": "${state.detail.description}",
+              "year": "${state.detail.year}",
+              "rating": "${state.detail.rating}"
+            }
+          },
+          {
+            "id": "tk_detail_episodes",
+            "type": "EpisodeMatrix",
+            "variant": "pill",
+            "bind": "${state.detail.playlists}",
+            "onClick": [
+              {
+                "type": "playMedia",
+                "mediaType": "video",
+                "url": "${item.url}",
+                "urls": "${item.urls}",
+                "title": "${route.title}",
+                "episodeTitle": "${item.name}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "toolkit-tvbox-live-hub",
+  "name": "TVBox 与直播源工具包",
+  "title": "TVBox 与直播源工具包",
+  "category": "tool",
+  "engine": "deep-dsl-v1",
+  "version": 1,
+  "author": "DeepCloud Community",
+  "description": "纯白盒 TVBox (CMS/Python) 与 M3U/TXT 直播源工具包：支持多文件/文件夹/ZIP 本地包导入与跨应用复用。",
+  "tags": [
+    "工具包",
+    "TVBox",
+    "直播M3U",
+    "本地导入",
+    "DeepDSL"
+  ],
+  "updatedAt": "2026-11-29"
+}
