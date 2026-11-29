@@ -181,7 +181,7 @@
       ]
     },
     "loadNetdiskAccounts": {
-      "description": "通过 callProvider 引入网盘账号小程序读取夸克/UC/百度本机登录状态",
+      "description": "通过 callProvider 引入网盘账号小程序读取夸克/UC/百度/阿里云盘本机登录状态",
       "steps": [
         {
           "op": "callProvider",
@@ -197,6 +197,10 @@
               "statusText": "未登录"
             },
             "baidu": {
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            "alipan": {
               "loggedIn": false,
               "statusText": "未登录"
             },
@@ -281,6 +285,10 @@
             "statusText": "未登录"
           },
           "baidu": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "alipan": {
             "loggedIn": false,
             "statusText": "未登录"
           },
@@ -1560,7 +1568,7 @@
                           "icon": "cloud",
                           "iconColor": "indigo",
                           "title": "网盘账号小程序",
-                          "subtitle": "打开独立「网盘账号」小程序管理夸克 / UC / 百度凭据",
+                          "subtitle": "打开独立「网盘账号」小程序扫码管理夸克 / UC / 百度 / 阿里云盘",
                           "trailing": "${state.netdiskAccounts.summaryText}"
                         },
                         "onClick": [
@@ -1652,6 +1660,28 @@
                             "assignTo": "state.netdiskAccounts"
                           }
                         ]
+                      },
+                      {
+                        "id": "set_row_netdisk_alipan",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "cloud",
+                          "iconColor": "indigo",
+                          "title": "阿里云盘",
+                          "trailing": "${state.netdiskAccounts.alipan.statusText}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitNetdiskAccount",
+                            "provider": "alipan"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadNetdiskAccounts",
+                            "assignTo": "state.netdiskAccounts"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -1659,7 +1689,7 @@
                     "id": "settings_lbl_netdisk_note",
                     "type": "Text",
                     "props": {
-                      "text": "部分 TVBox 站点的线路来自网盘分享，需要登录对应网盘后才能播放。登录凭据只保存在本机。",
+                      "text": "支持夸克、UC、百度、阿里云盘扫码登录；部分 TVBox 分享线路和网盘浏览依赖本机登录凭据，绝不上云。",
                       "size": "xs",
                       "tone": "muted"
                     }

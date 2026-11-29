@@ -7,8 +7,7 @@
     "name": "播放器画面均衡工具包",
     "version": 1,
     "entryPage": "home",
-    "description": "纯白盒 MPV 画面均衡增强工具包（亮度 / 对比度 / 饱和度 / 色调 / 伽马），支持独立弹窗实时调色、持久化并在所有播放场自动应用。",
-    "author": "DeepCloud Community"
+    "description": "纯白盒 MPV 画面均衡增强工具包（亮度 / 对比度 / 饱和度 / 色调 / 伽马），支持独立弹窗实时调色、持久化并在所有播放场自动应用。"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -90,7 +89,7 @@
         }
       ],
       "root": {
-        "id": "eq_tk_root",
+        "id": "eq_shell",
         "type": "SidebarShell",
         "props": {
           "brandTitle": "画面均衡",
@@ -99,7 +98,7 @@
             {
               "items": [
                 {
-                  "label": "画面参数",
+                  "label": "画面均衡",
                   "value": "home",
                   "icon": "settings"
                 }
@@ -110,59 +109,87 @@
         },
         "children": [
           {
-            "id": "eq_tk_view",
-            "type": "Column",
-            "props": {
-              "viewKey": "home",
-              "gap": 14
-            },
+            "id": "eq_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
             "children": [
               {
-                "id": "eq_tk_title",
-                "type": "Text",
+                "id": "eq_view_home",
+                "type": "Column",
                 "props": {
-                  "text": "播放器画面增强与均衡",
-                  "size": "2xl",
-                  "weight": "bold"
-                }
-              },
-              {
-                "id": "eq_btn_open",
-                "type": "ActionButton",
-                "variant": "primary",
-                "props": {
-                  "label": "打开画面均衡滑块调节面板",
-                  "icon": "tune"
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
                 },
-                "onClick": [
+                "children": [
                   {
-                    "type": "openHost",
-                    "target": "toolkitConfigPictureEq"
+                    "id": "eq_lbl_picture",
+                    "type": "Text",
+                    "props": {
+                      "text": "画面均衡",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
                   },
                   {
-                    "type": "fetchPipeline",
-                    "pipeline": "getConfig",
-                    "assignTo": "state.eq"
-                  }
-                ]
-              },
-              {
-                "id": "eq_btn_reset",
-                "type": "ActionButton",
-                "variant": "capsule",
-                "props": {
-                  "label": "恢复默认画面参数",
-                  "icon": "refresh"
-                },
-                "onClick": [
-                  {
-                    "type": "fetchPipeline",
-                    "pipeline": "resetConfig",
-                    "assignTo": "state.eq"
+                    "id": "eq_grp_picture",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "eq_row_open",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "palette",
+                          "iconColor": "blue",
+                          "title": "画面参数调节",
+                          "subtitle": "亮度 · 对比度 · 饱和度 · 色调 · 伽马",
+                          "trailing": "调节"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitConfigPictureEq"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "getConfig",
+                            "assignTo": "state.eq"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "eq_row_reset",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "swap",
+                          "iconColor": "amber",
+                          "title": "恢复默认参数",
+                          "trailing": "重置"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "resetConfig",
+                            "assignTo": "state.eq"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已恢复默认画面均衡参数"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "type": "toast",
-                    "message": "已恢复默认画面均衡参数"
+                    "id": "eq_lbl_footer",
+                    "type": "Text",
+                    "props": {
+                      "text": "调节后的 MPV 画面均衡参数会保存在本机，并在后续所有播放场景自动生效。",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
                   }
                 ]
               }

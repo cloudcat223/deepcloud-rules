@@ -7,8 +7,7 @@
     "name": "CatVod 猫源 Worker 运行时",
     "version": 1,
     "entryPage": "home",
-    "description": "纯白盒 CatVod / 猫源独立 Node worker_threads 运行时与 ZIP/目录包导入工具包（兼容 catServerFactory 与 start() 契约，零内置任何第三方站点规则）。",
-    "author": "DeepCloud Community"
+    "description": "纯白盒 CatVod / 猫源独立 Node worker_threads 运行时与 ZIP/目录包导入工具包（兼容 catServerFactory 与 start() 契约，零内置任何第三方站点规则）。"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -151,27 +150,19 @@
         "mobile"
       ],
       "state": {
-        "activeView": "home",
-        "sources": []
+        "activeView": "home"
       },
-      "onLoad": [
-        {
-          "type": "fetchPipeline",
-          "pipeline": "listSources",
-          "assignTo": "state.sources"
-        }
-      ],
       "root": {
-        "id": "cat_tk_root",
+        "id": "cat_shell",
         "type": "SidebarShell",
         "props": {
-          "brandTitle": "CatVod 运行时",
+          "brandTitle": "CatVod 猫源",
           "activeValue": "${state.activeView}",
           "sections": [
             {
               "items": [
                 {
-                  "label": "已导入猫源",
+                  "label": "CatVod 猫源",
                   "value": "home",
                   "icon": "source"
                 }
@@ -182,103 +173,91 @@
         },
         "children": [
           {
-            "id": "cat_tk_view_home",
-            "type": "Column",
-            "props": {
-              "viewKey": "home",
-              "gap": 14
-            },
+            "id": "cat_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
             "children": [
               {
-                "id": "cat_tk_import_btn",
-                "type": "ActionButton",
-                "variant": "primary",
-                "props": {
-                  "label": "导入 CatVod 猫源包 (index.js / ZIP)",
-                  "icon": "add"
-                },
-                "onClick": [
-                  {
-                    "type": "openHost",
-                    "target": "toolkitImportCatVod"
-                  },
-                  {
-                    "type": "fetchPipeline",
-                    "pipeline": "listSources",
-                    "assignTo": "state.sources"
-                  }
-                ]
-              },
-              {
-                "id": "view_cat_list",
+                "id": "cat_view_home",
                 "type": "Column",
                 "props": {
-                  "viewKey": "cat_list",
-                  "gap": 16
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
                 },
                 "children": [
                   {
-                    "id": "cat_header_row",
-                    "type": "Row",
+                    "id": "cat_lbl_catvod",
+                    "type": "Text",
                     "props": {
-                      "justify": "between"
-                    },
+                      "text": "CatVod 运行时",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "cat_grp_catvod",
+                    "type": "ListGroup",
                     "children": [
                       {
-                        "id": "cat_title",
-                        "type": "Text",
+                        "id": "cat_row_import",
+                        "type": "ListRow",
                         "props": {
-                          "text": "CatVod 猫源节点",
-                          "size": "2xl",
-                          "weight": "bold"
-                        }
-                      },
-                      {
-                        "id": "cat_refresh_btn",
-                        "type": "IconButton",
-                        "variant": "capsule",
-                        "props": {
-                          "icon": "refresh",
-                          "label": "刷新",
-                          "iconOnly": true
+                          "icon": "zip",
+                          "iconColor": "amber",
+                          "title": "导入猫源包",
+                          "trailing": "index.js / ZIP"
                         },
                         "onClick": [
                           {
-                            "type": "fetchPipeline",
-                            "pipeline": "listSources",
-                            "assignTo": "state.sources"
+                            "type": "openHost",
+                            "target": "toolkitImportCatVod"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "cat_row_env",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "tune",
+                          "iconColor": "emerald",
+                          "title": "运行环境检测",
+                          "trailing": "Node.js"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitEnvDetector"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "cat_row_manage",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "purple",
+                          "title": "已导入猫源管理",
+                          "trailing": "管理"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitManageSources"
                           }
                         ]
                       }
                     ]
                   },
                   {
-                    "id": "cat_grid",
-                    "type": "Grid",
+                    "id": "cat_lbl_footer",
+                    "type": "Text",
                     "props": {
-                      "columns": {
-                        "desktop": 6,
-                        "tv": 6,
-                        "mobile": 3
-                      },
-                      "gap": 14
-                    },
-                    "bind": "state.sources",
-                    "itemTemplate": {
-                      "id": "cat_card",
-                      "type": "MediaCard",
-                      "variant": "poster",
-                      "props": {
-                        "showCornerRibbon": false,
-                        "badgePosition": "bottom-right",
-                        "subtitle": ""
-                      },
-                      "onClick": [
-                        {
-                          "type": "openHost",
-                          "target": "toolkitManageSources"
-                        }
-                      ]
+                      "text": "提供本机 CatVod Node Worker 运行时，兼容标准猫源目录与 ZIP 包。规则文件只保存在本机。",
+                      "size": "xs",
+                      "tone": "muted"
                     }
                   }
                 ]

@@ -88,27 +88,19 @@
         "mobile"
       ],
       "state": {
-        "activeView": "home",
-        "sources": []
+        "activeView": "home"
       },
-      "onLoad": [
-        {
-          "type": "fetchPipeline",
-          "pipeline": "loadSources",
-          "assignTo": "state.sources"
-        }
-      ],
       "root": {
-        "id": "py_tk_root",
+        "id": "py_shell",
         "type": "SidebarShell",
         "props": {
-          "brandTitle": "Python 工具包",
+          "brandTitle": "Python 爬虫",
           "activeValue": "${state.activeView}",
           "sections": [
             {
               "items": [
                 {
-                  "label": "已导入源",
+                  "label": "Python 爬虫",
                   "value": "home",
                   "icon": "source"
                 }
@@ -119,76 +111,110 @@
         },
         "children": [
           {
-            "id": "view_home",
-            "type": "Column",
-            "props": {
-              "viewKey": "home",
-              "gap": 16
-            },
+            "id": "py_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
             "children": [
               {
-                "id": "py_header_row",
-                "type": "Row",
+                "id": "py_view_home",
+                "type": "Column",
                 "props": {
-                  "justify": "between"
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
                 },
                 "children": [
                   {
-                    "id": "py_title",
+                    "id": "py_lbl_python",
                     "type": "Text",
                     "props": {
-                      "text": "Python 引擎能力工具包",
-                      "size": "2xl",
-                      "weight": "bold"
+                      "text": "Python 爬虫",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
                     }
                   },
                   {
-                    "id": "py_refresh_btn",
-                    "type": "IconButton",
-                    "variant": "capsule",
-                    "props": {
-                      "icon": "refresh",
-                      "label": "刷新",
-                      "iconOnly": true
-                    },
-                    "onClick": [
+                    "id": "py_grp_python",
+                    "type": "ListGroup",
+                    "children": [
                       {
-                        "type": "fetchPipeline",
-                        "pipeline": "loadSources",
-                        "assignTo": "state.sources"
+                        "id": "py_row_file",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "file",
+                          "iconColor": "blue",
+                          "title": "导入爬虫文件",
+                          "trailing": "选择 .py"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitImportFiles"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "py_row_dir",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "folder",
+                          "iconColor": "amber",
+                          "title": "导入爬虫目录",
+                          "trailing": "选择目录"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitImportFolder"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "py_row_env",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "tune",
+                          "iconColor": "emerald",
+                          "title": "运行环境检测",
+                          "trailing": "检查"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitEnvDetector"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "py_row_manage",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "purple",
+                          "title": "已导入爬虫管理",
+                          "trailing": "管理"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitManageSources"
+                          }
+                        ]
                       }
                     ]
+                  },
+                  {
+                    "id": "py_lbl_footer",
+                    "type": "Text",
+                    "props": {
+                      "text": "提供本机 Python Spider 执行、探活与依赖诊断能力，供 TVBox 及多源小程序调用。脚本只保存在本机。",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
                   }
                 ]
-              },
-              {
-                "id": "py_grid",
-                "type": "Grid",
-                "props": {
-                  "columns": {
-                    "desktop": 6,
-                    "tv": 6,
-                    "mobile": 3
-                  },
-                  "gap": 14
-                },
-                "bind": "state.sources",
-                "itemTemplate": {
-                  "id": "py_card",
-                  "type": "MediaCard",
-                  "variant": "poster",
-                  "props": {
-                    "showCornerRibbon": false,
-                    "badgePosition": "bottom-right",
-                    "subtitle": ""
-                  },
-                  "onClick": [
-                    {
-                      "type": "openHost",
-                      "target": "toolkitImportFiles"
-                    }
-                  ]
-                }
               }
             ]
           }

@@ -94,20 +94,35 @@
       ],
       "state": {
         "activeView": "home",
-        "report": {
-          "platform": "",
-          "items": []
+        "python": {
+          "version": ""
+        },
+        "node": {
+          "version": ""
+        },
+        "java": {
+          "version": ""
         }
       },
       "onLoad": [
         {
           "type": "fetchPipeline",
-          "pipeline": "probeAll",
-          "assignTo": "state.report"
+          "pipeline": "probePython",
+          "assignTo": "state.python"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "probeNode",
+          "assignTo": "state.node"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "probeJava",
+          "assignTo": "state.java"
         }
       ],
       "root": {
-        "id": "env_tk_root",
+        "id": "env_shell",
         "type": "SidebarShell",
         "props": {
           "brandTitle": "环境检测",
@@ -116,7 +131,7 @@
             {
               "items": [
                 {
-                  "label": "环境状态",
+                  "label": "环境检测",
                   "value": "home",
                   "icon": "settings"
                 }
@@ -127,101 +142,170 @@
         },
         "children": [
           {
-            "id": "env_tk_view",
-            "type": "Column",
-            "props": {
-              "viewKey": "home",
-              "gap": 16
-            },
+            "id": "env_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
             "children": [
               {
-                "id": "env_tk_title",
-                "type": "Text",
+                "id": "env_view_home",
+                "type": "Column",
                 "props": {
-                  "text": "跨端运行环境检测（零冗余内置）",
-                  "size": "2xl",
-                  "weight": "bold"
-                }
-              },
-              {
-                "id": "env_tk_actions",
-                "type": "Row",
-                "props": {
-                  "gap": 10
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
                 },
                 "children": [
                   {
-                    "id": "env_btn_panel",
-                    "type": "ActionButton",
-                    "variant": "primary",
+                    "id": "env_lbl_runtime",
+                    "type": "Text",
                     "props": {
-                      "label": "打开交互检测与路径配置面板",
-                      "icon": "tune"
-                    },
-                    "onClick": [
+                      "text": "运行环境",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "env_grp_runtime",
+                    "type": "ListGroup",
+                    "children": [
                       {
-                        "type": "openHost",
-                        "target": "toolkitEnvDetector"
+                        "id": "env_row_python",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "file",
+                          "iconColor": "blue",
+                          "title": "Python 运行时",
+                          "trailing": "${state.python.version}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitEnvDetector"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probePython",
+                            "assignTo": "state.python"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeNode",
+                            "assignTo": "state.node"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeJava",
+                            "assignTo": "state.java"
+                          }
+                        ]
                       },
                       {
-                        "type": "fetchPipeline",
-                        "pipeline": "probeAll",
-                        "assignTo": "state.report"
+                        "id": "env_row_node",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "server",
+                          "iconColor": "emerald",
+                          "title": "Node.js 运行时",
+                          "trailing": "${state.node.version}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitEnvDetector"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probePython",
+                            "assignTo": "state.python"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeNode",
+                            "assignTo": "state.node"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeJava",
+                            "assignTo": "state.java"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "env_row_java",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "amber",
+                          "title": "Java / Android Jar",
+                          "trailing": "${state.java.version}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitEnvDetector"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probePython",
+                            "assignTo": "state.python"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeNode",
+                            "assignTo": "state.node"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeJava",
+                            "assignTo": "state.java"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "env_row_panel",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "tune",
+                          "iconColor": "purple",
+                          "title": "检测详情与路径配置",
+                          "trailing": "打开"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitEnvDetector"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probePython",
+                            "assignTo": "state.python"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeNode",
+                            "assignTo": "state.node"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeJava",
+                            "assignTo": "state.java"
+                          }
+                        ]
                       }
                     ]
                   },
                   {
-                    "id": "env_btn_refresh",
-                    "type": "ActionButton",
-                    "variant": "capsule",
+                    "id": "env_lbl_footer",
+                    "type": "Text",
                     "props": {
-                      "label": "重新探测",
-                      "icon": "refresh"
-                    },
-                    "onClick": [
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "probeAll",
-                        "assignTo": "state.report"
-                      },
-                      {
-                        "type": "toast",
-                        "message": "已完成本机运行环境探测"
-                      }
-                    ]
+                      "text": "仅探测本机已安装的 Python、Node.js 与 Java 环境，不向客户端内置重型运行时。",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
                   }
                 ]
-              },
-              {
-                "id": "env_tk_grid",
-                "type": "Grid",
-                "props": {
-                  "columns": {
-                    "desktop": 2,
-                    "tv": 2,
-                    "mobile": 1
-                  },
-                  "gap": 12
-                },
-                "bind": "${state.report.items}",
-                "itemTemplate": {
-                  "id": "env_tk_card",
-                  "type": "SourceCard",
-                  "props": {
-                    "title": "${item.name}",
-                    "badge": "${item.category}",
-                    "statusText": "${item.note}",
-                    "active": "${item.available}",
-                    "metricLeft": "${item.version}",
-                    "metricRight": "${item.requiredFor}"
-                  },
-                  "onClick": [
-                    {
-                      "type": "openHost",
-                      "target": "toolkitEnvDetector"
-                    }
-                  ]
-                }
               }
             ]
           }

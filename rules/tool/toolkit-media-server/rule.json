@@ -7,7 +7,7 @@
     "name": "媒体服务器工具包（Emby / 飞牛 / Jellyfin）",
     "version": 1,
     "entryPage": "home",
-    "description": "纯白盒 Emby / 飞牛影视 (fnOS) / Jellyfin 工具包：既可独立运行，也可作为通用媒体库能力被其他小程序通过 callProvider 复用。",
+    "description": "纯白盒 Emby / 飞牛影视 (fnOS) / Jellyfin 工具包：极简连接管理与跨应用媒体库能力复用。",
     "author": "DeepCloud Community"
   },
   "styleRecipe": {
@@ -70,19 +70,6 @@
         }
       ]
     },
-    "searchMedia": {
-      "steps": [
-        {
-          "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "mediaServer",
-          "action": "search",
-          "sourceId": "${state.activeSourceId}",
-          "keyword": "${state.keyword}",
-          "page": 1
-        }
-      ]
-    },
     "search": {
       "steps": [
         {
@@ -109,22 +96,6 @@
           "cover": "${route.cover}"
         }
       ]
-    },
-    "loadFavorites": {
-      "steps": [
-        {
-          "op": "hostQuery",
-          "target": "favorites"
-        }
-      ]
-    },
-    "loadHistory": {
-      "steps": [
-        {
-          "op": "hostQuery",
-          "target": "history"
-        }
-      ]
     }
   },
   "pages": {
@@ -138,65 +109,20 @@
         "activeView": "home",
         "page": 1,
         "category": "",
-        "keyword": "",
-        "activeSourceId": "auto",
-        "apiBaseUrl": "",
-        "items": [],
-        "searchResults": [],
-        "favorites": [],
-        "history": [],
-        "sources": [],
-        "categoryOptions": [
-          {
-            "label": "全部媒体库",
-            "value": ""
-          }
-        ]
+        "activeSourceId": "auto"
       },
-      "onLoad": [
-        {
-          "type": "fetchPipeline",
-          "pipeline": "loadSources",
-          "assignTo": "state.sources"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "fetchCategories",
-          "assignTo": "state.categoryOptions"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "fetchHome",
-          "assignTo": "state.items"
-        }
-      ],
       "root": {
         "id": "ms_shell",
         "type": "SidebarShell",
         "props": {
-          "brandTitle": "媒体库中心",
+          "brandTitle": "媒体服务器",
           "activeValue": "${state.activeView}",
           "sections": [
             {
               "items": [
                 {
-                  "label": "搜索",
-                  "value": "search",
-                  "icon": "search"
-                },
-                {
-                  "label": "媒体库",
+                  "label": "媒体服务器",
                   "value": "home",
-                  "icon": "home"
-                }
-              ]
-            },
-            {
-              "title": "连接",
-              "items": [
-                {
-                  "label": "服务器",
-                  "value": "sources",
                   "icon": "source"
                 }
               ]
@@ -204,19 +130,6 @@
           ],
           "footerItems": []
         },
-        "onChange": [
-          {
-            "type": "setState",
-            "patch": {
-              "activeView": "${event.value}"
-            }
-          },
-          {
-            "type": "fetchPipeline",
-            "pipeline": "loadSources",
-            "assignTo": "state.sources"
-          }
-        ],
         "children": [
           {
             "id": "ms_views",
@@ -224,459 +137,86 @@
             "bind": "${state.activeView}",
             "children": [
               {
-                "id": "view_home",
+                "id": "ms_view_home",
                 "type": "Column",
                 "props": {
                   "viewKey": "home",
-                  "gap": 20
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
                 },
                 "children": [
                   {
-                    "id": "home_top_pills",
-                    "type": "Row",
-                    "props": {
-                      "justify": "end",
-                      "gap": 10
-                    },
-                    "children": [
-                      {
-                        "id": "pill_source_picker",
-                        "type": "SelectPill",
-                        "props": {
-                          "icon": "code",
-                          "label": "数据源",
-                          "value": "${state.activeSourceId}",
-                          "options": "${state.sources}"
-                        },
-                        "onChange": [
-                          {
-                            "type": "setState",
-                            "patch": {
-                              "activeSourceId": "${event.value}",
-                              "apiBaseUrl": "${event.url}",
-                              "category": "",
-                              "page": 1
-                            }
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "pill_channel_picker",
-                        "type": "SelectPill",
-                        "props": {
-                          "icon": "layers",
-                          "label": "频道筛选",
-                          "value": "${state.category}",
-                          "options": "${state.categoryOptions}"
-                        },
-                        "onChange": [
-                          {
-                            "type": "setState",
-                            "patch": {
-                              "category": "${event.value}",
-                              "page": 1
-                            }
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "home_hero_split",
-                    "type": "SplitRow",
-                    "props": {
-                      "ratios": [
-                        56,
-                        44
-                      ],
-                      "gap": 22
-                    },
-                    "children": [
-                      {
-                        "id": "home_hero_banner",
-                        "type": "HeroBanner",
-                        "variant": "split-poster-card",
-                        "bind": "${state.items}",
-                        "onClick": [
-                          {
-                            "type": "navigate",
-                            "page": "detail",
-                            "params": {
-                              "id": "${item.id}",
-                              "title": "${item.title}",
-                              "cover": "${item.cover}",
-                              "description": "${item.description}",
-                              "detailUrl": "${item.url}",
-                              "sourceId": "${item.sourceId}",
-                              "sourceType": "${item.sourceType}"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "home_right_picks_sec",
-                        "type": "Section",
-                        "variant": "minimal-clean",
-                        "props": {
-                          "title": "热门推荐"
-                        },
-                        "children": [
-                          {
-                            "id": "home_right_picks_grid",
-                            "type": "Grid",
-                            "props": {
-                              "columns": {
-                                "desktop": 3,
-                                "tv": 3,
-                                "mobile": 3
-                              },
-                              "gap": 12,
-                              "maxItems": 3
-                            },
-                            "bind": "${state.items}",
-                            "itemTemplate": {
-                              "id": "top_pick_card",
-                              "type": "MediaCard",
-                              "variant": "poster",
-                              "props": {
-                                "showCornerRibbon": false,
-                                "badgePosition": "bottom-right",
-                                "subtitle": ""
-                              },
-                              "onClick": [
-                                {
-                                  "type": "navigate",
-                                  "page": "detail",
-                                  "params": {
-                                    "id": "${item.id}",
-                                    "title": "${item.title}",
-                                    "cover": "${item.cover}",
-                                    "description": "${item.description}",
-                                    "detailUrl": "${item.url}",
-                                    "sourceId": "${item.sourceId}",
-                                    "sourceType": "${item.sourceType}"
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "home_hot_sec",
-                    "type": "Section",
-                    "variant": "minimal-clean",
-                    "props": {
-                      "title": "热门推荐"
-                    },
-                    "children": [
-                      {
-                        "id": "home_hot_rail",
-                        "type": "Rail",
-                        "props": {
-                          "cardWidth": 136,
-                          "ratio": "3:4",
-                          "gap": 14
-                        },
-                        "bind": "${state.items}",
-                        "itemTemplate": {
-                          "id": "hot_rail_card",
-                          "type": "MediaCard",
-                          "variant": "poster",
-                          "props": {
-                            "showCornerRibbon": false,
-                            "badgePosition": "bottom-right",
-                            "subtitle": ""
-                          },
-                          "onClick": [
-                            {
-                              "type": "navigate",
-                              "page": "detail",
-                              "params": {
-                                "id": "${item.id}",
-                                "title": "${item.title}",
-                                "cover": "${item.cover}",
-                                "description": "${item.description}",
-                                "detailUrl": "${item.url}",
-                                "sourceId": "${item.sourceId}",
-                                "sourceType": "${item.sourceType}"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "home_latest_sec",
-                    "type": "Section",
-                    "variant": "minimal-clean",
-                    "props": {
-                      "title": "最新电影",
-                      "trailingText": "全部 >"
-                    },
-                    "onClick": [
-                      {
-                        "type": "setState",
-                        "patch": {
-                          "activeView": "search"
-                        }
-                      }
-                    ],
-                    "children": [
-                      {
-                        "id": "home_latest_rail",
-                        "type": "Rail",
-                        "props": {
-                          "cardWidth": 136,
-                          "ratio": "3:4",
-                          "gap": 14
-                        },
-                        "bind": "${state.items}",
-                        "itemTemplate": {
-                          "id": "latest_rail_card",
-                          "type": "MediaCard",
-                          "variant": "poster",
-                          "props": {
-                            "showCornerRibbon": false,
-                            "badgePosition": "bottom-right",
-                            "subtitle": ""
-                          },
-                          "onClick": [
-                            {
-                              "type": "navigate",
-                              "page": "detail",
-                              "params": {
-                                "id": "${item.id}",
-                                "title": "${item.title}",
-                                "cover": "${item.cover}",
-                                "description": "${item.description}",
-                                "detailUrl": "${item.url}",
-                                "sourceId": "${item.sourceId}",
-                                "sourceType": "${item.sourceType}"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "view_search",
-                "type": "Column",
-                "props": {
-                  "viewKey": "search",
-                  "gap": 16
-                },
-                "children": [
-                  {
-                    "id": "search_title",
+                    "id": "ms_lbl_servers",
                     "type": "Text",
                     "props": {
-                      "text": "搜索",
-                      "size": "2xl",
-                      "weight": "bold"
+                      "text": "媒体服务器",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
                     }
                   },
                   {
-                    "id": "shell_search_bar",
-                    "type": "SearchBar",
-                    "props": {
-                      "placeholder": "输入片名、关键词在已连接源中检索...",
-                      "defaultValue": "${state.keyword}"
-                    },
-                    "onSubmit": [
-                      {
-                        "type": "setState",
-                        "patch": {
-                          "keyword": "${event.keyword}"
-                        }
-                      },
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "searchMedia",
-                        "assignTo": "state.searchResults"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "shell_search_grid",
-                    "type": "Grid",
-                    "props": {
-                      "columns": {
-                        "desktop": 6,
-                        "tv": 6,
-                        "mobile": 3
-                      },
-                      "gap": 14
-                    },
-                    "bind": "${state.searchResults}",
-                    "itemTemplate": {
-                      "id": "search_card",
-                      "type": "MediaCard",
-                      "variant": "poster",
-                      "props": {
-                        "showCornerRibbon": false,
-                        "badgePosition": "bottom-right",
-                        "subtitle": ""
-                      },
-                      "onClick": [
-                        {
-                          "type": "navigate",
-                          "page": "detail",
-                          "params": {
-                            "id": "${item.id}",
-                            "title": "${item.title}",
-                            "cover": "${item.cover}",
-                            "description": "${item.description}",
-                            "detailUrl": "${item.url}",
-                            "sourceId": "${item.sourceId}",
-                            "sourceType": "${item.sourceType}"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "ms_view_sources",
-                "type": "Column",
-                "props": {
-                  "viewKey": "sources",
-                  "gap": 16
-                },
-                "children": [
-                  {
-                    "id": "ms_src_title",
-                    "type": "Text",
-                    "props": {
-                      "text": "服务器连接",
-                      "size": "2xl",
-                      "weight": "bold"
-                    }
-                  },
-                  {
-                    "id": "ms_src_actions",
+                    "id": "ms_grp_servers",
                     "type": "ListGroup",
                     "children": [
                       {
-                        "id": "ms_add_emby",
+                        "id": "ms_row_emby",
                         "type": "ListRow",
                         "props": {
                           "icon": "server",
                           "iconColor": "emerald",
                           "title": "Emby 服务器",
-                          "subtitle": "用账号登录自己的或朋友分享的 Emby"
+                          "trailing": "接入"
                         },
                         "onClick": [
                           {
                             "type": "openHost",
                             "target": "toolkitConfigEmby"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
                           }
                         ]
                       },
                       {
-                        "id": "ms_add_fnos",
+                        "id": "ms_row_fnos",
                         "type": "ListRow",
                         "props": {
                           "icon": "nas",
                           "iconColor": "blue",
                           "title": "飞牛影视 / Jellyfin",
-                          "subtitle": "飞牛 NAS（fnOS）影视与 Jellyfin 服务器"
+                          "trailing": "接入"
                         },
                         "onClick": [
                           {
                             "type": "openHost",
                             "target": "toolkitConfigFnOs"
-                          },
+                          }
+                        ]
+                      },
+                      {
+                        "id": "ms_row_manage",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "purple",
+                          "title": "已接入服务器管理",
+                          "trailing": "管理"
+                        },
+                        "onClick": [
                           {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
+                            "type": "openHost",
+                            "target": "toolkitManageSources"
                           }
                         ]
                       }
                     ]
                   },
                   {
-                    "id": "ms_src_grid",
-                    "type": "Grid",
+                    "id": "ms_lbl_footer",
+                    "type": "Text",
                     "props": {
-                      "columns": {
-                        "desktop": 3,
-                        "tv": 3,
-                        "mobile": 1
-                      },
-                      "gap": 12
-                    },
-                    "bind": "${state.sources}",
-                    "itemTemplate": {
-                      "id": "ms_src_card",
-                      "type": "SourceCard",
-                      "props": {
-                        "title": "${item.title}",
-                        "badge": "${item.badge}",
-                        "statusText": "${item.statusText}",
-                        "active": "${item.active}",
-                        "metricLeft": "${item.metricLeft}",
-                        "metricRight": "${item.metricRight}"
-                      },
-                      "onClick": [
-                        {
-                          "type": "setState",
-                          "patch": {
-                            "activeSourceId": "${item.id}",
-                            "category": "",
-                            "page": 1,
-                            "activeView": "home"
-                          }
-                        },
-                        {
-                          "type": "fetchPipeline",
-                          "pipeline": "fetchCategories",
-                          "assignTo": "state.categoryOptions"
-                        },
-                        {
-                          "type": "fetchPipeline",
-                          "pipeline": "fetchHome",
-                          "assignTo": "state.items"
-                        }
-                      ]
+                      "text": "支持接入局域网或自建 Emby、飞牛影视 (fnOS) 与 Jellyfin，供影客等壳统一调用。连接凭据只保存在本机。",
+                      "size": "xs",
+                      "tone": "muted"
                     }
                   }
                 ]
@@ -687,7 +227,7 @@
       }
     },
     "detail": {
-      "title": "媒体详情",
+      "title": "媒体播放详情",
       "targets": [
         "desktop",
         "mobile"

@@ -7,8 +7,7 @@
     "name": "追更中与资源管理工作台",
     "version": 1,
     "entryPage": "home",
-    "description": "纯白盒连续剧「追更中」追踪服务、更新检测与多选批量资源管理弹窗工作台工具包，供影客及自定义壳通过 callProvider 复用。",
-    "author": "DeepCloud Community"
+    "description": "纯白盒连续剧「追更中」追踪服务、更新检测与多选批量资源管理工具包，供影客及自定义壳通过 callProvider 复用。"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -106,24 +105,17 @@
         "activeView": "home",
         "items": []
       },
-      "onLoad": [
-        {
-          "type": "fetchPipeline",
-          "pipeline": "loadTracking",
-          "assignTo": "state.items"
-        }
-      ],
       "root": {
-        "id": "trk_tk_root",
+        "id": "trk_shell",
         "type": "SidebarShell",
         "props": {
-          "brandTitle": "追更与管理",
+          "brandTitle": "追更管理",
           "activeValue": "${state.activeView}",
           "sections": [
             {
               "items": [
                 {
-                  "label": "追更中",
+                  "label": "追更管理",
                   "value": "home",
                   "icon": "tracking"
                 }
@@ -134,131 +126,80 @@
         },
         "children": [
           {
-            "id": "trk_tk_view_home",
-            "type": "Column",
-            "props": {
-              "viewKey": "home",
-              "gap": 14
-            },
+            "id": "trk_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
             "children": [
               {
-                "id": "trk_tk_bar",
-                "type": "Row",
-                "props": {
-                  "gap": 10
-                },
-                "children": [
-                  {
-                    "id": "trk_btn_check",
-                    "type": "ActionButton",
-                    "variant": "capsule",
-                    "props": {
-                      "label": "检测剧集更新",
-                      "icon": "refresh"
-                    },
-                    "onClick": [
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "checkUpdates",
-                        "assignTo": "state.items"
-                      },
-                      {
-                        "type": "toast",
-                        "message": "已完成追更剧集更新检查"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "trk_btn_manage",
-                    "type": "ActionButton",
-                    "variant": "capsule",
-                    "props": {
-                      "label": "批量管理资源",
-                      "icon": "tune"
-                    },
-                    "onClick": [
-                      {
-                        "type": "openHost",
-                        "target": "toolkitManageSources"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "view_trk_list",
+                "id": "trk_view_home",
                 "type": "Column",
                 "props": {
-                  "viewKey": "trk_list",
-                  "gap": 16
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
                 },
                 "children": [
                   {
-                    "id": "trk_header_row",
-                    "type": "Row",
+                    "id": "trk_lbl_tracker",
+                    "type": "Text",
                     "props": {
-                      "justify": "between"
-                    },
+                      "text": "追更工具",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "trk_grp_tracker",
+                    "type": "ListGroup",
                     "children": [
                       {
-                        "id": "trk_title",
-                        "type": "Text",
+                        "id": "trk_row_check",
+                        "type": "ListRow",
                         "props": {
-                          "text": "正在追更",
-                          "size": "2xl",
-                          "weight": "bold"
-                        }
-                      },
-                      {
-                        "id": "trk_refresh_btn",
-                        "type": "IconButton",
-                        "variant": "capsule",
-                        "props": {
-                          "icon": "refresh",
-                          "label": "刷新",
-                          "iconOnly": true
+                          "icon": "badge",
+                          "iconColor": "emerald",
+                          "title": "检查剧集更新",
+                          "trailing": "立即检查"
                         },
                         "onClick": [
                           {
                             "type": "fetchPipeline",
-                            "pipeline": "loadTracking",
+                            "pipeline": "checkUpdates",
                             "assignTo": "state.items"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已完成追更剧集更新检查"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "trk_row_manage",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "purple",
+                          "title": "批量管理数据源",
+                          "trailing": "管理"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitManageSources"
                           }
                         ]
                       }
                     ]
                   },
                   {
-                    "id": "trk_grid",
-                    "type": "Grid",
+                    "id": "trk_lbl_footer",
+                    "type": "Text",
                     "props": {
-                      "columns": {
-                        "desktop": 6,
-                        "tv": 6,
-                        "mobile": 3
-                      },
-                      "gap": 14
-                    },
-                    "bind": "state.items",
-                    "itemTemplate": {
-                      "id": "trk_card",
-                      "type": "MediaCard",
-                      "variant": "poster",
-                      "props": {
-                        "showCornerRibbon": false,
-                        "badgePosition": "bottom-right",
-                        "subtitle": ""
-                      },
-                      "onClick": [
-                        {
-                          "type": "openHost",
-                          "target": "hikerDetail",
-                          "sourceId": "${item.sourceId}",
-                          "detailUrl": "${item.url}",
-                          "title": "${item.title}",
-                          "cover": "${item.cover}"
-                        }
-                      ]
+                      "text": "用于追踪在看剧集的最新集数更新，并在影客「追更中」视图同步展示。记录只保存在本机。",
+                      "size": "xs",
+                      "tone": "muted"
                     }
                   }
                 ]

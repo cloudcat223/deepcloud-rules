@@ -7,8 +7,7 @@
     "name": "组件仓库与自定义页面工具包",
     "version": 1,
     "entryPage": "home",
-    "description": "纯白盒 Forward / CapyPlayer 组件仓库（QuickJS 桌面+移动全端运行）与自定义多区块首页工具包。",
-    "author": "DeepCloud Community"
+    "description": "纯白盒 Forward / CapyPlayer 组件仓库（QuickJS 桌面+移动全端运行）与自定义多区块首页工具包。"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -88,27 +87,13 @@
         "mobile"
       ],
       "state": {
-        "activeView": "home",
-        "widgets": [],
-        "customPages": []
+        "activeView": "home"
       },
-      "onLoad": [
-        {
-          "type": "fetchPipeline",
-          "pipeline": "listWidgets",
-          "assignTo": "state.widgets"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "listCustomPages",
-          "assignTo": "state.customPages"
-        }
-      ],
       "root": {
-        "id": "wh_root",
+        "id": "wh_shell",
         "type": "SidebarShell",
         "props": {
-          "brandTitle": "组件与页面",
+          "brandTitle": "组件仓库",
           "activeValue": "${state.activeView}",
           "sections": [
             {
@@ -125,66 +110,62 @@
         },
         "children": [
           {
-            "id": "wh_col",
-            "type": "Column",
-            "props": {
-              "viewKey": "home",
-              "gap": 16
-            },
+            "id": "wh_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
             "children": [
               {
-                "id": "wh_open_btn",
-                "type": "ActionButton",
+                "id": "wh_view_home",
+                "type": "Column",
                 "props": {
-                  "label": "打开组件仓库与自定义页面工作台",
-                  "variant": "primary"
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
                 },
-                "onClick": [
+                "children": [
                   {
-                    "type": "openHost",
-                    "target": "toolkitWidgetHub"
+                    "id": "wh_lbl_widgets",
+                    "type": "Text",
+                    "props": {
+                      "text": "组件与页面",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
                   },
                   {
-                    "type": "fetchPipeline",
-                    "pipeline": "listWidgets",
-                    "assignTo": "state.widgets"
+                    "id": "wh_grp_widgets",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "wh_row_hub",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "widgets",
+                          "iconColor": "blue",
+                          "title": "组件仓库与自定义页面",
+                          "trailing": "打开"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitWidgetHub"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "type": "fetchPipeline",
-                    "pipeline": "listCustomPages",
-                    "assignTo": "state.customPages"
+                    "id": "wh_lbl_footer",
+                    "type": "Text",
+                    "props": {
+                      "text": "管理 Forward / CapyPlayer 风格脚本组件与自定义多区块首页，供影客等壳按需调用。",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
                   }
                 ]
-              },
-              {
-                "id": "wh_grid",
-                "type": "Grid",
-                "props": {
-                  "columns": {
-                    "desktop": 3,
-                    "tv": 3,
-                    "mobile": 1
-                  },
-                  "gap": 12
-                },
-                "bind": "${state.widgets}",
-                "itemTemplate": {
-                  "id": "wh_card",
-                  "type": "SourceCard",
-                  "props": {
-                    "title": "${item.title}",
-                    "badge": "${item.badge}",
-                    "statusText": "${item.statusText}",
-                    "metricLeft": "${item.metricLeft}",
-                    "metricRight": "${item.metricRight}"
-                  },
-                  "onClick": [
-                    {
-                      "type": "openHost",
-                      "target": "toolkitWidgetHub"
-                    }
-                  ]
-                }
               }
             ]
           }

@@ -7,8 +7,7 @@
     "name": "TMDB 影视刮削与资料库工具包",
     "version": 1,
     "entryPage": "home",
-    "description": "纯白盒 TMDB 影视刮削、文件名剧集清洗与元数据工具包（支持独立使用与被 Widget.tmdb / callProvider 跨应用复用，零内置 API Key）。",
-    "author": "DeepCloud Community"
+    "description": "纯白盒 TMDB 影视刮削、文件名剧集清洗与元数据工具包（支持被 Widget.tmdb / callProvider 跨应用复用，零内置 API Key）。"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -109,18 +108,6 @@
         }
       ]
     },
-    "searchUi": {
-      "steps": [
-        {
-          "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "tmdb",
-          "action": "search",
-          "keyword": "${state.keyword}",
-          "page": 1
-        }
-      ]
-    },
     "discover": {
       "steps": [
         {
@@ -186,64 +173,39 @@
         "activeView": "home",
         "category": "trending_all",
         "page": 1,
-        "keyword": "",
-        "categoryOptions": [],
-        "items": [],
-        "searchResults": []
+        "config": {
+          "apiKeyMasked": ""
+        }
       },
       "onLoad": [
         {
           "type": "fetchPipeline",
-          "pipeline": "fetchCategories",
-          "assignTo": "state.categoryOptions"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "fetchHome",
-          "assignTo": "state.items"
+          "pipeline": "getConfig",
+          "assignTo": "state.config"
         }
       ],
       "root": {
-        "id": "tmdb_root",
+        "id": "tmdb_shell",
         "type": "SidebarShell",
         "props": {
-          "brandTitle": "TMDB 刮削器",
+          "brandTitle": "TMDB 刮削",
           "activeValue": "${state.activeView}",
           "sections": [
             {
               "items": [
                 {
-                  "label": "发现片单",
+                  "label": "TMDB 刮削",
                   "value": "home",
-                  "icon": "home"
-                },
-                {
-                  "label": "搜片与刮削",
-                  "value": "search",
                   "icon": "search"
                 }
               ]
             }
           ],
-          "footerItems": [
-            {
-              "label": "设置凭据",
-              "value": "settings",
-              "icon": "settings"
-            }
-          ]
+          "footerItems": []
         },
-        "onChange": [
-          {
-            "type": "setState",
-            "patch": {
-              "activeView": "${event.value}"
-            }
-          }
-        ],
         "children": [
           {
-            "id": "tmdb_switcher",
+            "id": "tmdb_views",
             "type": "ViewSwitch",
             "bind": "${state.activeView}",
             "children": [
@@ -252,45 +214,33 @@
                 "type": "Column",
                 "props": {
                   "viewKey": "home",
-                  "gap": 16
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
                 },
                 "children": [
                   {
-                    "id": "tmdb_home_bar",
-                    "type": "Row",
+                    "id": "tmdb_lbl_tmdb",
+                    "type": "Text",
                     "props": {
-                      "justify": "between",
-                      "gap": 10
-                    },
+                      "text": "TMDB 刮削",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "tmdb_grp_tmdb",
+                    "type": "ListGroup",
                     "children": [
                       {
-                        "id": "tmdb_cat_strip",
-                        "type": "FilterBar",
+                        "id": "tmdb_row_config",
+                        "type": "ListRow",
                         "props": {
-                          "options": "${state.categoryOptions}",
-                          "value": "${state.category}"
-                        },
-                        "onChange": [
-                          {
-                            "type": "setState",
-                            "patch": {
-                              "category": "${event.value}",
-                              "page": 1
-                            }
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "tmdb_key_btn",
-                        "type": "ActionButton",
-                        "props": {
-                          "label": "配置 API Key",
-                          "variant": "secondary"
+                          "icon": "tune",
+                          "iconColor": "blue",
+                          "title": "API Key 与代理配置",
+                          "trailing": "${state.config.apiKeyMasked}"
                         },
                         "onClick": [
                           {
@@ -299,152 +249,37 @@
                           },
                           {
                             "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
+                            "pipeline": "getConfig",
+                            "assignTo": "state.config"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "tmdb_row_match",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "search",
+                          "iconColor": "emerald",
+                          "title": "片名与文件名匹配",
+                          "trailing": "打开"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitTmdbMatch"
                           }
                         ]
                       }
                     ]
                   },
                   {
-                    "id": "tmdb_grid",
-                    "type": "Grid",
+                    "id": "tmdb_lbl_footer",
+                    "type": "Text",
                     "props": {
-                      "columns": {
-                        "desktop": 5,
-                        "tv": 5,
-                        "mobile": 3
-                      },
-                      "gap": 14
-                    },
-                    "bind": "${state.items}",
-                    "itemTemplate": {
-                      "id": "tmdb_card",
-                      "type": "MediaCard",
-                      "variant": "poster",
-                      "onClick": [
-                        {
-                          "type": "navigate",
-                          "page": "detail",
-                          "params": {
-                            "id": "${item.id}",
-                            "tmdbId": "${item.tmdbId}",
-                            "mediaType": "${item.mediaType}",
-                            "title": "${item.title}",
-                            "cover": "${item.cover}",
-                            "description": "${item.description}",
-                            "year": "${item.year}",
-                            "rating": "${item.rating}",
-                            "sourceId": "toolkit-tmdb-scraper",
-                            "sourceType": "tmdb"
-                          }
-                        }
-                      ]
+                      "text": "提供 TMDB 元数据刮削与剧集文件名识别能力，供影客及组件统一调用。API Key 只保存在本机。",
+                      "size": "xs",
+                      "tone": "muted"
                     }
-                  }
-                ]
-              },
-              {
-                "id": "tmdb_view_search",
-                "type": "Column",
-                "props": {
-                  "viewKey": "search",
-                  "gap": 16
-                },
-                "children": [
-                  {
-                    "id": "tmdb_search_box",
-                    "type": "SearchBar",
-                    "props": {
-                      "placeholder": "输入片名、剧名在 TMDB 检索..."
-                    },
-                    "onSubmit": [
-                      {
-                        "type": "setState",
-                        "patch": {
-                          "keyword": "${event.keyword}"
-                        }
-                      },
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "searchUi",
-                        "assignTo": "state.searchResults"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "tmdb_manual_scrape_btn",
-                    "type": "ActionButton",
-                    "props": {
-                      "label": "打开文件名刮削与手动匹配器",
-                      "variant": "primary"
-                    },
-                    "onClick": [
-                      {
-                        "type": "openHost",
-                        "target": "toolkitTmdbMatch"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "tmdb_search_grid",
-                    "type": "Grid",
-                    "props": {
-                      "columns": {
-                        "desktop": 5,
-                        "tv": 5,
-                        "mobile": 3
-                      },
-                      "gap": 14
-                    },
-                    "bind": "${state.searchResults}",
-                    "itemTemplate": {
-                      "id": "tmdb_search_card",
-                      "type": "MediaCard",
-                      "variant": "poster",
-                      "onClick": [
-                        {
-                          "type": "navigate",
-                          "page": "detail",
-                          "params": {
-                            "id": "${item.id}",
-                            "tmdbId": "${item.tmdbId}",
-                            "mediaType": "${item.mediaType}",
-                            "title": "${item.title}",
-                            "cover": "${item.cover}",
-                            "description": "${item.description}",
-                            "year": "${item.year}",
-                            "rating": "${item.rating}",
-                            "sourceId": "toolkit-tmdb-scraper",
-                            "sourceType": "tmdb"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "tmdb_view_settings",
-                "type": "Column",
-                "props": {
-                  "viewKey": "settings",
-                  "gap": 16
-                },
-                "children": [
-                  {
-                    "id": "tmdb_cfg_btn",
-                    "type": "ActionButton",
-                    "props": {
-                      "label": "编辑 TMDB Key / 反代与语言偏好",
-                      "variant": "primary"
-                    },
-                    "onClick": [
-                      {
-                        "type": "openHost",
-                        "target": "toolkitConfigTmdb"
-                      }
-                    ]
                   }
                 ]
               }
