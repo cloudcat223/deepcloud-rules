@@ -1,0 +1,175 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-video-enhancer",
+    "name": "播放器画面均衡工具包",
+    "version": 1,
+    "entryPage": "home",
+    "description": "纯白盒 MPV 画面均衡增强工具包（亮度 / 对比度 / 饱和度 / 色调 / 伽马），支持独立弹窗实时调色、持久化并在所有播放场自动应用。",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "exports": {
+    "pipelines": {
+      "getConfig": {
+        "description": "读取当前全局播放器画面均衡参数"
+      },
+      "setConfig": {
+        "description": "更新并持久化画面均衡参数"
+      },
+      "resetConfig": {
+        "description": "恢复默认画面均衡参数 (全零)"
+      }
+    }
+  },
+  "pipelines": {
+    "getConfig": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "pictureEq",
+          "action": "get"
+        }
+      ]
+    },
+    "setConfig": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "pictureEq",
+          "action": "set",
+          "brightness": "${params.brightness}",
+          "contrast": "${params.contrast}",
+          "saturation": "${params.saturation}",
+          "hue": "${params.hue}",
+          "gamma": "${params.gamma}"
+        }
+      ]
+    },
+    "resetConfig": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "pictureEq",
+          "action": "reset"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "播放器画面均衡工具包",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "eq": {
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "gamma": 0
+        }
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "getConfig",
+          "assignTo": "state.eq"
+        }
+      ],
+      "root": {
+        "id": "eq_tk_root",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "画面均衡",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "画面参数",
+                  "value": "home",
+                  "icon": "settings"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "children": [
+          {
+            "id": "eq_tk_view",
+            "type": "Column",
+            "props": {
+              "viewKey": "home",
+              "gap": 14
+            },
+            "children": [
+              {
+                "id": "eq_tk_title",
+                "type": "Text",
+                "props": {
+                  "text": "播放器画面增强与均衡",
+                  "size": "2xl",
+                  "weight": "bold"
+                }
+              },
+              {
+                "id": "eq_btn_open",
+                "type": "ActionButton",
+                "variant": "primary",
+                "props": {
+                  "label": "打开画面均衡滑块调节面板",
+                  "icon": "tune"
+                },
+                "onClick": [
+                  {
+                    "type": "openHost",
+                    "target": "toolkitConfigPictureEq"
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "getConfig",
+                    "assignTo": "state.eq"
+                  }
+                ]
+              },
+              {
+                "id": "eq_btn_reset",
+                "type": "ActionButton",
+                "variant": "capsule",
+                "props": {
+                  "label": "恢复默认画面参数",
+                  "icon": "refresh"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "resetConfig",
+                    "assignTo": "state.eq"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "已恢复默认画面均衡参数"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

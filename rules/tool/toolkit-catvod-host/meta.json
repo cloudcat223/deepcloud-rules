@@ -1,0 +1,18 @@
+{
+  "id": "toolkit-catvod-host",
+  "name": "CatVod 猫源 Worker 运行时",
+  "title": "CatVod 猫源 Worker 运行时",
+  "category": "tool",
+  "engine": "deep-dsl-v1",
+  "version": 1,
+  "author": "DeepCloud Community",
+  "description": "纯白盒 CatVod / 猫源独立 Node worker_threads 运行时与 ZIP/目录包导入工具包（兼容 catServerFactory 与 start() 契约，零内置任何第三方站点规则）。",
+  "tags": [
+    "CatVod",
+    "NodeWorker",
+    "猫源",
+    "工具包",
+    "DeepDSL"
+  ],
+  "updatedAt": "2026-11-29"
+}

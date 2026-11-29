@@ -1,0 +1,292 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-catvod-host",
+    "name": "CatVod 猫源 Worker 运行时",
+    "version": 1,
+    "entryPage": "home",
+    "description": "纯白盒 CatVod / 猫源独立 Node worker_threads 运行时与 ZIP/目录包导入工具包（兼容 catServerFactory 与 start() 契约，零内置任何第三方站点规则）。",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "searchable-source",
+    "stream-resolver"
+  ],
+  "exports": {
+    "pipelines": {
+      "listSources": {
+        "description": "读取已导入的 CatVod / 猫源包列表"
+      },
+      "probeSource": {
+        "description": "在 Node Worker 中加载指定猫源目录并探测首屏健康度"
+      },
+      "fetchCategories": {
+        "description": "从 CatVod HTTP Worker 拉取频道分类 (/home)"
+      },
+      "fetchHome": {
+        "description": "拉取 CatVod 猫源首页或分类条目 (/home /category)"
+      },
+      "search": {
+        "description": "在 CatVod 猫源中检索片源 (/search)"
+      },
+      "fetchDetail": {
+        "description": "拉取 CatVod 详情与播放线路 (/detail)"
+      },
+      "resolvePlay": {
+        "description": "调用 CatVod /play 接口解析直链与请求头"
+      },
+      "checkJarRuntime": {
+        "description": "查询当前端侧运行 Android .jar Dalvik 站点支持边界"
+      }
+    }
+  },
+  "pipelines": {
+    "listSources": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "catvod",
+          "action": "listSources"
+        }
+      ]
+    },
+    "probeSource": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "catvod",
+          "action": "probe",
+          "sourceId": "${params.sourceId}",
+          "dirPath": "${params.dirPath}"
+        }
+      ]
+    },
+    "fetchCategories": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "catvod",
+          "action": "categories",
+          "sourceId": "${state.activeSourceId}"
+        }
+      ]
+    },
+    "fetchHome": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "catvod",
+          "action": "list",
+          "sourceId": "${state.activeSourceId}",
+          "category": "${state.category}",
+          "page": "${state.page}"
+        }
+      ]
+    },
+    "search": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "catvod",
+          "action": "search",
+          "sourceId": "${params.sourceId}",
+          "keyword": "${params.keyword}",
+          "page": "${params.page}"
+        }
+      ]
+    },
+    "fetchDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "catvod",
+          "action": "detail",
+          "sourceId": "${route.sourceId}",
+          "id": "${route.id}"
+        }
+      ]
+    },
+    "resolvePlay": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "catvod",
+          "action": "play",
+          "sourceId": "${route.sourceId}",
+          "flag": "${item.flag}",
+          "id": "${item.url}"
+        }
+      ]
+    },
+    "checkJarRuntime": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "jarSpider",
+          "action": "checkSupport"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "CatVod 猫源 Worker 运行时",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "sources": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "listSources",
+          "assignTo": "state.sources"
+        }
+      ],
+      "root": {
+        "id": "cat_tk_root",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "CatVod 运行时",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "已导入猫源",
+                  "value": "home",
+                  "icon": "source"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "children": [
+          {
+            "id": "cat_tk_view_home",
+            "type": "Column",
+            "props": {
+              "viewKey": "home",
+              "gap": 14
+            },
+            "children": [
+              {
+                "id": "cat_tk_import_btn",
+                "type": "ActionButton",
+                "variant": "primary",
+                "props": {
+                  "label": "导入 CatVod 猫源包 (index.js / ZIP)",
+                  "icon": "add"
+                },
+                "onClick": [
+                  {
+                    "type": "openHost",
+                    "target": "toolkitImportCatVod"
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "listSources",
+                    "assignTo": "state.sources"
+                  }
+                ]
+              },
+              {
+                "id": "view_cat_list",
+                "type": "Column",
+                "props": {
+                  "viewKey": "cat_list",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "cat_header_row",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between"
+                    },
+                    "children": [
+                      {
+                        "id": "cat_title",
+                        "type": "Text",
+                        "props": {
+                          "text": "CatVod 猫源节点",
+                          "size": "2xl",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "cat_refresh_btn",
+                        "type": "IconButton",
+                        "variant": "capsule",
+                        "props": {
+                          "icon": "refresh",
+                          "label": "刷新",
+                          "iconOnly": true
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "listSources",
+                            "assignTo": "state.sources"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "cat_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "desktop": 6,
+                        "tv": 6,
+                        "mobile": 3
+                      },
+                      "gap": 14
+                    },
+                    "bind": "state.sources",
+                    "itemTemplate": {
+                      "id": "cat_card",
+                      "type": "MediaCard",
+                      "variant": "poster",
+                      "props": {
+                        "showCornerRibbon": false,
+                        "badgePosition": "bottom-right",
+                        "subtitle": ""
+                      },
+                      "onClick": [
+                        {
+                          "type": "openHost",
+                          "target": "toolkitManageSources"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

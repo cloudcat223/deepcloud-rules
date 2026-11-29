@@ -1,0 +1,272 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-series-tracker",
+    "name": "追更中与资源管理工作台",
+    "version": 1,
+    "entryPage": "home",
+    "description": "纯白盒连续剧「追更中」追踪服务、更新检测与多选批量资源管理弹窗工作台工具包，供影客及自定义壳通过 callProvider 复用。",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "exports": {
+    "pipelines": {
+      "loadTracking": {
+        "description": "读取本地追更中剧集清单"
+      },
+      "isTracked": {
+        "description": "检查指定影视条目是否处于追更状态"
+      },
+      "toggleTrack": {
+        "description": "加入或移出追更清单并返回最新状态文本"
+      },
+      "checkUpdates": {
+        "description": "向原资源检查追更剧集新集数更新"
+      },
+      "removeTracked": {
+        "description": "移除单条追更记录"
+      }
+    }
+  },
+  "pipelines": {
+    "loadTracking": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "list"
+        }
+      ]
+    },
+    "isTracked": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "isTracked",
+          "sourceId": "${params.sourceId}",
+          "itemId": "${params.itemId}"
+        }
+      ]
+    },
+    "toggleTrack": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "toggle",
+          "sourceId": "${params.sourceId}",
+          "itemId": "${params.itemId}",
+          "title": "${params.title}",
+          "cover": "${params.cover}",
+          "badge": "${params.badge}",
+          "episodeCount": "${params.episodeCount}"
+        }
+      ]
+    },
+    "checkUpdates": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "checkUpdates"
+        }
+      ]
+    },
+    "removeTracked": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "remove",
+          "entryId": "${params.entryId}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "追更中与资源管理工作台",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "items": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadTracking",
+          "assignTo": "state.items"
+        }
+      ],
+      "root": {
+        "id": "trk_tk_root",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "追更与管理",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "追更中",
+                  "value": "home",
+                  "icon": "tracking"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "children": [
+          {
+            "id": "trk_tk_view_home",
+            "type": "Column",
+            "props": {
+              "viewKey": "home",
+              "gap": 14
+            },
+            "children": [
+              {
+                "id": "trk_tk_bar",
+                "type": "Row",
+                "props": {
+                  "gap": 10
+                },
+                "children": [
+                  {
+                    "id": "trk_btn_check",
+                    "type": "ActionButton",
+                    "variant": "capsule",
+                    "props": {
+                      "label": "检测剧集更新",
+                      "icon": "refresh"
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "checkUpdates",
+                        "assignTo": "state.items"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已完成追更剧集更新检查"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "trk_btn_manage",
+                    "type": "ActionButton",
+                    "variant": "capsule",
+                    "props": {
+                      "label": "批量管理资源",
+                      "icon": "tune"
+                    },
+                    "onClick": [
+                      {
+                        "type": "openHost",
+                        "target": "toolkitManageSources"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "view_trk_list",
+                "type": "Column",
+                "props": {
+                  "viewKey": "trk_list",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "trk_header_row",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between"
+                    },
+                    "children": [
+                      {
+                        "id": "trk_title",
+                        "type": "Text",
+                        "props": {
+                          "text": "正在追更",
+                          "size": "2xl",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "trk_refresh_btn",
+                        "type": "IconButton",
+                        "variant": "capsule",
+                        "props": {
+                          "icon": "refresh",
+                          "label": "刷新",
+                          "iconOnly": true
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadTracking",
+                            "assignTo": "state.items"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "trk_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "desktop": 6,
+                        "tv": 6,
+                        "mobile": 3
+                      },
+                      "gap": 14
+                    },
+                    "bind": "state.items",
+                    "itemTemplate": {
+                      "id": "trk_card",
+                      "type": "MediaCard",
+                      "variant": "poster",
+                      "props": {
+                        "showCornerRibbon": false,
+                        "badgePosition": "bottom-right",
+                        "subtitle": ""
+                      },
+                      "onClick": [
+                        {
+                          "type": "openHost",
+                          "target": "hikerDetail",
+                          "sourceId": "${item.sourceId}",
+                          "detailUrl": "${item.url}",
+                          "title": "${item.title}",
+                          "cover": "${item.cover}"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

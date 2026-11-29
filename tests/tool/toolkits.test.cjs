@@ -13,6 +13,9 @@ const TOOL_SLUGS = [
   'toolkit-python-spider',
   'toolkit-tmdb-scraper',
   'toolkit-widget-hub',
+  'toolkit-catvod-host',
+  'toolkit-series-tracker',
+  'toolkit-video-enhancer',
   'biecuile-shell-template',
   'utility-toolbox-hub',
 ];

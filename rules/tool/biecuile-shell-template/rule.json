@@ -113,6 +113,46 @@
         }
       ]
     },
+    "loadTracking": {
+      "description": "读取追更中剧集清单",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "list"
+        }
+      ]
+    },
+    "checkTrack": {
+      "description": "检测当前影视是否处于追更状态",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "isTracked",
+          "sourceId": "${route.sourceId}",
+          "itemId": "${route.id}"
+        }
+      ]
+    },
+    "toggleTrack": {
+      "description": "加入或取消追更",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "toggle",
+          "sourceId": "${params.sourceId}",
+          "itemId": "${params.itemId}",
+          "title": "${params.title}",
+          "cover": "${params.cover}",
+          "badge": "${params.badge}"
+        }
+      ]
+    },
     "loadHistory": {
       "description": "读取本地观看足迹列表",
       "steps": [
@@ -187,6 +227,7 @@
         "items": [],
         "searchResults": [],
         "favorites": [],
+        "tracking": [],
         "history": [],
         "sources": [],
         "categoryOptions": [
@@ -235,6 +276,11 @@
         },
         {
           "type": "fetchPipeline",
+          "pipeline": "loadTracking",
+          "assignTo": "state.tracking"
+        },
+        {
+          "type": "fetchPipeline",
           "pipeline": "loadHistory",
           "assignTo": "state.history"
         },
@@ -279,6 +325,11 @@
                   "icon": "favorite"
                 },
                 {
+                  "label": "追更",
+                  "value": "tracking",
+                  "icon": "tracking"
+                },
+                {
                   "label": "历史",
                   "value": "history",
                   "icon": "history"
@@ -315,6 +366,11 @@
             "type": "fetchPipeline",
             "pipeline": "loadFavorites",
             "assignTo": "state.favorites"
+          },
+          {
+            "type": "fetchPipeline",
+            "pipeline": "loadTracking",
+            "assignTo": "state.tracking"
           },
           {
             "type": "fetchPipeline",
@@ -788,6 +844,95 @@
                 ]
               },
               {
+                "id": "view_tracking",
+                "type": "Column",
+                "props": {
+                  "viewKey": "tracking",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "track_header_row",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between"
+                    },
+                    "children": [
+                      {
+                        "id": "track_title",
+                        "type": "Text",
+                        "props": {
+                          "text": "追更中",
+                          "size": "2xl",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "track_refresh_btn",
+                        "type": "IconButton",
+                        "variant": "capsule",
+                        "props": {
+                          "icon": "refresh",
+                          "label": "刷新",
+                          "iconOnly": true
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadTracking",
+                            "assignTo": "state.tracking"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "track_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "desktop": 6,
+                        "tv": 6,
+                        "mobile": 3
+                      },
+                      "gap": 14
+                    },
+                    "bind": "state.tracking",
+                    "itemTemplate": {
+                      "id": "track_card",
+                      "type": "MediaCard",
+                      "variant": "poster",
+                      "props": {
+                        "showCornerRibbon": false,
+                        "badgePosition": "bottom-right",
+                        "subtitle": ""
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}",
+                            "badge": "${item.badge}",
+                            "subtitle": "${item.subtitle}",
+                            "description": "${item.description}",
+                            "year": "${item.year}",
+                            "region": "${item.region}",
+                            "rating": "${item.rating}",
+                            "detailUrl": "${item.url}",
+                            "sourceId": "${item.sourceId}",
+                            "sourceType": "${item.sourceType}",
+                            "apiBase": "${state.apiBaseUrl}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
                 "id": "view_history",
                 "type": "Column",
                 "props": {
@@ -910,13 +1055,13 @@
                             "variant": "ghost",
                             "props": {
                               "icon": "tune",
-                              "label": "规则管理",
+                              "label": "批量管理源",
                               "iconOnly": true
                             },
                             "onClick": [
                               {
                                 "type": "openHost",
-                                "target": "ruleManager"
+                                "target": "toolkitManageSources"
                               },
                               {
                                 "type": "fetchPipeline",
@@ -1181,13 +1326,13 @@
                         "props": {
                           "icon": "play",
                           "iconColor": "rose",
-                          "title": "播放",
-                          "subtitle": "手势、弹幕、倍速、字幕、短剧预载"
+                          "title": "播放与画面均衡",
+                          "subtitle": "画面亮度/对比度/饱和度/色调/伽马调节与默认播放器配置"
                         },
                         "onClick": [
                           {
                             "type": "openHost",
-                            "target": "hostSettings"
+                            "target": "toolkitConfigPictureEq"
                           }
                         ]
                       },
@@ -1312,13 +1457,22 @@
       ],
       "state": {
         "detail": {},
-        "playlists": []
+        "playlists": [],
+        "trackState": {
+          "tracked": false,
+          "label": "加入追更"
+        }
       },
       "onLoad": [
         {
           "type": "fetchPipeline",
           "pipeline": "fetchDetail",
           "assignTo": "state.detail"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "checkTrack",
+          "assignTo": "state.trackState"
         }
       ],
       "root": {
@@ -1344,6 +1498,29 @@
               "gap": 10
             },
             "children": [
+              {
+                "id": "btn_toggle_track",
+                "type": "ActionButton",
+                "variant": "capsule",
+                "props": {
+                  "label": "${state.trackState.label}",
+                  "icon": "bookmark"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "toggleTrack",
+                    "assignTo": "state.trackState",
+                    "params": {
+                      "sourceId": "${route.sourceId}",
+                      "itemId": "${route.id}",
+                      "title": "${route.title}",
+                      "cover": "${route.cover}",
+                      "badge": "${route.badge}"
+                    }
+                  }
+                ]
+              },
               {
                 "id": "btn_open_origin_hiker",
                 "type": "ActionButton",

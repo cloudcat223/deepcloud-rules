@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 22,
-  "updatedAt": "2026-11-29T05:00:15.776Z",
+  "total": 25,
+  "updatedAt": "2026-11-29T05:29:01.719Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -104,6 +104,21 @@
       "installStatus": "available"
     },
     {
+      "id": "tool:toolkit-catvod-host",
+      "name": "CatVod 猫源 Worker 运行时",
+      "title": "CatVod 猫源 Worker 运行时",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "纯白盒 CatVod / 猫源独立 Node worker_threads 运行时与 ZIP/目录包导入工具包（兼容 catServerFactory 与 start() 契约，零内置任何第三方站点规则）。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-catvod-host/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
       "id": "tool:toolkit-media-server",
       "name": "媒体服务器工具包（Emby / 飞牛 / Jellyfin）",
       "title": "媒体服务器工具包（Emby / 飞牛 / Jellyfin）",
@@ -149,6 +164,21 @@
       "installStatus": "available"
     },
     {
+      "id": "tool:toolkit-series-tracker",
+      "name": "追更中与资源管理工作台",
+      "title": "追更中与资源管理工作台",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "纯白盒连续剧「追更中」追踪服务、更新检测与多选批量资源管理弹窗工作台工具包，供影客及自定义壳通过 callProvider 复用。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-series-tracker/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
       "id": "tool:toolkit-tmdb-scraper",
       "name": "TMDB 影视刮削与资料库工具包",
       "title": "TMDB 影视刮削与资料库工具包",
@@ -175,6 +205,21 @@
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tvbox-live-hub/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-video-enhancer",
+      "name": "播放器画面均衡工具包",
+      "title": "播放器画面均衡工具包",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "纯白盒 MPV 画面均衡增强工具包（亮度 / 对比度 / 饱和度 / 色调 / 伽马），支持独立弹窗实时调色、持久化并在所有播放场自动应用。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-video-enhancer/rule.json",
       "updatedAt": "2026-11-29",
       "installStatus": "available"
     },
