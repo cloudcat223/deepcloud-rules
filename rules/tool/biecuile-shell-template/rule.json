@@ -4,7 +4,7 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "biecuile-shell-template",
-    "name": "BieCuiLe",
+    "name": "影客",
     "version": 1,
     "entryPage": "home",
     "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影视仓多源矩阵）、存量海阔小程序与自定义 VOD 接口。",
@@ -170,7 +170,7 @@
   },
   "pages": {
     "home": {
-      "title": "BieCuiLe",
+      "title": "影客",
       "targets": [
         "desktop",
         "mobile"
@@ -248,7 +248,7 @@
         "id": "shell_root",
         "type": "SidebarShell",
         "props": {
-          "brandTitle": "BieCuiLe",
+          "brandTitle": "影客",
           "activeValue": "${state.activeView}",
           "sections": [
             {

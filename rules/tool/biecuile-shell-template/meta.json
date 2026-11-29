@@ -1,7 +1,7 @@
 {
   "id": "biecuile-shell-template",
-  "name": "BieCuiLe",
-  "title": "BieCuiLe",
+  "name": "影客",
+  "title": "影客",
   "category": "tool",
   "engine": "deep-dsl-v1",
   "version": 1,
@@ -10,7 +10,7 @@
   "tags": [
     "媒体壳模板",
     "白盒容器",
-    "BieCuiLe",
+    "影客",
     "DeepDSL"
   ],
   "updatedAt": "2026-11-29"

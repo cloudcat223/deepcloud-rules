@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 22,
-  "updatedAt": "2026-11-29T04:48:26.948Z",
+  "updatedAt": "2026-11-29T04:59:59.919Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -75,8 +75,8 @@
     },
     {
       "id": "tool:biecuile-shell-template",
-      "name": "BieCuiLe",
-      "title": "BieCuiLe",
+      "name": "影客",
+      "title": "影客",
       "author": "DeepCloud Community",
       "version": "1",
       "category": "tool",
