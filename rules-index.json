@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 22,
-  "updatedAt": "2026-11-28T19:52:49.610Z",
+  "updatedAt": "2026-11-29T04:47:52.871Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -319,7 +319,7 @@
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
-      "updatedAt": "2026-11-28",
+      "updatedAt": "2026-11-29",
       "installStatus": "available"
     }
   ]

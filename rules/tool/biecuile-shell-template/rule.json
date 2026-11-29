@@ -127,7 +127,8 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "installedRules"
+          "target": "installedRules",
+          "activeSourceId": "${state.activeSourceId}"
         }
       ]
     },
@@ -147,6 +148,22 @@
           "op": "hostQuery",
           "target": "probeUrl",
           "urls": "${state.sources}"
+        }
+      ]
+    },
+    "resolvePlay": {
+      "description": "通过宿主四段式统一目录契约解析剧集最终播放流地址与请求头（支持 TVBox Py / 网盘 / 直链）",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "mediaCatalog",
+          "stage": "play",
+          "sourceId": "${route.sourceId}",
+          "sourceType": "${route.sourceType}",
+          "apiBaseUrl": "${route.apiBase}",
+          "flag": "${item.flag}",
+          "id": "${item.url}",
+          "url": "${item.url}"
         }
       ]
     }
@@ -900,6 +917,21 @@
                               {
                                 "type": "openHost",
                                 "target": "ruleManager"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "loadSources",
+                                "assignTo": "state.sources"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "fetchCategories",
+                                "assignTo": "state.categoryOptions"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "fetchHome",
+                                "assignTo": "state.items"
                               }
                             ]
                           },
@@ -927,56 +959,28 @@
                             "variant": "ghost",
                             "props": {
                               "icon": "add",
-                              "label": "添加接口源",
+                              "label": "添加资源",
                               "iconOnly": true
                             },
                             "onClick": [
                               {
-                                "type": "openModal",
-                                "title": "接入自定义 VOD / CMS JSON 接口",
-                                "submitLabel": "保存并切换",
-                                "fields": [
-                                  {
-                                    "field": "sourceName",
-                                    "label": "源名称",
-                                    "placeholder": "例如：我的自建接口",
-                                    "required": true
-                                  },
-                                  {
-                                    "field": "sourceUrl",
-                                    "label": "接口地址 (api.php/provide/vod/)",
-                                    "placeholder": "https://...",
-                                    "required": true
-                                  }
-                                ],
-                                "onSubmit": [
-                                  {
-                                    "type": "setPref",
-                                    "key": "custom_vod_url",
-                                    "value": "${form.sourceUrl}"
-                                  },
-                                  {
-                                    "type": "setPref",
-                                    "key": "custom_vod_name",
-                                    "value": "${form.sourceName}"
-                                  },
-                                  {
-                                    "type": "setState",
-                                    "patch": {
-                                      "apiBaseUrl": "${form.sourceUrl}",
-                                      "activeSourceId": "custom-cms"
-                                    }
-                                  },
-                                  {
-                                    "type": "fetchPipeline",
-                                    "pipeline": "fetchHome",
-                                    "assignTo": "state.items"
-                                  },
-                                  {
-                                    "type": "toast",
-                                    "message": "已接入自定义接口并刷新首页片库"
-                                  }
-                                ]
+                                "type": "openHost",
+                                "target": "toolkitAddResourceSheet"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "loadSources",
+                                "assignTo": "state.sources"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "fetchCategories",
+                                "assignTo": "state.categoryOptions"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "fetchHome",
+                                "assignTo": "state.items"
                               }
                             ]
                           },
@@ -1021,421 +1025,6 @@
                         ]
                       }
                     ]
-                  },
-                  {
-                    "id": "src_lbl_servers",
-                    "type": "Text",
-                    "props": {
-                      "text": "媒体服务器",
-                      "size": "xs",
-                      "tone": "muted",
-                      "weight": "semibold"
-                    }
-                  },
-                  {
-                    "id": "src_group_servers",
-                    "type": "ListGroup",
-                    "children": [
-                      {
-                        "id": "src_row_emby",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "server",
-                          "iconColor": "emerald",
-                          "title": "Emby 服务器",
-                          "subtitle": "用账号登录自己的或朋友分享的 Emby"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitConfigEmby"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "src_row_fnos",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "nas",
-                          "iconColor": "blue",
-                          "title": "飞牛影视 / Jellyfin",
-                          "subtitle": "飞牛 NAS（fnOS）影视与 Jellyfin 服务器"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitConfigFnOs"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "src_lbl_widgets",
-                    "type": "Text",
-                    "props": {
-                      "text": "组件与刮削",
-                      "size": "xs",
-                      "tone": "muted",
-                      "weight": "semibold"
-                    }
-                  },
-                  {
-                    "id": "src_group_widgets",
-                    "type": "ListGroup",
-                    "children": [
-                      {
-                        "id": "src_row_widget_hub",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "widgets",
-                          "iconColor": "purple",
-                          "title": "组件仓库与自定义页面",
-                          "subtitle": "兼容 CapyPlayer / Forward 组件、自定义轮播与片单首页（桌面/手机全端运行）"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitWidgetHub"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "src_row_tmdb",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "search",
-                          "iconColor": "blue",
-                          "title": "TMDB 元数据刮削器",
-                          "subtitle": "配置 API Key 与代理，支持 SxxExx 文件名刮削并赋能组件 Widget.tmdb"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitConfigTmdb"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "src_lbl_feeds",
-                    "type": "Text",
-                    "props": {
-                      "text": "影视源与网盘",
-                      "size": "xs",
-                      "tone": "muted",
-                      "weight": "semibold"
-                    }
-                  },
-                  {
-                    "id": "src_group_feeds",
-                    "type": "ListGroup",
-                    "children": [
-                      {
-                        "id": "src_row_tvbox",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "layers",
-                          "iconColor": "blue",
-                          "title": "TVBox 影视源",
-                          "subtitle": "电脑版能用其中的采集站和 Python 站点（jar 站点只有手机能跑）"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitConfigTvBox"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "src_row_live",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "live",
-                          "iconColor": "amber",
-                          "title": "直播频道",
-                          "subtitle": "M3U / TXT 直播列表地址"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitConfigLive"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "src_row_netdisk",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "cloud",
-                          "iconColor": "indigo",
-                          "title": "网盘与 WebDAV 挂载",
-                          "subtitle": "接入 WebDAV / AList / 自配阿里云盘与夸克直链解析"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitConfigNetdisk"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "src_lbl_import",
-                    "type": "Text",
-                    "props": {
-                      "text": "从本地导入",
-                      "size": "xs",
-                      "tone": "muted",
-                      "weight": "semibold"
-                    }
-                  },
-                  {
-                    "id": "src_group_import",
-                    "type": "ListGroup",
-                    "children": [
-                      {
-                        "id": "src_row_imp_files",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "file",
-                          "iconColor": "indigo",
-                          "title": "导入文件",
-                          "subtitle": "py / TVBox 配置 / 直播列表，可多选"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitImportFiles"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "src_row_imp_live",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "live",
-                          "iconColor": "amber",
-                          "title": "导入直播列表文件",
-                          "subtitle": "本地 M3U / TXT 直播源，可多选"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitImportLiveFiles"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "src_row_imp_dir",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "folder",
-                          "iconColor": "purple",
-                          "title": "导入文件夹里的源",
-                          "subtitle": "递归导入文件夹中的 py / json / txt / m3u"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitImportFolder"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "src_row_imp_zip",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "zip",
-                          "iconColor": "rose",
-                          "title": "从 ZIP 本地包导入",
-                          "subtitle": "带 jar / py 附件的 TVBox 本地包"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitImportZip"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadSources",
-                            "assignTo": "state.sources"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchCategories",
-                            "assignTo": "state.categoryOptions"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchHome",
-                            "assignTo": "state.items"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "src_lbl_active",
-                    "type": "Text",
-                    "props": {
-                      "text": "已接入数据源（点击切换首页）",
-                      "size": "xs",
-                      "tone": "muted",
-                      "weight": "semibold"
-                    }
                   },
                   {
                     "id": "sources_grid",
@@ -1785,6 +1374,7 @@
               {
                 "type": "playMedia",
                 "mediaType": "video",
+                "resolvePlayPipeline": "resolvePlay",
                 "url": "${item.url}",
                 "urls": "${item.urls}",
                 "title": "${route.title}",
