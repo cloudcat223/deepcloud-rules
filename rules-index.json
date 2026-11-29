@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 27,
-  "updatedAt": "2026-11-29T17:37:06.734Z",
+  "total": 28,
+  "updatedAt": "2026-11-29T17:39:27.544Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -14,6 +14,20 @@
       "sourceType": "community",
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-author/rule.json",
+      "updatedAt": "2026-11-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "comic:4k-author",
+      "name": "飞鱼4k",
+      "title": "飞鱼4k",
+      "author": "狗浩啊",
+      "version": "2",
+      "category": "comic",
+      "description": "初次提交",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/4k-author/rule.json",
       "updatedAt": "2026-11-14",
       "installStatus": "available"
     },
@@ -66,11 +80,11 @@
       "author": "xiao",
       "version": "1",
       "category": "comic",
-      "description": "初次提交",
+      "description": "修复 cdndefend 动态求解与网络自愈管道",
       "sourceType": "community",
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-xiao/rule.json",
-      "updatedAt": "2026-11-14",
+      "updatedAt": "2026-11-17",
       "installStatus": "available"
     },
     {
