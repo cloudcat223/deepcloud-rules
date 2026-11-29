@@ -1,0 +1,284 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-netdisk-accounts",
+    "name": "网盘账号",
+    "version": 1,
+    "entryPage": "home",
+    "description": "纯白盒 TVBox 网盘账号本机凭据管理小程序：支持夸克网盘、UC 网盘、百度网盘登录与 Cookie 本地托管，供影客及自定义壳通过 callProvider 引入复用。",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "stream-resolver"
+  ],
+  "exports": {
+    "pipelines": {
+      "getAccountStatuses": {
+        "description": "读取夸克 / UC / 百度网盘当前本机登录状态摘要"
+      },
+      "listAccounts": {
+        "description": "列举全部网盘账号条目与状态列表"
+      },
+      "getProviderCredential": {
+        "description": "读取指定网盘的本机登录 Cookie"
+      },
+      "saveAccountCredential": {
+        "description": "保存指定网盘的本机登录 Cookie"
+      },
+      "logoutProvider": {
+        "description": "退出并清除指定网盘的本机登录凭据"
+      },
+      "resolveSharePlay": {
+        "description": "使用本机网盘账号凭据解析网盘分享播放地址"
+      }
+    }
+  },
+  "pipelines": {
+    "getAccountStatuses": {
+      "description": "读取夸克 / UC / 百度网盘当前本机登录状态",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "statuses"
+        }
+      ]
+    },
+    "listAccounts": {
+      "description": "列举夸克 / UC / 百度网盘账号列表",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "list"
+        }
+      ]
+    },
+    "getProviderCredential": {
+      "description": "读取指定网盘本机凭据",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "getCredential",
+          "provider": "${params.provider}"
+        }
+      ]
+    },
+    "saveAccountCredential": {
+      "description": "保存指定网盘本机凭据",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "save",
+          "provider": "${params.provider}",
+          "cookie": "${params.cookie}",
+          "accountName": "${params.accountName}"
+        }
+      ]
+    },
+    "logoutProvider": {
+      "description": "清除指定网盘本机凭据",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "logout",
+          "provider": "${params.provider}"
+        }
+      ]
+    },
+    "resolveSharePlay": {
+      "description": "结合本机网盘凭据解析网盘分享播放地址",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "resolveShare",
+          "url": "${params.url}",
+          "passcode": "${params.passcode}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "网盘账号",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "statuses": {
+          "quark": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "uc": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "baidu": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "summaryText": "未登录"
+        }
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "getAccountStatuses",
+          "assignTo": "state.statuses"
+        }
+      ],
+      "root": {
+        "id": "na_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "网盘账号",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "网盘账号",
+                  "value": "home",
+                  "icon": "cloud"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "children": [
+          {
+            "id": "na_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "na_view_home",
+                "type": "Column",
+                "props": {
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "na_lbl_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "网盘账号",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "na_group_accounts",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "na_row_quark",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "cloud",
+                          "iconColor": "blue",
+                          "title": "夸克网盘",
+                          "trailing": "${state.statuses.quark.statusText}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitNetdiskAccount",
+                            "provider": "quark"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "getAccountStatuses",
+                            "assignTo": "state.statuses"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "na_row_uc",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "cloud",
+                          "iconColor": "amber",
+                          "title": "UC 网盘",
+                          "trailing": "${state.statuses.uc.statusText}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitNetdiskAccount",
+                            "provider": "uc"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "getAccountStatuses",
+                            "assignTo": "state.statuses"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "na_row_baidu",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "cloud",
+                          "iconColor": "purple",
+                          "title": "百度网盘",
+                          "trailing": "${state.statuses.baidu.statusText}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitNetdiskAccount",
+                            "provider": "baidu"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "getAccountStatuses",
+                            "assignTo": "state.statuses"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "na_lbl_footer",
+                    "type": "Text",
+                    "props": {
+                      "text": "部分 TVBox 站点的线路来自网盘分享，需要登录对应网盘后才能播放。登录凭据只保存在本机。",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

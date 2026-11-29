@@ -16,6 +16,8 @@ const TOOL_SLUGS = [
   'toolkit-catvod-host',
   'toolkit-series-tracker',
   'toolkit-video-enhancer',
+  'toolkit-env-detector',
+  'toolkit-netdisk-accounts',
   'biecuile-shell-template',
   'utility-toolbox-hub',
 ];

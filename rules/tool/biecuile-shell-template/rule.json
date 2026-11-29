@@ -15,8 +15,7 @@
         "type": "text",
         "placeholder": "https://your-vod-api.example/api.php/provide/vod/"
       }
-    ],
-    "author": "DeepCloud Community"
+    ]
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -181,6 +180,48 @@
         }
       ]
     },
+    "loadNetdiskAccounts": {
+      "description": "通过 callProvider 引入网盘账号小程序读取夸克/UC/百度本机登录状态",
+      "steps": [
+        {
+          "op": "callProvider",
+          "app": "toolkit-netdisk-accounts",
+          "pipeline": "getAccountStatuses",
+          "fallback": {
+            "quark": {
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            "uc": {
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            "baidu": {
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            "summaryText": "未登录"
+          }
+        }
+      ]
+    },
+    "resolveNetdiskShare": {
+      "description": "通过 callProvider 引入网盘账号小程序解析网盘分享播放地址",
+      "steps": [
+        {
+          "op": "callProvider",
+          "app": "toolkit-netdisk-accounts",
+          "pipeline": "resolveSharePlay",
+          "params": {
+            "url": "${params.url}",
+            "passcode": "${params.passcode}"
+          },
+          "fallback": {
+            "url": ""
+          }
+        }
+      ]
+    },
     "probeSources": {
       "description": "批量测速当前应用源节点",
       "steps": [
@@ -230,6 +271,21 @@
         "tracking": [],
         "history": [],
         "sources": [],
+        "netdiskAccounts": {
+          "quark": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "uc": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "baidu": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "summaryText": "未登录"
+        },
         "categoryOptions": [
           {
             "label": "全部频道",
@@ -283,6 +339,11 @@
           "type": "fetchPipeline",
           "pipeline": "loadHistory",
           "assignTo": "state.history"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadNetdiskAccounts",
+          "assignTo": "state.netdiskAccounts"
         },
         {
           "type": "fetchPipeline",
@@ -381,6 +442,11 @@
             "type": "fetchPipeline",
             "pipeline": "loadSources",
             "assignTo": "state.sources"
+          },
+          {
+            "type": "fetchPipeline",
+            "pipeline": "loadNetdiskAccounts",
+            "assignTo": "state.netdiskAccounts"
           }
         ],
         "children": [
@@ -1266,7 +1332,7 @@
                         "onClick": [
                           {
                             "type": "openHost",
-                            "target": "hostSettings"
+                            "target": "toolkitAppearance"
                           }
                         ]
                       },
@@ -1333,6 +1399,53 @@
                           {
                             "type": "openHost",
                             "target": "toolkitConfigPictureEq"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "set_row_env_detector",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "tune",
+                          "iconColor": "blue",
+                          "title": "运行环境检测",
+                          "subtitle": "检测本机 Python / Node.js / Java 与 Android Jar 真实状态"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitEnvDetector"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "set_row_source_scope",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "indigo",
+                          "title": "数据源展示与海阔挂载",
+                          "subtitle": "纯净模式、智能兼容筛选及按需挂载存量海阔规则"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitSourceScope"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadSources",
+                            "assignTo": "state.sources"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchCategories",
+                            "assignTo": "state.categoryOptions"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchHome",
+                            "assignTo": "state.items"
                           }
                         ]
                       },
@@ -1439,8 +1552,117 @@
                             "target": "ruleDrawer"
                           }
                         ]
+                      },
+                      {
+                        "id": "set_row_netdisk_app",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "cloud",
+                          "iconColor": "indigo",
+                          "title": "网盘账号小程序",
+                          "subtitle": "打开独立「网盘账号」小程序管理夸克 / UC / 百度凭据",
+                          "trailing": "${state.netdiskAccounts.summaryText}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "home",
+                            "app": "toolkit-netdisk-accounts"
+                          }
+                        ]
                       }
                     ]
+                  },
+                  {
+                    "id": "settings_lbl_netdisk",
+                    "type": "Text",
+                    "props": {
+                      "text": "网盘账号",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "settings_group_netdisk",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "set_row_netdisk_quark",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "cloud",
+                          "iconColor": "blue",
+                          "title": "夸克网盘",
+                          "trailing": "${state.netdiskAccounts.quark.statusText}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitNetdiskAccount",
+                            "provider": "quark"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadNetdiskAccounts",
+                            "assignTo": "state.netdiskAccounts"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "set_row_netdisk_uc",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "cloud",
+                          "iconColor": "amber",
+                          "title": "UC 网盘",
+                          "trailing": "${state.netdiskAccounts.uc.statusText}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitNetdiskAccount",
+                            "provider": "uc"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadNetdiskAccounts",
+                            "assignTo": "state.netdiskAccounts"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "set_row_netdisk_baidu",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "cloud",
+                          "iconColor": "purple",
+                          "title": "百度网盘",
+                          "trailing": "${state.netdiskAccounts.baidu.statusText}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitNetdiskAccount",
+                            "provider": "baidu"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadNetdiskAccounts",
+                            "assignTo": "state.netdiskAccounts"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "settings_lbl_netdisk_note",
+                    "type": "Text",
+                    "props": {
+                      "text": "部分 TVBox 站点的线路来自网盘分享，需要登录对应网盘后才能播放。登录凭据只保存在本机。",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
                   }
                 ]
               }

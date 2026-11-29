@@ -1,0 +1,20 @@
+{
+  "id": "toolkit-netdisk-accounts",
+  "name": "网盘账号",
+  "title": "网盘账号",
+  "category": "tool",
+  "engine": "deep-dsl-v1",
+  "version": 1,
+  "author": "DeepCloud Community",
+  "description": "纯白盒 TVBox 网盘账号本机凭据管理小程序：支持夸克网盘、UC 网盘、百度网盘登录与 Cookie 本地托管，供影客及自定义壳通过 callProvider 引入复用。",
+  "tags": [
+    "工具包",
+    "网盘账号",
+    "夸克网盘",
+    "UC网盘",
+    "百度网盘",
+    "TVBox",
+    "DeepDSL"
+  ],
+  "updatedAt": "2026-11-29"
+}

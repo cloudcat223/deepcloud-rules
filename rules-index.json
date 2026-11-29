@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 25,
-  "updatedAt": "2026-11-29T05:29:16.001Z",
+  "total": 27,
+  "updatedAt": "2026-11-29T08:53:29.395Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -119,6 +119,21 @@
       "installStatus": "available"
     },
     {
+      "id": "tool:toolkit-env-detector",
+      "name": "运行环境检测工具包（Python / Node / Java）",
+      "title": "运行环境检测工具包（Python / Node / Java）",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "纯白盒轻量化运行环境检测工具包：不向客户端内置重型二进制，统一探测 QuickJS、Python、Node.js（CatVod）与 Java/Android Jar 真实可用状态。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-env-detector/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
       "id": "tool:toolkit-media-server",
       "name": "媒体服务器工具包（Emby / 飞牛 / Jellyfin）",
       "title": "媒体服务器工具包（Emby / 飞牛 / Jellyfin）",
@@ -130,6 +145,21 @@
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-media-server/rule.json",
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-netdisk-accounts",
+      "name": "网盘账号",
+      "title": "网盘账号",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "纯白盒 TVBox 网盘账号本机凭据管理小程序：支持夸克网盘、UC 网盘、百度网盘登录与 Cookie 本地托管，供影客及自定义壳通过 callProvider 引入复用。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-accounts/rule.json",
       "updatedAt": "2026-11-29",
       "installStatus": "available"
     },
