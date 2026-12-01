@@ -7,7 +7,7 @@
     "name": "影客",
     "version": 1,
     "entryPage": "home",
-    "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影视仓多源矩阵）、存量海阔小程序与自定义 VOD 接口。",
+    "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影仓）、存量海阔小程序与自定义 VOD 接口。",
     "settingsSchema": [
       {
         "key": "baseUrl",
@@ -109,6 +109,39 @@
         {
           "op": "hostQuery",
           "target": "favorites"
+        }
+      ]
+    },
+    "checkFavorite": {
+      "description": "检测当前影视是否已加入墨海收藏夹",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "favorites",
+          "action": "isFavorite",
+          "sourceId": "${route.sourceId}",
+          "sourceType": "${route.sourceType}",
+          "apiBase": "${route.apiBase}",
+          "itemId": "${route.id}",
+          "detailUrl": "${route.detailUrl}",
+          "title": "${route.title}"
+        }
+      ]
+    },
+    "toggleFavorite": {
+      "description": "加入或取消墨海收藏夹",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "favorites",
+          "action": "toggle",
+          "sourceId": "${params.sourceId}",
+          "sourceType": "${params.sourceType}",
+          "apiBase": "${params.apiBase}",
+          "itemId": "${params.itemId}",
+          "detailUrl": "${params.detailUrl}",
+          "title": "${params.title}",
+          "cover": "${params.cover}"
         }
       ]
     },
@@ -906,10 +939,10 @@
                             "year": "${item.year}",
                             "region": "${item.region}",
                             "rating": "${item.rating}",
-                            "detailUrl": "${item.url}",
+                            "detailUrl": "${item.detailUrl}",
                             "sourceId": "${item.sourceId}",
                             "sourceType": "${item.sourceType}",
-                            "apiBase": "${state.apiBaseUrl}"
+                            "apiBase": "${item.apiBase}"
                           }
                         }
                       ]
@@ -995,10 +1028,10 @@
                             "year": "${item.year}",
                             "region": "${item.region}",
                             "rating": "${item.rating}",
-                            "detailUrl": "${item.url}",
+                            "detailUrl": "${item.detailUrl}",
                             "sourceId": "${item.sourceId}",
                             "sourceType": "${item.sourceType}",
-                            "apiBase": "${state.apiBaseUrl}"
+                            "apiBase": "${item.apiBase}"
                           }
                         }
                       ]
@@ -1084,10 +1117,10 @@
                             "year": "${item.year}",
                             "region": "${item.region}",
                             "rating": "${item.rating}",
-                            "detailUrl": "${item.url}",
+                            "detailUrl": "${item.detailUrl}",
                             "sourceId": "${item.sourceId}",
                             "sourceType": "${item.sourceType}",
-                            "apiBase": "${state.apiBaseUrl}"
+                            "apiBase": "${item.apiBase}"
                           }
                         }
                       ]
@@ -1710,6 +1743,10 @@
       "state": {
         "detail": {},
         "playlists": [],
+        "favoriteState": {
+          "favorited": false,
+          "label": "加入收藏"
+        },
         "trackState": {
           "tracked": false,
           "label": "加入追更"
@@ -1720,6 +1757,11 @@
           "type": "fetchPipeline",
           "pipeline": "fetchDetail",
           "assignTo": "state.detail"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "checkFavorite",
+          "assignTo": "state.favoriteState"
         },
         {
           "type": "fetchPipeline",
@@ -1750,6 +1792,31 @@
               "gap": 10
             },
             "children": [
+              {
+                "id": "btn_toggle_favorite",
+                "type": "ActionButton",
+                "variant": "capsule",
+                "props": {
+                  "label": "${state.favoriteState.label}",
+                  "icon": "favorite"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "toggleFavorite",
+                    "assignTo": "state.favoriteState",
+                    "params": {
+                      "sourceId": "${route.sourceId}",
+                      "sourceType": "${route.sourceType}",
+                      "apiBase": "${route.apiBase}",
+                      "itemId": "${route.id}",
+                      "detailUrl": "${route.detailUrl}",
+                      "title": "${route.title}",
+                      "cover": "${route.cover}"
+                    }
+                  }
+                ]
+              },
               {
                 "id": "btn_toggle_track",
                 "type": "ActionButton",

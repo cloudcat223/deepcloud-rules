@@ -6,12 +6,12 @@
   "engine": "deep-dsl-v1",
   "version": 1,
   "author": "DeepCloud Community",
-  "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影视仓多源矩阵）、存量海阔小程序与自定义 VOD 接口。",
+  "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影仓）、存量海阔小程序与自定义 VOD 接口。",
   "tags": [
     "媒体壳模板",
     "白盒容器",
     "影客",
     "DeepDSL"
   ],
-  "updatedAt": "2026-11-29"
+  "updatedAt": "2026-12-01"
 }

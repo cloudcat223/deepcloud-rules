@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 28,
-  "updatedAt": "2026-11-29T17:40:12.402Z",
+  "updatedAt": "2026-12-01T06:42:28.341Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -94,12 +94,12 @@
       "author": "DeepCloud Community",
       "version": "1",
       "category": "tool",
-      "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影视仓多源矩阵）、存量海阔小程序与自定义 VOD 接口。",
+      "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影仓）、存量海阔小程序与自定义 VOD 接口。",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/biecuile-shell-template/rule.json",
-      "updatedAt": "2026-11-29",
+      "updatedAt": "2026-12-01",
       "installStatus": "available"
     },
     {
@@ -302,13 +302,13 @@
       "name": "海阔视界云简搜索引擎 (全集离线版)",
       "title": "海阔视界云简搜索引擎 (全集离线版)",
       "author": "社区作者",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "video",
-      "description": "云盘君简规则",
+      "description": "云盘君简离线完整搜索引擎规则包（含21条可执行搜索源）",
       "sourceType": "community",
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/128-author/rule.json",
-      "updatedAt": "2026-11-13",
+      "updatedAt": "2026-12-01",
       "installStatus": "available"
     },
     {
@@ -398,8 +398,8 @@
     },
     {
       "id": "video:ysc-vod-matrix",
-      "name": "影视仓多源直连矩阵",
-      "title": "影视仓多源直连矩阵",
+      "name": "影仓",
+      "title": "影仓",
       "author": "Lightconer & DeepCloud",
       "version": "3",
       "category": "video",
@@ -408,7 +408,7 @@
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
-      "updatedAt": "2026-11-29",
+      "updatedAt": "2026-12-01",
       "installStatus": "available"
     }
   ]
