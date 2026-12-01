@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 28,
-  "updatedAt": "2026-12-01T06:42:28.341Z",
+  "updatedAt": "2026-12-01T07:05:28.188Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -302,13 +302,13 @@
       "name": "海阔视界云简搜索引擎 (全集离线版)",
       "title": "海阔视界云简搜索引擎 (全集离线版)",
       "author": "社区作者",
-      "version": "1.1.0",
+      "version": "1.0.0",
       "category": "video",
-      "description": "云盘君简离线完整搜索引擎规则包（含21条可执行搜索源）",
+      "description": "云盘君简规则",
       "sourceType": "community",
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/128-author/rule.json",
-      "updatedAt": "2026-12-01",
+      "updatedAt": "2026-11-13",
       "installStatus": "available"
     },
     {
@@ -398,8 +398,8 @@
     },
     {
       "id": "video:ysc-vod-matrix",
-      "name": "影仓",
-      "title": "影仓",
+      "name": "影视仓多源直连矩阵",
+      "title": "影视仓多源直连矩阵",
       "author": "Lightconer & DeepCloud",
       "version": "3",
       "category": "video",
