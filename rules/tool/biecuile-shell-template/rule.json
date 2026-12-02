@@ -5,7 +5,7 @@
   "app": {
     "id": "biecuile-shell-template",
     "name": "影客",
-    "version": 3,
+    "version": 4,
     "entryPage": "home",
     "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影仓）、存量海阔小程序与自定义 VOD 接口。",
     "settingsSchema": [
@@ -227,6 +227,83 @@
         {
           "op": "hostQuery",
           "target": "history"
+        }
+      ]
+    },
+    "removeFavorite": {
+      "description": "移除单条收藏并返回最新收藏列表",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "favorites",
+          "action": "remove",
+          "returnList": true,
+          "favoriteId": "${params.favoriteId}",
+          "detailUrl": "${params.detailUrl}",
+          "itemId": "${params.itemId}",
+          "sourceId": "${params.sourceId}",
+          "sourceType": "${params.sourceType}",
+          "apiBase": "${params.apiBase}",
+          "title": "${params.title}"
+        }
+      ]
+    },
+    "clearFavorites": {
+      "description": "清空全部收藏记录",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "favorites",
+          "action": "clear"
+        }
+      ]
+    },
+    "removeTracking": {
+      "description": "移除单条追更并返回最新追更列表",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "remove",
+          "returnList": true,
+          "entryId": "${params.entryId}",
+          "itemId": "${params.itemId}"
+        }
+      ]
+    },
+    "clearTracking": {
+      "description": "清空追更清单",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "clear"
+        }
+      ]
+    },
+    "removeHistory": {
+      "description": "删除单条观看历史并返回最新历史列表",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "history",
+          "action": "remove",
+          "historyId": "${params.historyId}",
+          "detailUri": "${params.detailUri}",
+          "detailUrl": "${params.detailUrl}",
+          "title": "${params.title}"
+        }
+      ]
+    },
+    "clearHistory": {
+      "description": "清空全部观看历史",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "history",
+          "action": "clear"
         }
       ]
     },
@@ -1135,19 +1212,57 @@
                         }
                       },
                       {
-                        "id": "fav_refresh_btn",
-                        "type": "IconButton",
-                        "variant": "capsule",
+                        "id": "fav_header_actions",
+                        "type": "Row",
                         "props": {
-                          "icon": "refresh",
-                          "label": "刷新",
-                          "iconOnly": true
+                          "gap": 8
                         },
-                        "onClick": [
+                        "children": [
                           {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadFavorites",
-                            "assignTo": "state.favorites"
+                            "id": "fav_clear_btn",
+                            "type": "IconButton",
+                            "variant": "capsule",
+                            "props": {
+                              "icon": "delete",
+                              "label": "清空"
+                            },
+                            "onClick": [
+                              {
+                                "type": "openModal",
+                                "title": "清空收藏夹",
+                                "message": "确定要清空全部收藏记录吗？该操作将同步移除本地收藏且不可恢复。",
+                                "submitLabel": "确认清空",
+                                "fields": [],
+                                "onSubmit": [
+                                  {
+                                    "type": "fetchPipeline",
+                                    "pipeline": "clearFavorites",
+                                    "assignTo": "state.favorites"
+                                  },
+                                  {
+                                    "type": "toast",
+                                    "message": "已清空收藏记录"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "fav_refresh_btn",
+                            "type": "IconButton",
+                            "variant": "capsule",
+                            "props": {
+                              "icon": "refresh",
+                              "label": "刷新",
+                              "iconOnly": true
+                            },
+                            "onClick": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "loadFavorites",
+                                "assignTo": "state.favorites"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -1174,6 +1289,26 @@
                         "badgePosition": "bottom-right",
                         "subtitle": ""
                       },
+                      "onRemove": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "removeFavorite",
+                          "assignTo": "state.favorites",
+                          "params": {
+                            "favoriteId": "${item.favoriteId}",
+                            "detailUrl": "${item.detailUri}",
+                            "itemId": "${item.id}",
+                            "sourceId": "${item.sourceId}",
+                            "sourceType": "${item.sourceType}",
+                            "apiBase": "${item.apiBase}",
+                            "title": "${item.title}"
+                          }
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已移除收藏"
+                        }
+                      ],
                       "onClick": [
                         {
                           "type": "navigate",
@@ -1227,19 +1362,57 @@
                         }
                       },
                       {
-                        "id": "track_refresh_btn",
-                        "type": "IconButton",
-                        "variant": "capsule",
+                        "id": "track_header_actions",
+                        "type": "Row",
                         "props": {
-                          "icon": "refresh",
-                          "label": "刷新",
-                          "iconOnly": true
+                          "gap": 8
                         },
-                        "onClick": [
+                        "children": [
                           {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadTracking",
-                            "assignTo": "state.tracking"
+                            "id": "track_clear_btn",
+                            "type": "IconButton",
+                            "variant": "capsule",
+                            "props": {
+                              "icon": "delete",
+                              "label": "清空"
+                            },
+                            "onClick": [
+                              {
+                                "type": "openModal",
+                                "title": "清空追更清单",
+                                "message": "确定要清空全部追更剧集吗？",
+                                "submitLabel": "确认清空",
+                                "fields": [],
+                                "onSubmit": [
+                                  {
+                                    "type": "fetchPipeline",
+                                    "pipeline": "clearTracking",
+                                    "assignTo": "state.tracking"
+                                  },
+                                  {
+                                    "type": "toast",
+                                    "message": "已清空追更清单"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "track_refresh_btn",
+                            "type": "IconButton",
+                            "variant": "capsule",
+                            "props": {
+                              "icon": "refresh",
+                              "label": "刷新",
+                              "iconOnly": true
+                            },
+                            "onClick": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "loadTracking",
+                                "assignTo": "state.tracking"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -1266,6 +1439,21 @@
                         "badgePosition": "bottom-right",
                         "subtitle": ""
                       },
+                      "onRemove": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "removeTracking",
+                          "assignTo": "state.tracking",
+                          "params": {
+                            "entryId": "${item.entryId}",
+                            "itemId": "${item.id}"
+                          }
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已取消追更"
+                        }
+                      ],
                       "onClick": [
                         {
                           "type": "navigate",
@@ -1319,19 +1507,57 @@
                         }
                       },
                       {
-                        "id": "hist_refresh_btn",
-                        "type": "IconButton",
-                        "variant": "capsule",
+                        "id": "hist_header_actions",
+                        "type": "Row",
                         "props": {
-                          "icon": "refresh",
-                          "label": "刷新",
-                          "iconOnly": true
+                          "gap": 8
                         },
-                        "onClick": [
+                        "children": [
                           {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadHistory",
-                            "assignTo": "state.history"
+                            "id": "hist_clear_btn",
+                            "type": "IconButton",
+                            "variant": "capsule",
+                            "props": {
+                              "icon": "delete",
+                              "label": "清空"
+                            },
+                            "onClick": [
+                              {
+                                "type": "openModal",
+                                "title": "清空播放历史",
+                                "message": "确定要清空全部观看历史记录吗？该操作将同步清理本地足迹且不可恢复。",
+                                "submitLabel": "确认清空",
+                                "fields": [],
+                                "onSubmit": [
+                                  {
+                                    "type": "fetchPipeline",
+                                    "pipeline": "clearHistory",
+                                    "assignTo": "state.history"
+                                  },
+                                  {
+                                    "type": "toast",
+                                    "message": "已清空历史记录"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "hist_refresh_btn",
+                            "type": "IconButton",
+                            "variant": "capsule",
+                            "props": {
+                              "icon": "refresh",
+                              "label": "刷新",
+                              "iconOnly": true
+                            },
+                            "onClick": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "loadHistory",
+                                "assignTo": "state.history"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -1358,6 +1584,23 @@
                         "badgePosition": "bottom-right",
                         "subtitle": ""
                       },
+                      "onRemove": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "removeHistory",
+                          "assignTo": "state.history",
+                          "params": {
+                            "historyId": "${item.historyId}",
+                            "detailUri": "${item.detailUri}",
+                            "detailUrl": "${item.detailUrl}",
+                            "title": "${item.title}"
+                          }
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已删除历史记录"
+                        }
+                      ],
                       "onClick": [
                         {
                           "type": "navigate",
