@@ -1,0 +1,19 @@
+{
+  "title": "哔哩.cy",
+  "author": "侠名",
+  "version": 20250527,
+  "url": "hiker://empty##fypage",
+  "col_type": "movie_1_vertical_pic",
+  "type": "video",
+  "class_name": "",
+  "class_url": "",
+  "find_rule": null,
+  "search_url": "hiker://empty##**##fypage",
+  "detail_find_rule": null,
+  "sdetail_find_rule": null,
+  "preRule": null,
+  "pages": null,
+  "icon": "hiker://files/rules/cy/tubiao/bilibili.svg",
+  "rule_group": "①五大",
+  "ua": "pc"
+}
