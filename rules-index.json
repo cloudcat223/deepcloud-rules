@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 28,
-  "updatedAt": "2026-12-01T07:05:28.188Z",
+  "total": 29,
+  "updatedAt": "2026-12-02T07:06:35.214Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -382,6 +382,20 @@
       "installStatus": "available"
     },
     {
+      "id": "video:quark-admin",
+      "name": "Quark.简",
+      "title": "Quark.简",
+      "author": "@LoyDgIk",
+      "version": "30",
+      "category": "video",
+      "description": "初次提交",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/quark-admin/rule.json",
+      "updatedAt": "2026-12-02",
+      "installStatus": "available"
+    },
+    {
       "id": "video:t9-cinema",
       "name": "T9影院",
       "title": "T9影院",
@@ -408,7 +422,7 @@
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
-      "updatedAt": "2026-12-01",
+      "updatedAt": "2026-12-02",
       "installStatus": "available"
     }
   ]
