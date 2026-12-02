@@ -1,0 +1,19 @@
+{
+  "title": "阅动漫",
+  "author": "小米粥&你们可以叫我狗浩啊",
+  "version": 416,
+  "url": "hiker://empty##fypage",
+  "col_type": "icon_round_small_4",
+  "type": "all",
+  "class_name": "",
+  "class_url": "",
+  "find_rule": null,
+  "search_url": "hiker://empty?keyword=**",
+  "detail_find_rule": null,
+  "sdetail_find_rule": null,
+  "preRule": null,
+  "pages": null,
+  "icon": "https://14719.kstore.space/Image_1795872622535_581.jpg",
+  "rule_group": "影视",
+  "ua": "mobile"
+}
