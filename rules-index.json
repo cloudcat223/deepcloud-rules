@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 30,
-  "updatedAt": "2026-12-02T08:55:00.024Z",
+  "total": 31,
+  "updatedAt": "2026-12-02T08:55:44.731Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -393,6 +393,20 @@
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/fengye-cinema/rule.json",
       "updatedAt": "2026-11-12",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:media-admin",
+      "name": "星集Media",
+      "title": "星集Media",
+      "author": "不知道叫啥好",
+      "version": "2026101402",
+      "category": "video",
+      "description": "首次提交",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/media-admin/rule.json",
+      "updatedAt": "2026-12-02",
       "installStatus": "available"
     },
     {
