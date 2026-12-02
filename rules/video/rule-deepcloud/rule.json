@@ -1,0 +1,19 @@
+{
+  "title": "聚阅",
+  "author": "",
+  "version": 12,
+  "url": "hiker://empty##fypage",
+  "col_type": "movie_3",
+  "type": "all",
+  "class_name": "",
+  "class_url": "",
+  "find_rule": null,
+  "search_url": "hiker://empty##**##fypage",
+  "detail_find_rule": null,
+  "sdetail_find_rule": null,
+  "preRule": null,
+  "pages": null,
+  "icon": "https://s1.ax1x.com/2023/04/16/p99qbR0.png",
+  "rule_group": "默认",
+  "ua": "pc"
+}
