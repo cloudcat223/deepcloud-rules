@@ -1,0 +1,19 @@
+{
+  "title": "星集Media",
+  "author": "不知道叫啥好",
+  "version": 2026101402,
+  "url": "hiker://empty#fypage#autoCache#",
+  "col_type": "movie_3_marquee",
+  "type": "video",
+  "class_name": "",
+  "class_url": "",
+  "find_rule": null,
+  "search_url": "hiker://empty?word=**&page=fypage",
+  "detail_find_rule": null,
+  "sdetail_find_rule": null,
+  "preRule": null,
+  "pages": null,
+  "icon": "https://img1.doubanio.com/favicon.ico",
+  "rule_group": "001影视",
+  "ua": "pc"
+}
