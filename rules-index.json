@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 29,
-  "updatedAt": "2026-12-02T07:06:35.214Z",
+  "total": 30,
+  "updatedAt": "2026-12-02T08:55:00.024Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -351,6 +351,20 @@
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/6-author/rule.json",
       "updatedAt": "2026-11-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:cy-deepcloud",
+      "name": "哔哩.cy",
+      "title": "哔哩.cy",
+      "author": "侠名",
+      "version": "20250527",
+      "category": "video",
+      "description": "首次提交",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/cy-deepcloud/rule.json",
+      "updatedAt": "2026-12-02",
       "installStatus": "available"
     },
     {
