@@ -5,7 +5,7 @@
   "app": {
     "id": "biecuile-shell-template",
     "name": "影客",
-    "version": 2,
+    "version": 3,
     "entryPage": "home",
     "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影仓）、存量海阔小程序与自定义 VOD 接口。",
     "settingsSchema": [
@@ -211,6 +211,9 @@
           "toolkit": "tracker",
           "action": "toggle",
           "sourceId": "${params.sourceId}",
+          "sourceType": "${params.sourceType}",
+          "apiBase": "${params.apiBase}",
+          "detailUrl": "${params.detailUrl}",
           "itemId": "${params.itemId}",
           "title": "${params.title}",
           "cover": "${params.cover}",
@@ -1161,7 +1164,7 @@
                       },
                       "gap": 14
                     },
-                    "bind": "state.favorites",
+                    "bind": "${state.favorites}",
                     "itemTemplate": {
                       "id": "fav_card",
                       "type": "MediaCard",
@@ -1253,7 +1256,7 @@
                       },
                       "gap": 14
                     },
-                    "bind": "state.tracking",
+                    "bind": "${state.tracking}",
                     "itemTemplate": {
                       "id": "track_card",
                       "type": "MediaCard",
@@ -1345,7 +1348,7 @@
                       },
                       "gap": 14
                     },
-                    "bind": "state.history",
+                    "bind": "${state.history}",
                     "itemTemplate": {
                       "id": "hist_card",
                       "type": "MediaCard",
