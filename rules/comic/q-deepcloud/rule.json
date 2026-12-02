@@ -1,0 +1,19 @@
+{
+  "title": "模板·Q",
+  "author": "发粪涂墙",
+  "version": 25090800,
+  "url": "hiker://empty##fypage",
+  "col_type": "text_center_1",
+  "type": "tool",
+  "class_name": "",
+  "class_url": "",
+  "find_rule": null,
+  "search_url": "hiker://empty#**#fypage.js: let surl =  getVar(\"search-url\")；；let insplits=input.split(\"#\")；；let url = surl.replace(base64Decode(\"Kio=\"), insplits[1]).replace(base64Decode(\"ZnlwYWdl\"), insplits[2])；；url；；",
+  "detail_find_rule": null,
+  "sdetail_find_rule": null,
+  "preRule": null,
+  "pages": null,
+  "icon": "http://q1.qlogo.cn/g?b=qq&nk=569617079&s=640",
+  "rule_group": "①影视漫画",
+  "ua": "auto"
+}
