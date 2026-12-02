@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 31,
-  "updatedAt": "2026-12-02T08:55:44.731Z",
+  "total": 32,
+  "updatedAt": "2026-12-02T12:22:39.018Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -420,6 +420,20 @@
       "sourceType": "community",
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/quark-admin/rule.json",
+      "updatedAt": "2026-12-02",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:rule-author",
+      "name": "闪剧",
+      "title": "闪剧",
+      "author": "爱妃",
+      "version": "1",
+      "category": "video",
+      "description": "首次提交",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-author/rule.json",
       "updatedAt": "2026-12-02",
       "installStatus": "available"
     },
