@@ -1,0 +1,19 @@
+{
+  "title": "Quark.简",
+  "author": "@LoyDgIk",
+  "version": 30,
+  "url": "hiker://empty##",
+  "col_type": "movie_3",
+  "type": "video",
+  "class_name": "",
+  "class_url": "",
+  "find_rule": null,
+  "search_url": "",
+  "detail_find_rule": null,
+  "sdetail_find_rule": null,
+  "preRule": null,
+  "pages": null,
+  "icon": "",
+  "rule_group": "开发中心",
+  "ua": "mobile"
+}
