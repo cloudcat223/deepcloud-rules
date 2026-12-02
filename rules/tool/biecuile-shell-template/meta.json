@@ -4,7 +4,7 @@
   "title": "影客",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 1,
+  "version": 2,
   "author": "DeepCloud Community",
   "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影仓）、存量海阔小程序与自定义 VOD 接口。",
   "tags": [
@@ -13,5 +13,5 @@
     "影客",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-01"
+  "updatedAt": "2026-12-02"
 }

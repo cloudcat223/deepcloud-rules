@@ -5,7 +5,7 @@
   "app": {
     "id": "biecuile-shell-template",
     "name": "影客",
-    "version": 1,
+    "version": 2,
     "entryPage": "home",
     "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影仓）、存量海阔小程序与自定义 VOD 接口。",
     "settingsSchema": [
@@ -87,7 +87,7 @@
       ]
     },
     "fetchDetail": {
-      "description": "通过宿主四段式统一目录契约获取详情与多线路播放选集",
+      "description": "通过宿主四段式统一目录契约获取详情、自动收敛多线路并按需执行 TMDB 元数据刮削补全",
       "steps": [
         {
           "op": "hostQuery",
@@ -100,6 +100,39 @@
           "title": "${route.title}",
           "cover": "${route.cover}",
           "detailUrl": "${route.detailUrl}"
+        },
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "enrichDetail",
+          "detail": "${response.data}",
+          "unifyPlaylists": true,
+          "id": "${route.id}",
+          "title": "${route.title}",
+          "cover": "${route.cover}",
+          "backdrop": "${route.backdrop}",
+          "referer": "${route.referer}",
+          "year": "${route.year}",
+          "rating": "${route.rating}",
+          "description": "${route.description}",
+          "sourceId": "${route.sourceId}",
+          "sourceType": "${route.sourceType}",
+          "detailUrl": "${route.detailUrl}",
+          "badge": "${route.badge}"
+        }
+      ]
+    },
+    "loadTmdbTrending": {
+      "description": "当本机已配置 TMDB API Key 时拉取今日影视趋势榜单用于首页推荐",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "trending",
+          "category": "trending_all",
+          "page": 1
         }
       ]
     },
@@ -308,6 +341,7 @@
         "tracking": [],
         "history": [],
         "sources": [],
+        "tmdbTrending": [],
         "netdiskAccounts": {
           "quark": {
             "loggedIn": false,
@@ -390,6 +424,11 @@
           "type": "fetchPipeline",
           "pipeline": "fetchHome",
           "assignTo": "state.items"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadTmdbTrending",
+          "assignTo": "state.tmdbTrending"
         }
       ],
       "root": {
@@ -602,7 +641,10 @@
                               "detailUrl": "${item.url}",
                               "sourceId": "${item.sourceId}",
                               "sourceType": "${item.sourceType}",
-                              "apiBase": "${state.apiBaseUrl}"
+                              "apiBase": "${state.apiBaseUrl}",
+                              "referer": "${item.referer}",
+                              "backdrop": "${item.backdrop}",
+                              "mediaType": "${item.mediaType}"
                             }
                           }
                         ]
@@ -612,7 +654,8 @@
                         "type": "Section",
                         "variant": "minimal-clean",
                         "props": {
-                          "title": "热门推荐"
+                          "title": "高热焦点",
+                          "hideWhenEmpty": true
                         },
                         "children": [
                           {
@@ -625,6 +668,7 @@
                                 "mobile": 3
                               },
                               "gap": 12,
+                              "offset": 1,
                               "maxItems": 3
                             },
                             "bind": "${state.items}",
@@ -654,7 +698,10 @@
                                     "detailUrl": "${item.url}",
                                     "sourceId": "${item.sourceId}",
                                     "sourceType": "${item.sourceType}",
-                                    "apiBase": "${state.apiBaseUrl}"
+                                    "apiBase": "${state.apiBaseUrl}",
+                                    "referer": "${item.referer}",
+                                    "backdrop": "${item.backdrop}",
+                                    "mediaType": "${item.mediaType}"
                                   }
                                 }
                               ]
@@ -665,11 +712,142 @@
                     ]
                   },
                   {
+                    "id": "home_continue_sec",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "继续观看",
+                      "trailingText": "全部 >",
+                      "hideWhenEmpty": true
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "activeView": "history"
+                        }
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "home_continue_rail",
+                        "type": "Rail",
+                        "props": {
+                          "cardWidth": 136,
+                          "ratio": "3:4",
+                          "gap": 14,
+                          "maxItems": 12
+                        },
+                        "bind": "${state.history}",
+                        "itemTemplate": {
+                          "id": "home_continue_card",
+                          "type": "MediaCard",
+                          "variant": "poster",
+                          "props": {
+                            "showCornerRibbon": false,
+                            "badgePosition": "bottom-right",
+                            "subtitle": ""
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}",
+                                "cover": "${item.cover}",
+                                "badge": "${item.badge}",
+                                "subtitle": "${item.subtitle}",
+                                "description": "${item.description}",
+                                "year": "${item.year}",
+                                "region": "${item.region}",
+                                "rating": "${item.rating}",
+                                "detailUrl": "${item.detailUrl}",
+                                "sourceId": "${item.sourceId}",
+                                "sourceType": "${item.sourceType}",
+                                "apiBase": "${item.apiBase}",
+                                "referer": "${item.referer}",
+                                "backdrop": "${item.backdrop}",
+                                "mediaType": "${item.mediaType}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_tracking_sec",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "正在追更",
+                      "trailingText": "全部 >",
+                      "hideWhenEmpty": true
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "activeView": "tracking"
+                        }
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "home_tracking_rail",
+                        "type": "Rail",
+                        "props": {
+                          "cardWidth": 136,
+                          "ratio": "3:4",
+                          "gap": 14,
+                          "maxItems": 12
+                        },
+                        "bind": "${state.tracking}",
+                        "itemTemplate": {
+                          "id": "home_tracking_card",
+                          "type": "MediaCard",
+                          "variant": "poster",
+                          "props": {
+                            "showCornerRibbon": false,
+                            "badgePosition": "bottom-right",
+                            "subtitle": ""
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}",
+                                "cover": "${item.cover}",
+                                "badge": "${item.badge}",
+                                "subtitle": "${item.subtitle}",
+                                "description": "${item.description}",
+                                "year": "${item.year}",
+                                "region": "${item.region}",
+                                "rating": "${item.rating}",
+                                "detailUrl": "${item.detailUrl}",
+                                "sourceId": "${item.sourceId}",
+                                "sourceType": "${item.sourceType}",
+                                "apiBase": "${item.apiBase}",
+                                "referer": "${item.referer}",
+                                "backdrop": "${item.backdrop}",
+                                "mediaType": "${item.mediaType}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
                     "id": "home_hot_sec",
                     "type": "Section",
                     "variant": "minimal-clean",
                     "props": {
-                      "title": "热门推荐"
+                      "title": "热门推荐",
+                      "hideWhenEmpty": true
                     },
                     "children": [
                       {
@@ -678,7 +856,9 @@
                         "props": {
                           "cardWidth": 136,
                           "ratio": "3:4",
-                          "gap": 14
+                          "gap": 14,
+                          "offset": 4,
+                          "maxItems": 12
                         },
                         "bind": "${state.items}",
                         "itemTemplate": {
@@ -707,7 +887,10 @@
                                 "detailUrl": "${item.url}",
                                 "sourceId": "${item.sourceId}",
                                 "sourceType": "${item.sourceType}",
-                                "apiBase": "${state.apiBaseUrl}"
+                                "apiBase": "${state.apiBaseUrl}",
+                                "referer": "${item.referer}",
+                                "backdrop": "${item.backdrop}",
+                                "mediaType": "${item.mediaType}"
                               }
                             }
                           ]
@@ -720,8 +903,9 @@
                     "type": "Section",
                     "variant": "minimal-clean",
                     "props": {
-                      "title": "最新电影",
-                      "trailingText": "全部 >"
+                      "title": "更多发现",
+                      "trailingText": "全部 >",
+                      "hideWhenEmpty": true
                     },
                     "onClick": [
                       {
@@ -738,7 +922,9 @@
                         "props": {
                           "cardWidth": 136,
                           "ratio": "3:4",
-                          "gap": 14
+                          "gap": 14,
+                          "offset": 16,
+                          "maxItems": 18
                         },
                         "bind": "${state.items}",
                         "itemTemplate": {
@@ -767,7 +953,64 @@
                                 "detailUrl": "${item.url}",
                                 "sourceId": "${item.sourceId}",
                                 "sourceType": "${item.sourceType}",
-                                "apiBase": "${state.apiBaseUrl}"
+                                "apiBase": "${state.apiBaseUrl}",
+                                "referer": "${item.referer}",
+                                "backdrop": "${item.backdrop}",
+                                "mediaType": "${item.mediaType}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_tmdb_sec",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "TMDB 今日趋势",
+                      "hideWhenEmpty": true
+                    },
+                    "children": [
+                      {
+                        "id": "home_tmdb_rail",
+                        "type": "Rail",
+                        "props": {
+                          "cardWidth": 136,
+                          "ratio": "3:4",
+                          "gap": 14,
+                          "maxItems": 16
+                        },
+                        "bind": "${state.tmdbTrending}",
+                        "itemTemplate": {
+                          "id": "home_tmdb_card",
+                          "type": "MediaCard",
+                          "variant": "poster",
+                          "props": {
+                            "showCornerRibbon": false,
+                            "badgePosition": "bottom-right",
+                            "subtitle": ""
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}",
+                                "cover": "${item.cover}",
+                                "badge": "${item.badge}",
+                                "subtitle": "${item.subtitle}",
+                                "description": "${item.description}",
+                                "year": "${item.year}",
+                                "region": "${item.region}",
+                                "rating": "${item.rating}",
+                                "detailUrl": "${item.url}",
+                                "sourceId": "${item.sourceId}",
+                                "sourceType": "${item.sourceType}",
+                                "backdrop": "${item.backdrop}",
+                                "mediaType": "${item.mediaType}"
                               }
                             }
                           ]
@@ -853,7 +1096,10 @@
                             "detailUrl": "${item.url}",
                             "sourceId": "${item.sourceId}",
                             "sourceType": "${item.sourceType}",
-                            "apiBase": "${state.apiBaseUrl}"
+                            "apiBase": "${state.apiBaseUrl}",
+                            "referer": "${item.referer}",
+                            "backdrop": "${item.backdrop}",
+                            "mediaType": "${item.mediaType}"
                           }
                         }
                       ]
@@ -942,7 +1188,10 @@
                             "detailUrl": "${item.detailUrl}",
                             "sourceId": "${item.sourceId}",
                             "sourceType": "${item.sourceType}",
-                            "apiBase": "${item.apiBase}"
+                            "apiBase": "${item.apiBase}",
+                            "referer": "${item.referer}",
+                            "backdrop": "${item.backdrop}",
+                            "mediaType": "${item.mediaType}"
                           }
                         }
                       ]
@@ -1031,7 +1280,10 @@
                             "detailUrl": "${item.detailUrl}",
                             "sourceId": "${item.sourceId}",
                             "sourceType": "${item.sourceType}",
-                            "apiBase": "${item.apiBase}"
+                            "apiBase": "${item.apiBase}",
+                            "referer": "${item.referer}",
+                            "backdrop": "${item.backdrop}",
+                            "mediaType": "${item.mediaType}"
                           }
                         }
                       ]
@@ -1120,7 +1372,10 @@
                             "detailUrl": "${item.detailUrl}",
                             "sourceId": "${item.sourceId}",
                             "sourceType": "${item.sourceType}",
-                            "apiBase": "${item.apiBase}"
+                            "apiBase": "${item.apiBase}",
+                            "referer": "${item.referer}",
+                            "backdrop": "${item.backdrop}",
+                            "mediaType": "${item.mediaType}"
                           }
                         }
                       ]
@@ -1408,6 +1663,38 @@
                           {
                             "type": "openHost",
                             "target": "toolkitWidgetHub"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "set_row_tmdb_config",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "sparkles",
+                          "iconColor": "amber",
+                          "title": "TMDB 刮削设置",
+                          "subtitle": "配置 API Key 与反代，自动增强影片剧照、简介与高分评分"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitConfigTmdb"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "set_row_downloads",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "download",
+                          "iconColor": "emerald",
+                          "title": "离线缓存管理",
+                          "subtitle": "查看剧集离线缓存队列与本地已下载媒体"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "downloads"
                           }
                         ]
                       },
@@ -1754,6 +2041,22 @@
       },
       "onLoad": [
         {
+          "type": "setState",
+          "patch": {
+            "detail": {
+              "id": "${route.id}",
+              "title": "${route.title}",
+              "cover": "${route.cover}",
+              "backdrop": "${route.backdrop}",
+              "year": "${route.year}",
+              "region": "${route.region}",
+              "rating": "${route.rating}",
+              "description": "${route.description}",
+              "referer": "${route.referer}"
+            }
+          }
+        },
+        {
           "type": "fetchPipeline",
           "pipeline": "fetchDetail",
           "assignTo": "state.detail"
@@ -1777,8 +2080,12 @@
             "id": "detail_header",
             "type": "DetailHeader",
             "props": {
-              "title": "${route.title}",
-              "cover": "${route.cover}",
+              "title": "${state.detail.title}",
+              "cover": "${state.detail.cover}",
+              "backdrop": "${state.detail.backdrop}",
+              "genres": "${state.detail.genres}",
+              "tmdbMatched": "${state.detail.tmdbMatched}",
+              "referer": "${state.detail.referer}",
               "description": "${state.detail.description}",
               "year": "${state.detail.year}",
               "region": "${state.detail.region}",
@@ -1811,8 +2118,8 @@
                       "apiBase": "${route.apiBase}",
                       "itemId": "${route.id}",
                       "detailUrl": "${route.detailUrl}",
-                      "title": "${route.title}",
-                      "cover": "${route.cover}"
+                      "title": "${state.detail.title}",
+                      "cover": "${state.detail.cover}"
                     }
                   }
                 ]
@@ -1832,11 +2139,47 @@
                     "assignTo": "state.trackState",
                     "params": {
                       "sourceId": "${route.sourceId}",
+                      "sourceType": "${route.sourceType}",
+                      "apiBase": "${route.apiBase}",
+                      "detailUrl": "${route.detailUrl}",
                       "itemId": "${route.id}",
-                      "title": "${route.title}",
-                      "cover": "${route.cover}",
+                      "title": "${state.detail.title}",
+                      "cover": "${state.detail.cover}",
                       "badge": "${route.badge}"
                     }
+                  }
+                ]
+              },
+              {
+                "id": "btn_batch_download",
+                "type": "ActionButton",
+                "variant": "capsule",
+                "props": {
+                  "label": "离线缓存",
+                  "icon": "download"
+                },
+                "onClick": [
+                  {
+                    "type": "openHost",
+                    "target": "batchDownload",
+                    "title": "${state.detail.title}"
+                  }
+                ]
+              },
+              {
+                "id": "btn_tmdb_match",
+                "type": "ActionButton",
+                "variant": "capsule",
+                "props": {
+                  "label": "TMDB 刮削",
+                  "icon": "sparkles"
+                },
+                "onClick": [
+                  {
+                    "type": "openHost",
+                    "target": "toolkitTmdbMatch",
+                    "assignTo": "state.detail",
+                    "query": "${state.detail.title}"
                   }
                 ]
               },
@@ -1845,7 +2188,7 @@
                 "type": "ActionButton",
                 "variant": "capsule",
                 "props": {
-                  "label": "用原小程序容器打开（兼容复杂嗅探/阅读）",
+                  "label": "用原容器打开",
                   "icon": "play"
                 },
                 "onClick": [
@@ -1854,8 +2197,8 @@
                     "target": "hikerDetail",
                     "sourceId": "${route.sourceId}",
                     "detailUrl": "${route.detailUrl}",
-                    "title": "${route.title}",
-                    "cover": "${route.cover}"
+                    "title": "${state.detail.title}",
+                    "cover": "${state.detail.cover}"
                   }
                 ]
               }
@@ -1865,6 +2208,9 @@
             "id": "detail_episodes",
             "type": "EpisodeMatrix",
             "variant": "pill",
+            "props": {
+              "rawPlaylists": "${state.detail.rawPlaylists}"
+            },
             "bind": "${state.detail.playlists}",
             "onClick": [
               {
@@ -1873,7 +2219,7 @@
                 "resolvePlayPipeline": "resolvePlay",
                 "url": "${item.url}",
                 "urls": "${item.urls}",
-                "title": "${route.title}",
+                "title": "${state.detail.title}",
                 "episodeTitle": "${item.name}"
               }
             ]
