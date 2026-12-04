@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 35,
-  "updatedAt": "2026-12-04T13:45:01.923Z",
+  "total": 34,
+  "updatedAt": "2026-12-04T13:47:08.277Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -14,20 +14,6 @@
       "sourceType": "community",
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-author/rule.json",
-      "updatedAt": "2026-11-14",
-      "installStatus": "available"
-    },
-    {
-      "id": "comic:4k-author",
-      "name": "飞鱼4k",
-      "title": "飞鱼4k",
-      "author": "狗浩啊",
-      "version": "2",
-      "category": "comic",
-      "description": "初次提交",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/4k-author/rule.json",
       "updatedAt": "2026-11-14",
       "installStatus": "available"
     },
