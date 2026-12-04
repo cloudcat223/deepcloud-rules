@@ -4,15 +4,65 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "toolkit-series-tracker",
-    "name": "追更中与资源管理工作台",
-    "version": 1,
+    "name": "剧集追更服务",
+    "version": 2,
     "entryPage": "home",
-    "description": "纯白盒连续剧「追更中」追踪服务、更新检测与多选批量资源管理工具包，供影客及自定义壳通过 callProvider 复用。"
+    "description": "提供剧集追更记录管理与更新检查能力",
+    "author": "DeepCloud Community"
   },
   "styleRecipe": {
     "preset": "editorial",
     "chrome": "app-shell",
     "surfaceMode": "auto"
+  },
+  "roles": [
+    "tracker-provider"
+  ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "tracker-load",
+        "role": "tracker-provider",
+        "pipeline": "loadTracking",
+        "description": "读取本机剧集追更列表",
+        "priority": 90
+      },
+      {
+        "id": "tracker-is",
+        "role": "tracker-provider",
+        "pipeline": "isTracked",
+        "description": "检测影视条目追更状态",
+        "priority": 90
+      },
+      {
+        "id": "tracker-toggle",
+        "role": "tracker-provider",
+        "pipeline": "toggleTrack",
+        "description": "加入或移出追更列表",
+        "priority": 90
+      },
+      {
+        "id": "tracker-updates",
+        "role": "tracker-provider",
+        "pipeline": "checkUpdates",
+        "description": "检查追更剧集新集数更新",
+        "priority": 90
+      },
+      {
+        "id": "tracker-remove",
+        "role": "tracker-provider",
+        "pipeline": "removeTracked",
+        "description": "移除单条追更记录",
+        "priority": 90
+      },
+      {
+        "id": "tracker-clear",
+        "role": "tracker-provider",
+        "pipeline": "clearTracked",
+        "description": "清空全部追更记录",
+        "priority": 90
+      }
+    ]
   },
   "exports": {
     "pipelines": {
@@ -29,7 +79,10 @@
         "description": "向原资源检查追更剧集新集数更新"
       },
       "removeTracked": {
-        "description": "移除单条追更记录"
+        "description": "移除单条追更记录并返回更新后清单"
+      },
+      "clearTracked": {
+        "description": "清空全部追更记录"
       }
     }
   },
@@ -89,14 +142,26 @@
           "target": "toolkit",
           "toolkit": "tracker",
           "action": "remove",
-          "entryId": "${params.entryId}"
+          "returnList": "${params.returnList}",
+          "entryId": "${params.entryId}",
+          "itemId": "${params.itemId}"
+        }
+      ]
+    },
+    "clearTracked": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "clear"
         }
       ]
     }
   },
   "pages": {
     "home": {
-      "title": "追更中与资源管理工作台",
+      "title": "剧集追更服务",
       "targets": [
         "desktop",
         "mobile"
@@ -105,6 +170,13 @@
         "activeView": "home",
         "items": []
       },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadTracking",
+          "assignTo": "state.items"
+        }
+      ],
       "root": {
         "id": "trk_shell",
         "type": "SidebarShell",
@@ -194,10 +266,52 @@
                     ]
                   },
                   {
+                    "id": "trk_lbl_tracked_items",
+                    "type": "Text",
+                    "props": {
+                      "text": "我的追更列表",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "trk_grp_tracked_items",
+                    "type": "ListGroup",
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "trk_item_row",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "tracking",
+                        "iconColor": "blue",
+                        "title": "${item.title}",
+                        "subtitle": "${item.subtitle}",
+                        "trailing": "${item.badge}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "removeTracked",
+                          "params": {
+                            "entryId": "${item.id}",
+                            "itemId": "${item.id}",
+                            "returnList": true
+                          },
+                          "assignTo": "state.items"
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已移除追更: ${item.title}"
+                        }
+                      ]
+                    }
+                  },
+                  {
                     "id": "trk_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "用于追踪在看剧集的最新集数更新，并在影客「追更中」视图同步展示。记录只保存在本机。",
+                      "text": "统一记录和管理追更中的剧集并检测更新，数据仅保存在本机。",
                       "size": "xs",
                       "tone": "muted"
                     }

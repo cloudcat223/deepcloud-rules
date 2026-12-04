@@ -4,10 +4,11 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "toolkit-widget-hub",
-    "name": "组件仓库与自定义页面工具包",
-    "version": 1,
+    "name": "扩展组件与页面",
+    "version": 2,
     "entryPage": "home",
-    "description": "纯白盒 Forward / CapyPlayer 组件仓库（QuickJS 桌面+移动全端运行）与自定义多区块首页工具包。"
+    "description": "提供第三方脚本组件运行和自定义页面展示能力",
+    "author": "DeepCloud Community"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -15,8 +16,34 @@
     "surfaceMode": "auto"
   },
   "roles": [
+    "widget-provider",
     "searchable-source"
   ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "widget-list",
+        "role": "widget-provider",
+        "pipeline": "listWidgets",
+        "description": "列举已安装 Forward / CapyPlayer 脚本组件",
+        "priority": 85
+      },
+      {
+        "id": "widget-run",
+        "role": "widget-provider",
+        "pipeline": "runWidget",
+        "description": "执行脚本组件模块并返回标准化 MediaItem 列表",
+        "priority": 85
+      },
+      {
+        "id": "widget-custom-pages",
+        "role": "searchable-source",
+        "pipeline": "renderCustomPage",
+        "description": "渲染自定义组件多区块页面",
+        "priority": 55
+      }
+    ]
+  },
   "exports": {
     "pipelines": {
       "listWidgets": {
@@ -81,14 +108,22 @@
   },
   "pages": {
     "home": {
-      "title": "组件仓库与自定义页面工具包",
+      "title": "扩展组件与页面",
       "targets": [
         "desktop",
         "mobile"
       ],
       "state": {
-        "activeView": "home"
+        "activeView": "home",
+        "widgets": []
       },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "listWidgets",
+          "assignTo": "state.widgets"
+        }
+      ],
       "root": {
         "id": "wh_shell",
         "type": "SidebarShell",
@@ -144,7 +179,7 @@
                         "props": {
                           "icon": "widgets",
                           "iconColor": "blue",
-                          "title": "组件仓库与自定义页面",
+                          "title": "组件仓库与自定义页面工作台",
                           "trailing": "打开"
                         },
                         "onClick": [
@@ -157,10 +192,42 @@
                     ]
                   },
                   {
+                    "id": "wh_lbl_installed_widgets",
+                    "type": "Text",
+                    "props": {
+                      "text": "已安装组件（动态列表）",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "wh_grp_installed_widgets",
+                    "type": "ListGroup",
+                    "bind": "${state.widgets}",
+                    "itemTemplate": {
+                      "id": "wh_widget_item",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "code",
+                        "iconColor": "emerald",
+                        "title": "${item.title}",
+                        "subtitle": "${item.statusText}",
+                        "trailing": "${item.metricRight}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "openHost",
+                          "target": "toolkitWidgetHub"
+                        }
+                      ]
+                    }
+                  },
+                  {
                     "id": "wh_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "管理 Forward / CapyPlayer 风格脚本组件与自定义多区块首页，供影客等壳按需调用。",
+                      "text": "管理已安装的第三方脚本组件和自定义页面，供影客等播放器按需调用。",
                       "size": "xs",
                       "tone": "muted"
                     }

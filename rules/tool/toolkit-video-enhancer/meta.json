@@ -1,12 +1,12 @@
 {
   "id": "toolkit-video-enhancer",
-  "name": "播放器画面均衡工具包",
-  "title": "播放器画面均衡工具包",
+  "name": "播放画面调节",
+  "title": "播放画面调节",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 1,
+  "version": 2,
   "author": "DeepCloud Community",
-  "description": "纯白盒 MPV 画面均衡增强工具包（亮度 / 对比度 / 饱和度 / 色调 / 伽马），支持独立弹窗实时调色、持久化并在所有播放场自动应用。",
+  "description": "提供播放器亮度、对比度和饱和度画面调节能力",
   "tags": [
     "播放器",
     "画面增强",
@@ -14,5 +14,5 @@
     "工具包",
     "DeepDSL"
   ],
-  "updatedAt": "2026-11-29"
+  "updatedAt": "2026-12-04"
 }

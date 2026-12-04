@@ -1,17 +1,17 @@
 {
   "id": "toolkit-python-spider",
-  "name": "Python 爬虫执行工具包",
-  "title": "Python 爬虫执行工具包",
+  "name": "Python 爬虫运行服务",
+  "title": "Python 爬虫运行服务",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 1,
+  "version": 2,
   "author": "DeepCloud Community",
-  "description": "纯白盒 Python Spider 常驻守护执行、依赖体检与方法调用工具包（供多源小程序复用）。",
+  "description": "提供 Python 爬虫脚本执行和片源解析能力",
   "tags": [
     "工具包",
     "Python爬虫",
     "常驻守护",
     "DeepDSL"
   ],
-  "updatedAt": "2026-11-29"
+  "updatedAt": "2026-12-04"
 }

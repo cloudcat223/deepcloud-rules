@@ -1,12 +1,12 @@
 {
   "id": "toolkit-media-server",
-  "name": "媒体服务器工具包（Emby / 飞牛 / Jellyfin）",
-  "title": "媒体服务器工具包（Emby / 飞牛 / Jellyfin）",
+  "name": "媒体服务器连接",
+  "title": "媒体服务器连接",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 1,
+  "version": 2,
   "author": "DeepCloud Community",
-  "description": "纯白盒 Emby / 飞牛影视 (fnOS) / Jellyfin 工具包：既可独立运行，也可作为通用媒体库能力被其他小程序通过 callProvider 复用。",
+  "description": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
   "tags": [
     "工具包",
     "Emby",
@@ -14,5 +14,5 @@
     "Jellyfin",
     "DeepDSL"
   ],
-  "updatedAt": "2026-11-29"
+  "updatedAt": "2026-12-04"
 }

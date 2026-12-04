@@ -1,17 +1,17 @@
 {
   "id": "toolkit-tmdb-scraper",
-  "name": "TMDB 影视刮削与资料库工具包",
-  "title": "TMDB 影视刮削与资料库工具包",
+  "name": "影视元数据刮削",
+  "title": "影视元数据刮削",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 1,
+  "version": 2,
   "author": "DeepCloud Community",
-  "description": "纯白盒 TMDB 影视刮削、文件名剧集清洗与元数据工具包（支持独立使用与被 Widget.tmdb / callProvider 跨应用复用，零内置 API Key）。",
+  "description": "提供 TMDB 海报简介自动刮削和热门榜单能力",
   "tags": [
     "工具包",
     "TMDB",
     "元数据刮削",
     "DeepDSL"
   ],
-  "updatedAt": "2026-11-29"
+  "updatedAt": "2026-12-04"
 }

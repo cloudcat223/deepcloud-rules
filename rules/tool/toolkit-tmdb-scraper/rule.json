@@ -4,10 +4,11 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "toolkit-tmdb-scraper",
-    "name": "TMDB 影视刮削与资料库工具包",
-    "version": 1,
+    "name": "影视元数据刮削",
+    "version": 2,
     "entryPage": "home",
-    "description": "纯白盒 TMDB 影视刮削、文件名剧集清洗与元数据工具包（支持被 Widget.tmdb / callProvider 跨应用复用，零内置 API Key）。"
+    "description": "提供 TMDB 海报简介自动刮削和热门榜单能力",
+    "author": "DeepCloud Community"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -15,8 +16,34 @@
     "surfaceMode": "auto"
   },
   "roles": [
+    "metadata-provider",
     "searchable-source"
   ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "tmdb-enrich-detail",
+        "role": "metadata-provider",
+        "pipeline": "enrichDetail",
+        "description": "TMDB 影视元数据自动刮削与剧集多线路收敛",
+        "priority": 90
+      },
+      {
+        "id": "tmdb-trending-feed",
+        "role": "metadata-provider",
+        "pipeline": "trending",
+        "description": "TMDB 今日/热门影视趋势榜单",
+        "priority": 90
+      },
+      {
+        "id": "tmdb-search-source",
+        "role": "searchable-source",
+        "pipeline": "search",
+        "description": "TMDB 全库影视关键词检索",
+        "priority": 65
+      }
+    ]
+  },
   "exports": {
     "pipelines": {
       "getConfig": {
@@ -24,6 +51,12 @@
       },
       "saveConfig": {
         "description": "保存用户自定义的 TMDB Key 与代理配置"
+      },
+      "enrichDetail": {
+        "description": "基于文件名/片名与本地手动绑定对详情执行非破坏元数据刮削"
+      },
+      "trending": {
+        "description": "拉取 TMDB 流行趋势榜（trending_all / movie / tv）"
       },
       "fetchCategories": {
         "description": "获取 TMDB 榜单与发现分类"
@@ -70,6 +103,42 @@
           "apiProxy": "${params.apiProxy}",
           "imageProxy": "${params.imageProxy}",
           "language": "${params.language}"
+        }
+      ]
+    },
+    "enrichDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "enrichDetail",
+          "detail": "${params.detail}",
+          "unifyPlaylists": "${params.unifyPlaylists}",
+          "id": "${params.id}",
+          "title": "${params.title}",
+          "cover": "${params.cover}",
+          "backdrop": "${params.backdrop}",
+          "referer": "${params.referer}",
+          "year": "${params.year}",
+          "rating": "${params.rating}",
+          "description": "${params.description}",
+          "sourceId": "${params.sourceId}",
+          "sourceType": "${params.sourceType}",
+          "detailUrl": "${params.detailUrl}",
+          "badge": "${params.badge}"
+        }
+      ]
+    },
+    "trending": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "trending",
+          "category": "${params.category}",
+          "page": "${params.page}"
         }
       ]
     },
@@ -164,7 +233,7 @@
   },
   "pages": {
     "home": {
-      "title": "TMDB 影视刮削与资料库工具包",
+      "title": "影视元数据刮削",
       "targets": [
         "desktop",
         "mobile"
@@ -234,13 +303,74 @@
                     "type": "ListGroup",
                     "children": [
                       {
+                        "id": "tmdb_row_config_modal",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "key",
+                          "iconColor": "indigo",
+                          "title": "录入 TMDB API Key 与代理",
+                          "trailing": "${state.config.apiKeyMasked}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "title": "配置个人 TMDB 凭据（仅保存本机）",
+                            "submitLabel": "保存配置",
+                            "fields": [
+                              {
+                                "field": "apiKey",
+                                "label": "TMDB v3 API Key",
+                                "placeholder": "输入您自己的 TMDB API Key"
+                              },
+                              {
+                                "field": "apiProxy",
+                                "label": "API 反代地址（可选）",
+                                "placeholder": "https://tmdb-proxy.example"
+                              },
+                              {
+                                "field": "imageProxy",
+                                "label": "海报反代地址（可选）",
+                                "placeholder": "https://img-proxy.example"
+                              },
+                              {
+                                "field": "language",
+                                "label": "首选语言",
+                                "placeholder": "zh-CN"
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "saveConfig",
+                                "params": {
+                                  "apiKey": "${form.apiKey}",
+                                  "apiProxy": "${form.apiProxy}",
+                                  "imageProxy": "${form.imageProxy}",
+                                  "language": "${form.language}"
+                                },
+                                "assignTo": "state.saveRes"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "getConfig",
+                                "assignTo": "state.config"
+                              },
+                              {
+                                "type": "toast",
+                                "message": "TMDB 配置已保存到本机凭据池"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
                         "id": "tmdb_row_config",
                         "type": "ListRow",
                         "props": {
                           "icon": "tune",
                           "iconColor": "blue",
-                          "title": "API Key 与代理配置",
-                          "trailing": "${state.config.apiKeyMasked}"
+                          "title": "打开高级凭据与连通测试面板",
+                          "trailing": "详情"
                         },
                         "onClick": [
                           {
@@ -276,7 +406,7 @@
                     "id": "tmdb_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "提供 TMDB 元数据刮削与剧集文件名识别能力，供影客及组件统一调用。API Key 只保存在本机。",
+                      "text": "为其他小程序提供影视海报、简介自动刮削与热门榜单，API Key 仅保存在本机。",
                       "size": "xs",
                       "tone": "muted"
                     }

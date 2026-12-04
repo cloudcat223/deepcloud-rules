@@ -4,10 +4,10 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "toolkit-media-server",
-    "name": "媒体服务器工具包（Emby / 飞牛 / Jellyfin）",
-    "version": 1,
+    "name": "媒体服务器连接",
+    "version": 2,
     "entryPage": "home",
-    "description": "纯白盒 Emby / 飞牛影视 (fnOS) / Jellyfin 工具包：极简连接管理与跨应用媒体库能力复用。",
+    "description": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
     "author": "DeepCloud Community"
   },
   "styleRecipe": {
@@ -18,8 +18,25 @@
   "roles": [
     "searchable-source"
   ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "media-server-search",
+        "role": "searchable-source",
+        "pipeline": "search",
+        "description": "Emby / Jellyfin / 飞牛影视媒体库片源检索",
+        "priority": 75
+      }
+    ]
+  },
   "exports": {
     "pipelines": {
+      "loadSources": {
+        "description": "读取已配置的 Emby / 飞牛 / Jellyfin 服务器列表"
+      },
+      "saveServer": {
+        "description": "添加或更新媒体服务器地址与凭据（同步 localVault）"
+      },
       "fetchCategories": {
         "description": "获取已接入媒体库视图列表"
       },
@@ -43,6 +60,21 @@
           "target": "toolkit",
           "toolkit": "mediaServer",
           "action": "listSources"
+        }
+      ]
+    },
+    "saveServer": {
+      "description": "保存自定义媒体服务器至本地存储与 localVault",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "mediaServer",
+          "action": "upsertServer",
+          "kind": "${params.kind}",
+          "title": "${params.title}",
+          "baseUrl": "${params.baseUrl}",
+          "token": "${params.token}"
         }
       ]
     },
@@ -100,7 +132,7 @@
   },
   "pages": {
     "home": {
-      "title": "媒体服务器工具包（Emby / 飞牛 / Jellyfin）",
+      "title": "媒体服务器连接",
       "targets": [
         "desktop",
         "mobile"
@@ -109,8 +141,16 @@
         "activeView": "home",
         "page": 1,
         "category": "",
-        "activeSourceId": "auto"
+        "activeSourceId": "auto",
+        "sources": []
       },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadSources",
+          "assignTo": "state.sources"
+        }
+      ],
       "root": {
         "id": "ms_shell",
         "type": "SidebarShell",
@@ -150,7 +190,7 @@
                     "id": "ms_lbl_servers",
                     "type": "Text",
                     "props": {
-                      "text": "媒体服务器",
+                      "text": "新增与管理",
                       "size": "xs",
                       "tone": "muted",
                       "weight": "semibold"
@@ -161,34 +201,58 @@
                     "type": "ListGroup",
                     "children": [
                       {
-                        "id": "ms_row_emby",
+                        "id": "ms_row_add_modal",
                         "type": "ListRow",
                         "props": {
                           "icon": "server",
                           "iconColor": "emerald",
-                          "title": "Emby 服务器",
-                          "trailing": "接入"
+                          "title": "添加 Emby / Jellyfin / 飞牛服务器",
+                          "trailing": "配置"
                         },
                         "onClick": [
                           {
-                            "type": "openHost",
-                            "target": "toolkitConfigEmby"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "ms_row_fnos",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "nas",
-                          "iconColor": "blue",
-                          "title": "飞牛影视 / Jellyfin",
-                          "trailing": "接入"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitConfigFnOs"
+                            "type": "openModal",
+                            "title": "连接个人媒体服务器",
+                            "submitLabel": "保存连接",
+                            "fields": [
+                              {
+                                "field": "kind",
+                                "label": "服务类型 (emby / jellyfin / fnos)",
+                                "placeholder": "emby"
+                              },
+                              {
+                                "field": "title",
+                                "label": "名称",
+                                "placeholder": "例如：客厅 NAS"
+                              },
+                              {
+                                "field": "baseUrl",
+                                "label": "服务器地址",
+                                "placeholder": "https://nas.example:8096"
+                              },
+                              {
+                                "field": "token",
+                                "label": "API Key / 访问令牌",
+                                "placeholder": "输入 Token 或留空"
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "saveServer",
+                                "params": {
+                                  "kind": "${form.kind}",
+                                  "title": "${form.title}",
+                                  "baseUrl": "${form.baseUrl}",
+                                  "token": "${form.token}"
+                                },
+                                "assignTo": "state.sources"
+                              },
+                              {
+                                "type": "toast",
+                                "message": "媒体服务器已保存至本机"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -211,10 +275,48 @@
                     ]
                   },
                   {
+                    "id": "ms_lbl_server_list",
+                    "type": "Text",
+                    "props": {
+                      "text": "已配置服务器（动态列表）",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "ms_grp_server_list",
+                    "type": "ListGroup",
+                    "bind": "${state.sources}",
+                    "itemTemplate": {
+                      "id": "ms_srv_row",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "nas",
+                        "iconColor": "blue",
+                        "title": "${item.title}",
+                        "subtitle": "${item.url}",
+                        "trailing": "${item.badge}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "setState",
+                          "patch": {
+                            "activeSourceId": "${item.id}"
+                          }
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已选中服务器: ${item.title}"
+                        }
+                      ]
+                    }
+                  },
+                  {
                     "id": "ms_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "支持接入局域网或自建 Emby、飞牛影视 (fnOS) 与 Jellyfin，供影客等壳统一调用。连接凭据只保存在本机。",
+                      "text": "支持连接 Emby、飞牛影视 (fnOS) 和 Jellyfin 个人媒体库，服务器账号仅保存在本机。",
                       "size": "xs",
                       "tone": "muted"
                     }

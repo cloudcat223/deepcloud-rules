@@ -4,10 +4,10 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "toolkit-netdisk-resolver",
-    "name": "网盘挂载与直链解析工具包",
-    "version": 1,
+    "name": "网盘挂载与直链解析",
+    "version": 3,
     "entryPage": "home",
-    "description": "纯白盒网盘与直链工具包：支持夸克 / UC / 百度 / 阿里云盘扫码登录、分享链接一键解析播放，以及 WebDAV / AList 挂载管理。",
+    "description": "提供网盘目录浏览、分享直链解析和 WebDAV 挂载能力",
     "author": "DeepCloud Community"
   },
   "styleRecipe": {
@@ -18,8 +18,22 @@
   "roles": [
     "stream-resolver"
   ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "netdisk-share-resolver",
+        "role": "stream-resolver",
+        "pipeline": "resolveSharePlay",
+        "description": "八大网盘分享链接与挂载节点直链解析",
+        "priority": 90
+      }
+    ]
+  },
   "exports": {
     "pipelines": {
+      "listAccounts": {
+        "description": "列举本机网盘账号与登录状态"
+      },
       "listDrives": {
         "description": "列举已挂载网盘与已扫码个人网盘驱动"
       },
@@ -38,13 +52,561 @@
     }
   },
   "pipelines": {
+    "listAccounts": {
+      "steps": [
+        {
+          "op": "callRole",
+          "role": "stream-resolver",
+          "pipeline": "listAccounts",
+          "mode": "first-success",
+          "fallback": [
+            {
+              "key": "quark",
+              "provider": "quark",
+              "title": "夸克网盘",
+              "iconColor": "blue",
+              "authMode": "qr",
+              "loginHost": "pan.quark.cn",
+              "referer": "pan.quark.cn",
+              "tokenOnly": false,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "pan.quark.cn",
+                "drive.quark.cn",
+                "drive-pc.quark.cn",
+                "quark.cn"
+              ],
+              "streamDomains": [
+                "quark.cn"
+              ],
+              "matchCookieKeys": [
+                "__puus",
+                "Video-Auth"
+              ],
+              "extendKeys": [
+                "quark_cookie",
+                "quarkCookie"
+              ],
+              "hikerVarKeys": [
+                "quark_cookie",
+                "quarkCookie"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "uc",
+              "provider": "uc",
+              "title": "UC 网盘",
+              "iconColor": "amber",
+              "authMode": "qr",
+              "loginHost": "drive.uc.cn",
+              "referer": "drive.uc.cn",
+              "tokenOnly": false,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "drive.uc.cn",
+                "uc.cn",
+                "www.uc.cn"
+              ],
+              "streamDomains": [
+                "uc.cn"
+              ],
+              "matchCookieKeys": [
+                "__puus",
+                "Video-Auth"
+              ],
+              "extendKeys": [
+                "uc_cookie",
+                "ucCookie"
+              ],
+              "hikerVarKeys": [
+                "uc_cookie",
+                "ucCookie"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "baidu",
+              "provider": "baidu",
+              "title": "百度网盘",
+              "iconColor": "purple",
+              "authMode": "qr",
+              "loginHost": "pan.baidu.com",
+              "referer": "pan.baidu.com",
+              "tokenOnly": false,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "pan.baidu.com",
+                "baidu.com"
+              ],
+              "streamDomains": [
+                "baidupcs.com"
+              ],
+              "matchCookieKeys": [
+                "BDUSS",
+                "STOKEN"
+              ],
+              "extendKeys": [
+                "baidu_cookie",
+                "baiduCookie"
+              ],
+              "hikerVarKeys": [
+                "baidu_cookie",
+                "baiduCookie"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "alipan",
+              "provider": "alipan",
+              "title": "阿里云盘",
+              "iconColor": "indigo",
+              "authMode": "qr",
+              "loginHost": "www.alipan.com",
+              "referer": "www.alipan.com",
+              "tokenOnly": true,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "www.alipan.com",
+                "aliyundrive.com",
+                "alipan.com"
+              ],
+              "streamDomains": [
+                "alicloudccp.com",
+                "aliyundrive.net"
+              ],
+              "matchCookieKeys": [
+                "refresh_token",
+                "token"
+              ],
+              "extendKeys": [
+                "ali_token",
+                "aliyundrive_token"
+              ],
+              "hikerVarKeys": [
+                "ali_token",
+                "aliyundrive_token"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "thunder",
+              "provider": "thunder",
+              "title": "迅雷云盘",
+              "iconColor": "cyan",
+              "authMode": "web",
+              "loginHost": "pan.xunlei.com",
+              "referer": "pan.xunlei.com",
+              "tokenOnly": true,
+              "bearerTokenHeader": true,
+              "cookieDomains": [
+                "pan.xunlei.com",
+                "xunlei.com"
+              ],
+              "streamDomains": [
+                "xunlei.com",
+                "sandai.net"
+              ],
+              "matchCookieKeys": [
+                "sessionid",
+                "userid"
+              ],
+              "extendKeys": [
+                "thunder_token",
+                "xunlei_token"
+              ],
+              "hikerVarKeys": [
+                "thunder_token",
+                "xunlei_token"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "pan115",
+              "provider": "pan115",
+              "title": "115 网盘",
+              "iconColor": "rose",
+              "authMode": "web",
+              "loginHost": "115.com",
+              "referer": "115.com",
+              "tokenOnly": false,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "115.com",
+                "webapi.115.com"
+              ],
+              "streamDomains": [
+                "115.com"
+              ],
+              "matchCookieKeys": [
+                "UID",
+                "CID",
+                "SEID"
+              ],
+              "extendKeys": [
+                "pan115_cookie",
+                "115_cookie"
+              ],
+              "hikerVarKeys": [
+                "pan115_cookie",
+                "115_cookie"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "tianyi",
+              "provider": "tianyi",
+              "title": "天翼云盘",
+              "iconColor": "emerald",
+              "authMode": "web",
+              "loginHost": "cloud.189.cn",
+              "referer": "cloud.189.cn",
+              "tokenOnly": false,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "cloud.189.cn",
+                "e.189.cn"
+              ],
+              "streamDomains": [
+                "ctyunxs.cn"
+              ],
+              "matchCookieKeys": [
+                "COOKIE_LOGIN_USER",
+                "JSESSIONID"
+              ],
+              "extendKeys": [
+                "tianyi_cookie",
+                "cloud189_cookie"
+              ],
+              "hikerVarKeys": [
+                "tianyi_cookie",
+                "cloud189_cookie"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "pan123",
+              "provider": "pan123",
+              "title": "123 云盘",
+              "iconColor": "teal",
+              "authMode": "web",
+              "loginHost": "www.123pan.com",
+              "referer": "www.123pan.com",
+              "tokenOnly": true,
+              "bearerTokenHeader": true,
+              "cookieDomains": [
+                "www.123pan.com",
+                "123pan.com",
+                "123684.com"
+              ],
+              "streamDomains": [
+                "123pan.com"
+              ],
+              "matchCookieKeys": [
+                "authorToken",
+                "token"
+              ],
+              "extendKeys": [
+                "pan123_token",
+                "123_token"
+              ],
+              "hikerVarKeys": [
+                "pan123_token",
+                "123_token"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            }
+          ]
+        }
+      ]
+    },
     "getAccountStatuses": {
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "netdiskAccounts",
-          "action": "statuses"
+          "target": "localVault",
+          "action": "registerRules",
+          "namespace": "netdisk",
+          "rules": [
+            {
+              "key": "quark",
+              "provider": "quark",
+              "title": "夸克网盘",
+              "iconColor": "blue",
+              "authMode": "qr",
+              "loginHost": "pan.quark.cn",
+              "referer": "pan.quark.cn",
+              "tokenOnly": false,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "pan.quark.cn",
+                "drive.quark.cn",
+                "drive-pc.quark.cn",
+                "quark.cn"
+              ],
+              "streamDomains": [
+                "quark.cn"
+              ],
+              "matchCookieKeys": [
+                "__puus",
+                "Video-Auth"
+              ],
+              "extendKeys": [
+                "quark_cookie",
+                "quarkCookie"
+              ],
+              "hikerVarKeys": [
+                "quark_cookie",
+                "quarkCookie"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "uc",
+              "provider": "uc",
+              "title": "UC 网盘",
+              "iconColor": "amber",
+              "authMode": "qr",
+              "loginHost": "drive.uc.cn",
+              "referer": "drive.uc.cn",
+              "tokenOnly": false,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "drive.uc.cn",
+                "uc.cn",
+                "www.uc.cn"
+              ],
+              "streamDomains": [
+                "uc.cn"
+              ],
+              "matchCookieKeys": [
+                "__puus",
+                "Video-Auth"
+              ],
+              "extendKeys": [
+                "uc_cookie",
+                "ucCookie"
+              ],
+              "hikerVarKeys": [
+                "uc_cookie",
+                "ucCookie"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "baidu",
+              "provider": "baidu",
+              "title": "百度网盘",
+              "iconColor": "purple",
+              "authMode": "qr",
+              "loginHost": "pan.baidu.com",
+              "referer": "pan.baidu.com",
+              "tokenOnly": false,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "pan.baidu.com",
+                "baidu.com"
+              ],
+              "streamDomains": [
+                "baidupcs.com"
+              ],
+              "matchCookieKeys": [
+                "BDUSS",
+                "STOKEN"
+              ],
+              "extendKeys": [
+                "baidu_cookie",
+                "baiduCookie"
+              ],
+              "hikerVarKeys": [
+                "baidu_cookie",
+                "baiduCookie"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "alipan",
+              "provider": "alipan",
+              "title": "阿里云盘",
+              "iconColor": "indigo",
+              "authMode": "qr",
+              "loginHost": "www.alipan.com",
+              "referer": "www.alipan.com",
+              "tokenOnly": true,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "www.alipan.com",
+                "aliyundrive.com",
+                "alipan.com"
+              ],
+              "streamDomains": [
+                "alicloudccp.com",
+                "aliyundrive.net"
+              ],
+              "matchCookieKeys": [
+                "refresh_token",
+                "token"
+              ],
+              "extendKeys": [
+                "ali_token",
+                "aliyundrive_token"
+              ],
+              "hikerVarKeys": [
+                "ali_token",
+                "aliyundrive_token"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "thunder",
+              "provider": "thunder",
+              "title": "迅雷云盘",
+              "iconColor": "cyan",
+              "authMode": "web",
+              "loginHost": "pan.xunlei.com",
+              "referer": "pan.xunlei.com",
+              "tokenOnly": true,
+              "bearerTokenHeader": true,
+              "cookieDomains": [
+                "pan.xunlei.com",
+                "xunlei.com"
+              ],
+              "streamDomains": [
+                "xunlei.com",
+                "sandai.net"
+              ],
+              "matchCookieKeys": [
+                "sessionid",
+                "userid"
+              ],
+              "extendKeys": [
+                "thunder_token",
+                "xunlei_token"
+              ],
+              "hikerVarKeys": [
+                "thunder_token",
+                "xunlei_token"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "pan115",
+              "provider": "pan115",
+              "title": "115 网盘",
+              "iconColor": "rose",
+              "authMode": "web",
+              "loginHost": "115.com",
+              "referer": "115.com",
+              "tokenOnly": false,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "115.com",
+                "webapi.115.com"
+              ],
+              "streamDomains": [
+                "115.com"
+              ],
+              "matchCookieKeys": [
+                "UID",
+                "CID",
+                "SEID"
+              ],
+              "extendKeys": [
+                "pan115_cookie",
+                "115_cookie"
+              ],
+              "hikerVarKeys": [
+                "pan115_cookie",
+                "115_cookie"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "tianyi",
+              "provider": "tianyi",
+              "title": "天翼云盘",
+              "iconColor": "emerald",
+              "authMode": "web",
+              "loginHost": "cloud.189.cn",
+              "referer": "cloud.189.cn",
+              "tokenOnly": false,
+              "bearerTokenHeader": false,
+              "cookieDomains": [
+                "cloud.189.cn",
+                "e.189.cn"
+              ],
+              "streamDomains": [
+                "ctyunxs.cn"
+              ],
+              "matchCookieKeys": [
+                "COOKIE_LOGIN_USER",
+                "JSESSIONID"
+              ],
+              "extendKeys": [
+                "tianyi_cookie",
+                "cloud189_cookie"
+              ],
+              "hikerVarKeys": [
+                "tianyi_cookie",
+                "cloud189_cookie"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            },
+            {
+              "key": "pan123",
+              "provider": "pan123",
+              "title": "123 云盘",
+              "iconColor": "teal",
+              "authMode": "web",
+              "loginHost": "www.123pan.com",
+              "referer": "www.123pan.com",
+              "tokenOnly": true,
+              "bearerTokenHeader": true,
+              "cookieDomains": [
+                "www.123pan.com",
+                "123pan.com",
+                "123684.com"
+              ],
+              "streamDomains": [
+                "123pan.com"
+              ],
+              "matchCookieKeys": [
+                "authorToken",
+                "token"
+              ],
+              "extendKeys": [
+                "pan123_token",
+                "123_token"
+              ],
+              "hikerVarKeys": [
+                "pan123_token",
+                "123_token"
+              ],
+              "loggedIn": false,
+              "statusText": "未登录"
+            }
+          ]
+        },
+        {
+          "op": "hostQuery",
+          "target": "localVault",
+          "action": "statuses",
+          "namespace": "netdisk"
         }
       ]
     },
@@ -125,7 +687,7 @@
   },
   "pages": {
     "home": {
-      "title": "网盘挂载与直链解析工具包",
+      "title": "网盘挂载与直链解析",
       "targets": [
         "desktop",
         "mobile"
@@ -150,10 +712,297 @@
           "alipan": {
             "loggedIn": false,
             "statusText": "未登录"
+          },
+          "thunder": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "pan115": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "tianyi": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "pan123": {
+            "loggedIn": false,
+            "statusText": "未登录"
           }
-        }
+        },
+        "accountsList": [
+          {
+            "key": "quark",
+            "provider": "quark",
+            "title": "夸克网盘",
+            "iconColor": "blue",
+            "authMode": "qr",
+            "loginHost": "pan.quark.cn",
+            "referer": "pan.quark.cn",
+            "tokenOnly": false,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "pan.quark.cn",
+              "drive.quark.cn",
+              "drive-pc.quark.cn",
+              "quark.cn"
+            ],
+            "streamDomains": [
+              "quark.cn"
+            ],
+            "matchCookieKeys": [
+              "__puus",
+              "Video-Auth"
+            ],
+            "extendKeys": [
+              "quark_cookie",
+              "quarkCookie"
+            ],
+            "hikerVarKeys": [
+              "quark_cookie",
+              "quarkCookie"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "uc",
+            "provider": "uc",
+            "title": "UC 网盘",
+            "iconColor": "amber",
+            "authMode": "qr",
+            "loginHost": "drive.uc.cn",
+            "referer": "drive.uc.cn",
+            "tokenOnly": false,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "drive.uc.cn",
+              "uc.cn",
+              "www.uc.cn"
+            ],
+            "streamDomains": [
+              "uc.cn"
+            ],
+            "matchCookieKeys": [
+              "__puus",
+              "Video-Auth"
+            ],
+            "extendKeys": [
+              "uc_cookie",
+              "ucCookie"
+            ],
+            "hikerVarKeys": [
+              "uc_cookie",
+              "ucCookie"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "baidu",
+            "provider": "baidu",
+            "title": "百度网盘",
+            "iconColor": "purple",
+            "authMode": "qr",
+            "loginHost": "pan.baidu.com",
+            "referer": "pan.baidu.com",
+            "tokenOnly": false,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "pan.baidu.com",
+              "baidu.com"
+            ],
+            "streamDomains": [
+              "baidupcs.com"
+            ],
+            "matchCookieKeys": [
+              "BDUSS",
+              "STOKEN"
+            ],
+            "extendKeys": [
+              "baidu_cookie",
+              "baiduCookie"
+            ],
+            "hikerVarKeys": [
+              "baidu_cookie",
+              "baiduCookie"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "alipan",
+            "provider": "alipan",
+            "title": "阿里云盘",
+            "iconColor": "indigo",
+            "authMode": "qr",
+            "loginHost": "www.alipan.com",
+            "referer": "www.alipan.com",
+            "tokenOnly": true,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "www.alipan.com",
+              "aliyundrive.com",
+              "alipan.com"
+            ],
+            "streamDomains": [
+              "alicloudccp.com",
+              "aliyundrive.net"
+            ],
+            "matchCookieKeys": [
+              "refresh_token",
+              "token"
+            ],
+            "extendKeys": [
+              "ali_token",
+              "aliyundrive_token"
+            ],
+            "hikerVarKeys": [
+              "ali_token",
+              "aliyundrive_token"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "thunder",
+            "provider": "thunder",
+            "title": "迅雷云盘",
+            "iconColor": "cyan",
+            "authMode": "web",
+            "loginHost": "pan.xunlei.com",
+            "referer": "pan.xunlei.com",
+            "tokenOnly": true,
+            "bearerTokenHeader": true,
+            "cookieDomains": [
+              "pan.xunlei.com",
+              "xunlei.com"
+            ],
+            "streamDomains": [
+              "xunlei.com",
+              "sandai.net"
+            ],
+            "matchCookieKeys": [
+              "sessionid",
+              "userid"
+            ],
+            "extendKeys": [
+              "thunder_token",
+              "xunlei_token"
+            ],
+            "hikerVarKeys": [
+              "thunder_token",
+              "xunlei_token"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "pan115",
+            "provider": "pan115",
+            "title": "115 网盘",
+            "iconColor": "rose",
+            "authMode": "web",
+            "loginHost": "115.com",
+            "referer": "115.com",
+            "tokenOnly": false,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "115.com",
+              "webapi.115.com"
+            ],
+            "streamDomains": [
+              "115.com"
+            ],
+            "matchCookieKeys": [
+              "UID",
+              "CID",
+              "SEID"
+            ],
+            "extendKeys": [
+              "pan115_cookie",
+              "115_cookie"
+            ],
+            "hikerVarKeys": [
+              "pan115_cookie",
+              "115_cookie"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "tianyi",
+            "provider": "tianyi",
+            "title": "天翼云盘",
+            "iconColor": "emerald",
+            "authMode": "web",
+            "loginHost": "cloud.189.cn",
+            "referer": "cloud.189.cn",
+            "tokenOnly": false,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "cloud.189.cn",
+              "e.189.cn"
+            ],
+            "streamDomains": [
+              "ctyunxs.cn"
+            ],
+            "matchCookieKeys": [
+              "COOKIE_LOGIN_USER",
+              "JSESSIONID"
+            ],
+            "extendKeys": [
+              "tianyi_cookie",
+              "cloud189_cookie"
+            ],
+            "hikerVarKeys": [
+              "tianyi_cookie",
+              "cloud189_cookie"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "pan123",
+            "provider": "pan123",
+            "title": "123 云盘",
+            "iconColor": "teal",
+            "authMode": "web",
+            "loginHost": "www.123pan.com",
+            "referer": "www.123pan.com",
+            "tokenOnly": true,
+            "bearerTokenHeader": true,
+            "cookieDomains": [
+              "www.123pan.com",
+              "123pan.com",
+              "123684.com"
+            ],
+            "streamDomains": [
+              "123pan.com"
+            ],
+            "matchCookieKeys": [
+              "authorToken",
+              "token"
+            ],
+            "extendKeys": [
+              "pan123_token",
+              "123_token"
+            ],
+            "hikerVarKeys": [
+              "pan123_token",
+              "123_token"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          }
+        ]
       },
       "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "listAccounts",
+          "assignTo": "state.accountsList"
+        },
         {
           "type": "fetchPipeline",
           "pipeline": "getAccountStatuses",
@@ -208,96 +1057,32 @@
                   {
                     "id": "nd_grp_accounts",
                     "type": "ListGroup",
-                    "children": [
-                      {
-                        "id": "nd_acc_quark",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "cloud",
-                          "iconColor": "blue",
-                          "title": "夸克网盘",
-                          "trailing": "${state.statuses.quark.statusText}"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitNetdiskAccount",
-                            "provider": "quark"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "getAccountStatuses",
-                            "assignTo": "state.statuses"
-                          }
-                        ]
+                    "bind": "${state.accountsList}",
+                    "itemTemplate": {
+                      "id": "nd_acc_tpl",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "cloud",
+                        "iconColor": "${item.iconColor}",
+                        "title": "${item.title}",
+                        "trailing": "${item.statusText}"
                       },
-                      {
-                        "id": "nd_acc_uc",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "cloud",
-                          "iconColor": "amber",
-                          "title": "UC 网盘",
-                          "trailing": "${state.statuses.uc.statusText}"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitNetdiskAccount",
-                            "provider": "uc"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "getAccountStatuses",
-                            "assignTo": "state.statuses"
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "app": "toolkit-netdisk-accounts",
+                          "page": "accountDetail",
+                          "params": {
+                            "provider": "${item.key}",
+                            "title": "${item.title}",
+                            "iconColor": "${item.iconColor}",
+                            "loginHost": "${item.loginHost}",
+                            "cookieDomains": "${item.cookieDomains}",
+                            "matchCookieKeys": "${item.matchCookieKeys}"
                           }
-                        ]
-                      },
-                      {
-                        "id": "nd_acc_baidu",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "cloud",
-                          "iconColor": "purple",
-                          "title": "百度网盘",
-                          "trailing": "${state.statuses.baidu.statusText}"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitNetdiskAccount",
-                            "provider": "baidu"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "getAccountStatuses",
-                            "assignTo": "state.statuses"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "nd_acc_alipan",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "cloud",
-                          "iconColor": "indigo",
-                          "title": "阿里云盘",
-                          "trailing": "${state.statuses.alipan.statusText}"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitNetdiskAccount",
-                            "provider": "alipan"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "getAccountStatuses",
-                            "assignTo": "state.statuses"
-                          }
-                        ]
-                      }
-                    ]
+                        }
+                      ]
+                    }
                   },
                   {
                     "id": "nd_lbl_resolver",
@@ -326,13 +1111,13 @@
                           {
                             "type": "openModal",
                             "title": "网盘分享链接解析播放",
-                            "message": "支持夸克、UC、百度、阿里云盘分享链接，自动复用上方已登录的本机账号凭据。",
+                            "message": "支持主流网盘分享链接，按角色自动调度已启用的 stream-resolver 工具包与本机账号凭据。",
                             "submitLabel": "解析并播放",
                             "fields": [
                               {
                                 "field": "url",
                                 "label": "分享链接",
-                                "placeholder": "粘贴夸克 / UC / 百度 / 阿里云盘分享链接"
+                                "placeholder": "粘贴网盘分享链接"
                               },
                               {
                                 "field": "passcode",
@@ -393,7 +1178,7 @@
                     "id": "nd_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "支持夸克、UC、百度、阿里云盘扫码直链解析及 WebDAV / AList 挂载，登录凭据只保存在本机。",
+                      "text": "提供网盘直链解析及 WebDAV / AList 挂载能力，登录凭据仅保存在本机。",
                       "size": "xs",
                       "tone": "muted"
                     }

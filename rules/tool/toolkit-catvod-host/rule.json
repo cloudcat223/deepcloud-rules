@@ -4,10 +4,11 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "toolkit-catvod-host",
-    "name": "CatVod 猫源 Worker 运行时",
-    "version": 1,
+    "name": "猫源运行服务",
+    "version": 2,
     "entryPage": "home",
-    "description": "纯白盒 CatVod / 猫源独立 Node worker_threads 运行时与 ZIP/目录包导入工具包（兼容 catServerFactory 与 start() 契约，零内置任何第三方站点规则）。"
+    "description": "提供 CatVod 猫源导入运行和片源播放解析能力",
+    "author": "DeepCloud Community"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -18,6 +19,24 @@
     "searchable-source",
     "stream-resolver"
   ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "catvod-search",
+        "role": "searchable-source",
+        "pipeline": "search",
+        "description": "CatVod 猫源跨源片源检索",
+        "priority": 85
+      },
+      {
+        "id": "catvod-play",
+        "role": "stream-resolver",
+        "pipeline": "resolvePlay",
+        "description": "CatVod 猫源 /play 与网盘分享直链解析",
+        "priority": 60
+      }
+    ]
+  },
   "exports": {
     "pipelines": {
       "listSources": {
@@ -27,22 +46,25 @@
         "description": "在 Node Worker 中加载指定猫源目录并探测首屏健康度"
       },
       "fetchCategories": {
-        "description": "从 CatVod HTTP Worker 拉取频道分类 (/home)"
+        "description": "通过 nodeWorker + jsonExtract 提取 CatVod 分类 (/home)"
       },
       "fetchHome": {
-        "description": "拉取 CatVod 猫源首页或分类条目 (/home /category)"
+        "description": "通过 nodeWorker + jsonExtract 拉取首页条目 (/home)"
+      },
+      "fetchCategory": {
+        "description": "通过 nodeWorker + jsonExtract 拉取分类分页 (/category)"
       },
       "search": {
-        "description": "在 CatVod 猫源中检索片源 (/search)"
+        "description": "通过 nodeWorker + jsonExtract 检索片源 (/search)"
       },
       "fetchDetail": {
-        "description": "拉取 CatVod 详情与播放线路 (/detail)"
+        "description": "通过 nodeWorker + parsePlaylists 提取详情与 $$$ 播放线路 (/detail)"
       },
       "resolvePlay": {
-        "description": "调用 CatVod /play 接口解析直链与请求头"
+        "description": "通过 nodeWorker /play 解析并委托 stream-resolver 处理网盘分享链"
       },
       "checkJarRuntime": {
-        "description": "查询当前端侧运行 Android .jar Dalvik 站点支持边界"
+        "description": "通过 androidJarBridge 查询当前端侧运行 .jar 能力边界"
       }
     }
   },
@@ -61,8 +83,7 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "catvod",
+          "target": "nodeWorker",
           "action": "probe",
           "sourceId": "${params.sourceId}",
           "dirPath": "${params.dirPath}"
@@ -73,10 +94,21 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "catvod",
-          "action": "categories",
-          "sourceId": "${state.activeSourceId}"
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${state.activeSourceId}",
+          "dirPath": "${state.dirPath}",
+          "path": "/home",
+          "method": "POST",
+          "body": {}
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.class[*]",
+          "fields": {
+            "label": "type_name",
+            "value": "type_id"
+          }
         }
       ]
     },
@@ -84,12 +116,58 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "catvod",
-          "action": "list",
+          "target": "nodeWorker",
+          "action": "call",
           "sourceId": "${state.activeSourceId}",
-          "category": "${state.category}",
-          "page": "${state.page}"
+          "dirPath": "${state.dirPath}",
+          "path": "/home",
+          "method": "POST",
+          "body": {}
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list[*]",
+          "fields": {
+            "id": "vod_id||id",
+            "title": "vod_name||title",
+            "cover": "vod_pic||cover",
+            "banner": "vod_pic||cover",
+            "badge": "vod_remarks||badge",
+            "subtitle": "vod_actor",
+            "url": "vod_id||id"
+          }
+        }
+      ]
+    },
+    "fetchCategory": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${params.sourceId}",
+          "dirPath": "${params.dirPath}",
+          "path": "/category",
+          "method": "POST",
+          "body": {
+            "id": "${params.category}",
+            "page": "${params.page}",
+            "filter": false,
+            "filters": {}
+          }
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list[*]",
+          "fields": {
+            "id": "vod_id||id",
+            "title": "vod_name||title",
+            "cover": "vod_pic||cover",
+            "banner": "vod_pic||cover",
+            "badge": "vod_remarks||badge",
+            "subtitle": "vod_actor",
+            "url": "vod_id||id"
+          }
         }
       ]
     },
@@ -97,12 +175,29 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "catvod",
-          "action": "search",
+          "target": "nodeWorker",
+          "action": "call",
           "sourceId": "${params.sourceId}",
-          "keyword": "${params.keyword}",
-          "page": "${params.page}"
+          "dirPath": "${params.dirPath}",
+          "path": "/search",
+          "method": "POST",
+          "body": {
+            "wd": "${params.keyword}",
+            "page": "${params.page}"
+          }
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list[*]",
+          "fields": {
+            "id": "vod_id||id",
+            "title": "vod_name||title",
+            "cover": "vod_pic||cover",
+            "banner": "vod_pic||cover",
+            "badge": "vod_remarks||badge",
+            "subtitle": "vod_actor",
+            "url": "vod_id||id"
+          }
         }
       ]
     },
@@ -110,11 +205,36 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "catvod",
-          "action": "detail",
+          "target": "nodeWorker",
+          "action": "call",
           "sourceId": "${route.sourceId}",
-          "id": "${route.id}"
+          "dirPath": "${route.dirPath}",
+          "path": "/detail",
+          "method": "POST",
+          "body": {
+            "id": "${route.id}"
+          }
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list",
+          "single": true,
+          "fields": {
+            "id": "vod_id",
+            "title": "vod_name",
+            "cover": "vod_pic",
+            "description": "vod_content",
+            "playFrom": "vod_play_from",
+            "playUrl": "vod_play_url"
+          }
+        },
+        {
+          "op": "parsePlaylists",
+          "fromField": "playFrom",
+          "urlField": "playUrl",
+          "groupDelimiter": "$$$",
+          "episodeDelimiter": "#",
+          "kvDelimiter": "$"
         }
       ]
     },
@@ -122,12 +242,26 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "catvod",
-          "action": "play",
+          "target": "nodeWorker",
+          "action": "call",
           "sourceId": "${route.sourceId}",
-          "flag": "${item.flag}",
-          "id": "${item.url}"
+          "dirPath": "${route.dirPath}",
+          "path": "/play",
+          "method": "POST",
+          "body": {
+            "flag": "${item.flag}",
+            "id": "${item.url}",
+            "flags": []
+          }
+        },
+        {
+          "op": "callRole",
+          "role": "stream-resolver",
+          "pipeline": "resolveSharePlay",
+          "params": {
+            "url": "${response.data.url}"
+          },
+          "fallback": "${response.data}"
         }
       ]
     },
@@ -135,8 +269,7 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "jarSpider",
+          "target": "androidJarBridge",
           "action": "checkSupport"
         }
       ]
@@ -144,7 +277,7 @@
   },
   "pages": {
     "home": {
-      "title": "CatVod 猫源 Worker 运行时",
+      "title": "猫源运行服务",
       "targets": [
         "desktop",
         "mobile"

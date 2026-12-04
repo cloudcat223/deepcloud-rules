@@ -1,12 +1,12 @@
 {
   "id": "toolkit-env-detector",
-  "name": "运行环境检测工具包（Python / Node / Java）",
-  "title": "运行环境检测工具包（Python / Node / Java）",
+  "name": "运行环境检测",
+  "title": "运行环境检测",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 1,
+  "version": 2,
   "author": "DeepCloud Community",
-  "description": "纯白盒轻量化运行环境检测工具包：不向客户端内置重型二进制，统一探测 QuickJS、Python、Node.js（CatVod）与 Java/Android Jar 真实可用状态。",
+  "description": "提供本机 Python、Node 和 Java 运行环境检测能力",
   "tags": [
     "工具包",
     "环境检测",
@@ -15,5 +15,5 @@
     "Java",
     "DeepDSL"
   ],
-  "updatedAt": "2026-11-29"
+  "updatedAt": "2026-12-04"
 }

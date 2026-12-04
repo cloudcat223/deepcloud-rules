@@ -4,10 +4,10 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "toolkit-python-spider",
-    "name": "Python 爬虫执行工具包",
-    "version": 1,
+    "name": "Python 爬虫运行服务",
+    "version": 2,
     "entryPage": "home",
-    "description": "纯白盒 Python Spider 常驻守护执行、依赖体检与方法调用工具包（供多源小程序复用）。",
+    "description": "提供 Python 爬虫脚本执行和片源解析能力",
     "author": "DeepCloud Community"
   },
   "styleRecipe": {
@@ -18,16 +18,36 @@
   "roles": [
     "searchable-source"
   ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "python-spider-search",
+        "role": "searchable-source",
+        "pipeline": "pythonSearch",
+        "description": "Python Spider 跨源片源检索",
+        "priority": 72
+      }
+    ]
+  },
   "exports": {
     "pipelines": {
       "invoke": {
-        "description": "调用已导入 Python 爬虫方法"
+        "description": "通过 pythonSpider 原语执行爬虫方法"
       },
       "probe": {
         "description": "对 Python 爬虫执行真实连通与首屏探活"
       },
       "inspect": {
         "description": "静态 AST 语法与缺失三方库诊断"
+      },
+      "pythonSearch": {
+        "description": "使用 pythonSpider 执行关键词检索并映射标准片单"
+      },
+      "pythonDetail": {
+        "description": "使用 pythonSpider + parsePlaylists 提取详情与 $$$ 播放线"
+      },
+      "pythonPlay": {
+        "description": "调用 playerContent 并转交 stream-resolver 解析分享链接"
       }
     }
   },
@@ -36,13 +56,13 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "pythonSpider",
+          "target": "pythonSpider",
           "action": "invoke",
           "pyPath": "${params.pyPath}",
           "method": "${params.method}",
           "args": "${params.args}",
-          "ext": "${params.ext}"
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
         }
       ]
     },
@@ -50,11 +70,11 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "pythonSpider",
+          "target": "pythonSpider",
           "action": "probe",
           "pyPath": "${params.pyPath}",
-          "ext": "${params.ext}"
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
         }
       ]
     },
@@ -62,10 +82,93 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "pythonSpider",
+          "target": "pythonSpider",
           "action": "inspect",
           "pyPath": "${params.pyPath}"
+        }
+      ]
+    },
+    "pythonSearch": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "invoke",
+          "pyPath": "${params.pyPath}",
+          "method": "searchContent",
+          "args": "${params.args}",
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list[*]",
+          "fields": {
+            "id": "vod_id||id",
+            "title": "vod_name||title",
+            "cover": "vod_pic||cover",
+            "banner": "vod_pic||cover",
+            "badge": "vod_remarks||badge",
+            "url": "vod_id||id"
+          }
+        }
+      ]
+    },
+    "pythonDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "invoke",
+          "pyPath": "${params.pyPath}",
+          "method": "detailContent",
+          "args": "${params.args}",
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list",
+          "single": true,
+          "fields": {
+            "id": "vod_id",
+            "title": "vod_name",
+            "cover": "vod_pic",
+            "description": "vod_content",
+            "playFrom": "vod_play_from",
+            "playUrl": "vod_play_url"
+          }
+        },
+        {
+          "op": "parsePlaylists",
+          "fromField": "playFrom",
+          "urlField": "playUrl",
+          "groupDelimiter": "$$$",
+          "episodeDelimiter": "#",
+          "kvDelimiter": "$"
+        }
+      ]
+    },
+    "pythonPlay": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "invoke",
+          "pyPath": "${params.pyPath}",
+          "method": "playerContent",
+          "args": "${params.args}",
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        },
+        {
+          "op": "callRole",
+          "role": "stream-resolver",
+          "pipeline": "resolveSharePlay",
+          "params": {
+            "url": "${response.data.url}"
+          },
+          "fallback": "${response.data}"
         }
       ]
     },
@@ -82,7 +185,7 @@
   },
   "pages": {
     "home": {
-      "title": "Python 爬虫执行工具包",
+      "title": "Python 爬虫运行服务",
       "targets": [
         "desktop",
         "mobile"
@@ -209,7 +312,7 @@
                     "id": "py_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "提供本机 Python Spider 执行、探活与依赖诊断能力，供 TVBox 及多源小程序调用。脚本只保存在本机。",
+                      "text": "支持导入本地 Python 爬虫脚本并结合网盘服务完成片源检索和播放解析。",
                       "size": "xs",
                       "tone": "muted"
                     }

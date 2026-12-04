@@ -4,15 +4,37 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "toolkit-video-enhancer",
-    "name": "播放器画面均衡工具包",
-    "version": 1,
+    "name": "播放画面调节",
+    "version": 2,
     "entryPage": "home",
-    "description": "纯白盒 MPV 画面均衡增强工具包（亮度 / 对比度 / 饱和度 / 色调 / 伽马），支持独立弹窗实时调色、持久化并在所有播放场自动应用。"
+    "description": "提供播放器亮度、对比度和饱和度画面调节能力",
+    "author": "DeepCloud Community"
   },
   "styleRecipe": {
     "preset": "editorial",
     "chrome": "app-shell",
     "surfaceMode": "auto"
+  },
+  "roles": [
+    "system-utility"
+  ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "picture-eq-get",
+        "role": "system-utility",
+        "pipeline": "getConfig",
+        "description": "读取当前 MPV 全局画面均衡参数",
+        "priority": 80
+      },
+      {
+        "id": "picture-eq-set",
+        "role": "system-utility",
+        "pipeline": "setConfig",
+        "description": "更新播放器亮度/对比度/饱和度/色调/伽马",
+        "priority": 80
+      }
+    ]
   },
   "exports": {
     "pipelines": {
@@ -66,7 +88,7 @@
   },
   "pages": {
     "home": {
-      "title": "播放器画面均衡工具包",
+      "title": "播放画面调节",
       "targets": [
         "desktop",
         "mobile"
@@ -138,13 +160,76 @@
                     "type": "ListGroup",
                     "children": [
                       {
+                        "id": "eq_row_form",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "tune",
+                          "iconColor": "emerald",
+                          "title": "数值配置画面参数",
+                          "subtitle": "支持亮度 / 对比度 / 饱和度 / 色调 / 伽马 (-100~100)",
+                          "trailing": "编辑"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "title": "调节画面均衡参数 (-100 ~ 100)",
+                            "submitLabel": "应用并保存",
+                            "fields": [
+                              {
+                                "field": "brightness",
+                                "label": "亮度 (brightness)",
+                                "placeholder": "0"
+                              },
+                              {
+                                "field": "contrast",
+                                "label": "对比度 (contrast)",
+                                "placeholder": "0"
+                              },
+                              {
+                                "field": "saturation",
+                                "label": "饱和度 (saturation)",
+                                "placeholder": "0"
+                              },
+                              {
+                                "field": "hue",
+                                "label": "色调 (hue)",
+                                "placeholder": "0"
+                              },
+                              {
+                                "field": "gamma",
+                                "label": "伽马 (gamma)",
+                                "placeholder": "0"
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "setConfig",
+                                "params": {
+                                  "brightness": "${form.brightness}",
+                                  "contrast": "${form.contrast}",
+                                  "saturation": "${form.saturation}",
+                                  "hue": "${form.hue}",
+                                  "gamma": "${form.gamma}"
+                                },
+                                "assignTo": "state.eq"
+                              },
+                              {
+                                "type": "toast",
+                                "message": "画面均衡参数已保存并生效"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
                         "id": "eq_row_open",
                         "type": "ListRow",
                         "props": {
                           "icon": "palette",
                           "iconColor": "blue",
-                          "title": "画面参数调节",
-                          "subtitle": "亮度 · 对比度 · 饱和度 · 色调 · 伽马",
+                          "title": "打开滑块实时调色面板",
+                          "subtitle": "视觉滑块与着色器超分预览",
                           "trailing": "调节"
                         },
                         "onClick": [
@@ -186,7 +271,7 @@
                     "id": "eq_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "调节后的 MPV 画面均衡参数会保存在本机，并在后续所有播放场景自动生效。",
+                      "text": "调节画面亮度、对比度和色彩均衡参数，配置只保存在本机并在播放时自动生效。",
                       "size": "xs",
                       "tone": "muted"
                     }

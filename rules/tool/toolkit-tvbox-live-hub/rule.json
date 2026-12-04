@@ -4,10 +4,10 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "toolkit-tvbox-live-hub",
-    "name": "TVBox 与直播源工具包",
-    "version": 1,
+    "name": "TVBox 与直播服务",
+    "version": 2,
     "entryPage": "home",
-    "description": "纯白盒 TVBox (CMS/Python) 与 M3U/TXT 直播源极简工具包：支持本地包导入与跨应用复用。",
+    "description": "提供 TVBox 点播源与 M3U/TXT 直播频道解析能力",
     "author": "DeepCloud Community"
   },
   "styleRecipe": {
@@ -18,6 +18,17 @@
   "roles": [
     "searchable-source"
   ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "tvbox-live-search",
+        "role": "searchable-source",
+        "pipeline": "search",
+        "description": "TVBox (CMS / Python) 与 M3U/TXT 直播频道检索",
+        "priority": 80
+      }
+    ]
+  },
   "exports": {
     "pipelines": {
       "fetchCategories": {
@@ -33,7 +44,19 @@
         "description": "读取详情或直播线路"
       },
       "runPythonMethod": {
-        "description": "对外复用 Python Spider 方法调用"
+        "description": "通过 pythonSpider 原语执行自定义方法"
+      },
+      "probePythonSpider": {
+        "description": "通过 pythonSpider 原语探测脚本可用性"
+      },
+      "pythonDetail": {
+        "description": "通过 pythonSpider + parsePlaylists 提取详情与 $$$ 播放线路"
+      },
+      "pythonPlay": {
+        "description": "通过 pythonSpider 解析播放链并按需转交 stream-resolver 角色"
+      },
+      "checkJarRuntime": {
+        "description": "通过 androidJarBridge 查询 Android Dalvik .jar 运行时能力"
       }
     }
   },
@@ -100,20 +123,99 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "pythonSpider",
+          "target": "pythonSpider",
           "action": "invoke",
           "pyPath": "${params.pyPath}",
           "method": "${params.method}",
           "args": "${params.args}",
-          "ext": "${params.ext}"
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        }
+      ]
+    },
+    "probePythonSpider": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "probe",
+          "pyPath": "${params.pyPath}",
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        }
+      ]
+    },
+    "pythonDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "invoke",
+          "pyPath": "${params.pyPath}",
+          "method": "detailContent",
+          "args": "${params.args}",
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list",
+          "single": true,
+          "fields": {
+            "id": "vod_id",
+            "title": "vod_name",
+            "cover": "vod_pic",
+            "description": "vod_content",
+            "playFrom": "vod_play_from",
+            "playUrl": "vod_play_url"
+          }
+        },
+        {
+          "op": "parsePlaylists",
+          "fromField": "playFrom",
+          "urlField": "playUrl",
+          "groupDelimiter": "$$$",
+          "episodeDelimiter": "#",
+          "kvDelimiter": "$"
+        }
+      ]
+    },
+    "pythonPlay": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "invoke",
+          "pyPath": "${params.pyPath}",
+          "method": "playerContent",
+          "args": "${params.args}",
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        },
+        {
+          "op": "callRole",
+          "role": "stream-resolver",
+          "pipeline": "resolveSharePlay",
+          "params": {
+            "url": "${response.data.url}"
+          },
+          "fallback": "${response.data}"
+        }
+      ]
+    },
+    "checkJarRuntime": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "androidJarBridge",
+          "action": "checkSupport"
         }
       ]
     }
   },
   "pages": {
     "home": {
-      "title": "TVBox 与直播源工具包",
+      "title": "TVBox 与直播服务",
       "targets": [
         "desktop",
         "mobile"

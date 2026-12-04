@@ -1,12 +1,12 @@
 {
   "id": "toolkit-series-tracker",
-  "name": "追更中与资源管理工作台",
-  "title": "追更中与资源管理工作台",
+  "name": "剧集追更服务",
+  "title": "剧集追更服务",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 1,
+  "version": 2,
   "author": "DeepCloud Community",
-  "description": "纯白盒连续剧「追更中」追踪服务、更新检测与多选批量资源管理弹窗工作台工具包，供影客及自定义壳通过 callProvider 复用。",
+  "description": "提供剧集追更记录管理与更新检查能力",
   "tags": [
     "追更",
     "批量管理",
@@ -14,5 +14,5 @@
     "工具包",
     "DeepDSL"
   ],
-  "updatedAt": "2026-11-29"
+  "updatedAt": "2026-12-04"
 }
