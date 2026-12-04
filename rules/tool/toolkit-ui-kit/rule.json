@@ -5,7 +5,7 @@
   "app": {
     "id": "toolkit-ui-kit",
     "name": "通用组件库",
-    "version": 2,
+    "version": 3,
     "entryPage": "home",
     "description": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
     "author": "DeepCloud Community"
@@ -789,6 +789,14 @@
           ],
           "footerItems": []
         },
+        "onChange": [
+          {
+            "type": "setState",
+            "patch": {
+              "activeView": "${event.value}"
+            }
+          }
+        ],
         "children": [
           {
             "id": "uikit_views",
@@ -1146,8 +1154,9 @@
                       "onClick": [
                         {
                           "type": "setState",
-                          "key": "selectedRefSnippet",
-                          "value": "${item.refSnippet}"
+                          "patch": {
+                            "selectedRefSnippet": "${item.refSnippet}"
+                          }
                         },
                         {
                           "type": "toast",
@@ -1162,6 +1171,14 @@
                     "props": {
                       "title": "可直接引用的 BlockRef 片段",
                       "text": "${state.selectedRefSnippet}"
+                    }
+                  },
+                  {
+                    "id": "uikit_cat_cap_guide",
+                    "type": "RichText",
+                    "props": {
+                      "title": "能力注入与引用写法",
+                      "text": "1) 能力注入（服务提供方）：在顶层声明 roles + contributes.providers + exports.pipelines。\n2) 能力引用（管道调用方）：steps 中使用 op: callRole（按角色自动调度）或 op: callProvider（指定 provider 与 pipeline）。\n3) 组件引用（页面视图）：在 pages.*.root 使用 type: BlockRef，props.block 填积木 ID（如 poster-grid），bind 绑定列表状态。"
                     }
                   }
                 ]

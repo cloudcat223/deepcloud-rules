@@ -4,7 +4,7 @@
   "title": "通用组件库",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 2,
+  "version": 3,
   "author": "DeepCloud Community",
   "description": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
   "tags": [
