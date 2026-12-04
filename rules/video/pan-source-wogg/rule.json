@@ -1,0 +1,91 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "pan-source-wogg",
+    "name": "玩偶哥哥[网盘搜源]",
+    "version": 1,
+    "entryPage": "home",
+    "author": "DeepCloud Community",
+    "description": "标准 pan-search-source 子程序：导出 search(keyword) 与 extractLinks(detailUrl) 供主门户动态回源抓链"
+  },
+  "roles": ["pan-search-source"],
+  "exports": {
+    "pipelines": {
+      "search": { "description": "站内关键词搜索，返回 MediaItem[]" },
+      "extractLinks": { "description": "解析详情页中的夸克/UC/阿里真实网盘分享链接，返回 ShareLink[]" }
+    },
+    "pages": ["home"]
+  },
+  "functions": {
+    "extractPanShareLinks": {
+      "description": "从详情页 HTML 或直链文本中提取夸克/UC/阿里网盘分享链接并规范化为 ShareLink[]",
+      "returns": "ShareLink[]",
+      "code": "const raw = typeof input === 'string' ? input : JSON.stringify(input ?? '');\nconst urlParam = String(params?.url ?? '');\nconst pool = raw + '\\n' + urlParam;\nconst re = /https?:\\/\\/(?:pan\\.quark\\.cn|drive\\.uc\\.cn|www\\.aliyundrive\\.com|www\\.alipan\\.com|aliyundrive\\.com|alipan\\.com)\\/s\\/[A-Za-z0-9_-]+(?:\\?[^\\s\"'<>)]*)?/gi;\nconst seen = new Set();\nconst out = [];\nfor (const m of pool.match(re) || []) {\n  const clean = m.replace(/[\"'<>\\]}]+$/g, '');\n  if (seen.has(clean)) continue;\n  seen.add(clean);\n  const lower = clean.toLowerCase();\n  const provider = lower.includes('quark.cn') ? 'quark' : (lower.includes('uc.cn') ? 'uc' : 'ali');\n  const pwdMatch = clean.match(/[?&](?:pwd|passcode)=([A-Za-z0-9]+)/i);\n  const shareMatch = clean.match(/\\/s\\/([A-Za-z0-9_-]+)/);\n  const code = shareMatch ? shareMatch[1] : clean;\n  out.push({\n    provider,\n    url: clean,\n    pwd: pwdMatch ? pwdMatch[1] : '',\n    label: `[${provider === 'quark' ? '夸克' : (provider === 'uc' ? 'UC' : '阿里')}] ${code}${pwdMatch ? '?pwd=' + pwdMatch[1] : ''}`,\n    subtitle: clean,\n    badge: provider.toUpperCase(),\n  });\n}\nreturn out;"
+    }
+  },
+  "pipelines": {
+    "search": {
+      "description": "请求镜像站点搜索接口并提取资源详情条目 (MediaItem[])",
+      "outputContract": "MediaItem[]",
+      "steps": [
+        {
+          "op": "http",
+          "method": "GET",
+          "urls": [
+            "https://www.wogg.one/index.php/vod/search.html?wd=${params.keyword | urlencode}",
+            "https://wogg.link/index.php/vod/search.html?wd=${params.keyword | urlencode}"
+          ],
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+          }
+        },
+        {
+          "op": "htmlExtract",
+          "list": ".module-search-item",
+          "fields": {
+            "id": ".video-info-header h3 a@href",
+            "title": ".video-info-header h3 a@text | trim",
+            "subtitle": ".video-serial@text | trim",
+            "cover": "img@data-src || img@src | resolveUrl",
+            "url": ".video-info-header h3 a@href | resolveUrl"
+          }
+        }
+      ]
+    },
+    "extractLinks": {
+      "description": "请求条目详情页并抽取全部网盘分享链接 (ShareLink[])",
+      "outputContract": "ShareLink[]",
+      "steps": [
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${params.url}",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+          }
+        },
+        {
+          "op": "callFunction",
+          "fn": "extractPanShareLinks",
+          "params": { "url": "${params.url}" }
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "玩偶哥哥[网盘搜源]",
+      "state": { "info": "本小程序作为 pan-search-source 插件运行，由云盘君.简统一聚合调用。" },
+      "root": {
+        "id": "wogg-home",
+        "type": "Page",
+        "props": { "title": "玩偶哥哥[网盘搜源]" },
+        "children": [
+          { "id": "wogg-desc", "type": "Text", "props": { "text": "${state.info}", "size": 14 } }
+        ]
+      }
+    }
+  }
+}

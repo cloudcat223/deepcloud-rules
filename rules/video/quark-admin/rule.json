@@ -1,19 +1,307 @@
 {
-  "title": "Quark.简",
-  "author": "@LoyDgIk",
-  "version": 30,
-  "url": "hiker://empty##",
-  "col_type": "movie_3",
-  "type": "video",
-  "class_name": "",
-  "class_url": "",
-  "find_rule": null,
-  "search_url": "",
-  "detail_find_rule": null,
-  "sdetail_find_rule": null,
-  "preRule": null,
-  "pages": null,
-  "icon": "",
-  "rule_group": "开发中心",
-  "ua": "mobile"
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "quark-admin",
+    "name": "Quark.简",
+    "version": 33,
+    "entryPage": "shareBrowser",
+    "author": "@LoyDgIk & DeepCloud",
+    "description": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser)、后台递归清洗剧集 (flattenEpisodes) 与单集直链播放"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "light"
+  },
+  "roles": ["netdisk-provider", "stream-resolver"],
+  "protocols": ["quark", "uc"],
+  "exports": {
+    "functions": {
+    "buildDirParams": {
+      "description": "组装传给 Quark.简 原生 QuarkShareApi 模块的目录参数",
+      "code": "const cred = (input && typeof input === 'object') ? String(input.cookie || '') : '';\nreturn JSON.stringify({\n  folderId: String(params?.folderId || '0'),\n  stoken: String(params?.stoken || ''),\n  pwd: String(params?.pwd || ''),\n  sort: String(params?.sort || 'file_name:asc'),\n  cookie: cred\n});"
+    },
+    "unwrapShareEntries": {
+      "description": "将 Quark.简 原生 QuarkShareApi 输出转为标准 ShareEntry[]",
+      "returns": "ShareEntry[]",
+      "code": "const rows = Array.isArray(input) ? input : [];\nreturn rows.map((r) => {\n  const ex = (r && typeof r.extra === 'object') ? r.extra : {};\n  return {\n    id: String(ex.id || r.id || ''),\n    name: String(ex.name || r.title || ''),\n    isDir: !!ex.isDir,\n    title: String(r.title || ''),\n    subtitle: String(r.subtitle || ''),\n    badge: String(ex.badge || r.badge || ''),\n    size: Number(ex.size || 0),\n    fid: String(ex.fid || ''),\n    shareFidToken: String(ex.shareFidToken || ''),\n    folderId: String(ex.folderId || ex.fid || ''),\n    stoken: String(ex.stoken || ''),\n    url: String(ex.url || r.url || ''),\n    pwd: String(ex.pwd || ''),\n    provider: String(ex.provider || 'quark')\n  };\n});"
+    },
+    "buildPlayParams": {
+      "description": "组装传给 Quark.简 原生 play 模块的 JSON 参数",
+      "code": "const cred = (input && typeof input === 'object') ? String(input.cookie || '') : '';\nreturn JSON.stringify({\n  fid: String(params?.fid || ''),\n  shareFidToken: String(params?.shareFidToken || ''),\n  stoken: String(params?.stoken || ''),\n  pwd: String(params?.pwd || ''),\n  cookie: cred\n});"
+    },
+    "unwrapPlayResult": {
+      "description": "将 Quark.简 原生 play 模块输出转为标准 PlayResult",
+      "returns": "PlayResult",
+      "code": "const rows = Array.isArray(input) ? input : [];\nconst first = rows[0] || {};\nconst extra = (first && typeof first.extra === 'object') ? first.extra : {};\nreturn {\n  url: String(first.url || ''),\n  headers: extra.headers || {},\n  error: String(extra.error || '')\n};"
+    }
+  },
+  "pipelines": {
+      "listShareDir": { "description": "列出夸克/UC分享指定目录的文件夹与视频 (ShareEntry[])" },
+      "flattenEpisodes": { "description": "递归遍历夸克/UC分享子目录并按文件夹清洗出标准剧集 (DetailPayload)" },
+      "resolveFilePlay": { "description": "解析指定 fid 的夸克/UC直链播放地址 (PlayResult)" },
+      "resolveSharePlay": { "description": "解析分享默认首视频直链 (PlayResult)" }
+    },
+    "pages": ["shareBrowser", "episodes"]
+  },
+  "functions": {
+    "buildDirParams": {
+      "description": "组装传给 Quark.简 原生 QuarkShareApi 模块的目录参数",
+      "code": "const cred = (input && typeof input === 'object') ? String(input.cookie || '') : '';\nreturn JSON.stringify({\n  folderId: String(params?.folderId || '0'),\n  stoken: String(params?.stoken || ''),\n  pwd: String(params?.pwd || ''),\n  sort: String(params?.sort || 'file_name:asc'),\n  cookie: cred\n});"
+    },
+    "unwrapShareEntries": {
+      "description": "将 Quark.简 原生 QuarkShareApi 输出转为标准 ShareEntry[]",
+      "returns": "ShareEntry[]",
+      "code": "const rows = Array.isArray(input) ? input : [];\nreturn rows.map((r) => {\n  const ex = (r && typeof r.extra === 'object') ? r.extra : {};\n  return {\n    id: String(ex.id || r.id || ''),\n    name: String(ex.name || r.title || ''),\n    isDir: !!ex.isDir,\n    title: String(r.title || ''),\n    subtitle: String(r.subtitle || ''),\n    badge: String(ex.badge || r.badge || ''),\n    size: Number(ex.size || 0),\n    fid: String(ex.fid || ''),\n    shareFidToken: String(ex.shareFidToken || ''),\n    folderId: String(ex.folderId || ex.fid || ''),\n    stoken: String(ex.stoken || ''),\n    url: String(ex.url || r.url || ''),\n    pwd: String(ex.pwd || ''),\n    provider: String(ex.provider || 'quark')\n  };\n});"
+    },
+    "buildPlayParams": {
+      "description": "组装传给 Quark.简 原生 play 模块的 JSON 参数",
+      "code": "const cred = (input && typeof input === 'object') ? String(input.cookie || '') : '';\nreturn JSON.stringify({\n  fid: String(params?.fid || ''),\n  shareFidToken: String(params?.shareFidToken || ''),\n  stoken: String(params?.stoken || ''),\n  pwd: String(params?.pwd || ''),\n  cookie: cred\n});"
+    },
+    "unwrapPlayResult": {
+      "description": "将 Quark.简 原生 play 模块输出转为标准 PlayResult",
+      "returns": "PlayResult",
+      "code": "const rows = Array.isArray(input) ? input : [];\nconst first = rows[0] || {};\nconst extra = (first && typeof first.extra === 'object') ? first.extra : {};\nreturn {\n  url: String(first.url || ''),\n  headers: extra.headers || {},\n  error: String(extra.error || '')\n};"
+    }
+  },
+  "pipelines": {
+    "listShareDir": {
+      "description": "通过网盘服务同源列举夸克/UC分享当前层目录 (ShareEntry[])",
+      "outputContract": "ShareEntry[]",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "listShareDir",
+          "url": "${route.url}",
+          "passcode": "${route.pwd}",
+          "folderId": "${route.folderId}",
+          "stoken": "${route.stoken}",
+          "sort": "${state.sort}"
+        }
+      ]
+    },
+    "flattenEpisodes": {
+      "description": "后台递归扫描夸克/UC分享全部子目录并清洗成剧集分组 (DetailPayload)",
+      "outputContract": "DetailPayload",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "flattenEpisodes",
+          "url": "${params.url}",
+          "passcode": "${params.pwd}",
+          "title": "${params.title}"
+        }
+      ]
+    },
+    "resolveFilePlay": {
+      "description": "使用同源网盘分享会话解析指定 fid 直链并在提取后清理临时转存 (PlayResult)",
+      "outputContract": "PlayResult",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "resolveFilePlay",
+          "url": "${params.url}",
+          "fid": "${params.fid}",
+          "shareFidToken": "${params.shareFidToken}",
+          "stoken": "${params.stoken}",
+          "passcode": "${params.pwd}"
+        }
+      ]
+    },
+    "resolveSharePlay": {
+      "description": "兼容 stream-resolver 的单链接默认播放解析",
+      "outputContract": "PlayResult",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "resolveShare",
+          "url": "${params.url}",
+          "passcode": "${params.pwd}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "shareBrowser": {
+      "title": "${route.title}",
+      "state": {
+        "sort": "file_type:asc,file_name:asc",
+        "sortLabel": "名称正序",
+        "entries": []
+      },
+      "onLoad": [
+        { "type": "fetchPipeline", "pipeline": "listShareDir", "assignTo": "state.entries" }
+      ],
+      "root": {
+        "id": "quark-browser-page",
+        "type": "Page",
+        "props": { "title": "夸克网盘" },
+        "children": [
+          {
+            "id": "quark-toolbar",
+            "type": "Row",
+            "props": { "gap": 10 },
+            "children": [
+              {
+                "id": "btn-quark-account",
+                "type": "ActionButton",
+                "props": { "label": "夸克账号", "icon": "cloud" },
+                "onClick": [
+                  { "type": "navigate", "app": "toolkit-netdisk-accounts", "page": "home" }
+                ]
+              },
+              {
+                "id": "btn-quark-sort",
+                "type": "ActionButton",
+                "props": { "label": "${state.sortLabel}", "icon": "sort" },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "mode": "select",
+                    "title": "文件排序方式",
+                    "options": [
+                      { "label": "名称正序", "value": "file_type:asc,file_name:asc" },
+                      { "label": "名称倒序", "value": "file_type:asc,file_name:desc" },
+                      { "label": "时间最新", "value": "file_type:asc,updated_at:desc" }
+                    ],
+                    "onSelect": [
+                      { "type": "setState", "patch": { "sort": "${event.value}", "sortLabel": "${event.label}" } },
+                      { "type": "fetchPipeline", "pipeline": "listShareDir", "assignTo": "state.entries" }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "btn-quark-flatten",
+                "type": "ActionButton",
+                "props": { "label": "自动清洗全部剧集", "icon": "play" },
+                "onClick": [
+                  {
+                    "type": "navigate",
+                    "page": "episodes",
+                    "params": {
+                      "url": "${route.url}",
+                      "pwd": "${route.pwd}",
+                      "title": "${route.title}"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "quark-entry-list",
+            "type": "DataList",
+            "variant": "compact",
+            "bind": "${state.entries}",
+            "props": { "emptyText": "当前目录为空，或请先前往「网盘服务」登录夸克账号" },
+            "onClick": [
+              {
+                "type": "navigate",
+                "when": { "value": "${item.isDir}", "eq": "true" },
+                "page": "shareBrowser",
+                "params": {
+                  "url": "${item.url}",
+                  "pwd": "${item.pwd}",
+                  "folderId": "${item.fid}",
+                  "stoken": "${item.stoken}",
+                  "title": "${item.name}"
+                }
+              },
+              {
+                "type": "fetchPipeline",
+                "when": { "value": "${item.isDir}", "eq": "false" },
+                "pipeline": "resolveFilePlay",
+                "params": {
+                  "url": "${item.url}",
+                  "fid": "${item.fid}",
+                  "shareFidToken": "${item.shareFidToken}",
+                  "pwd": "${item.pwd}"
+                },
+                "assignTo": "state.playResult"
+              },
+              {
+                "type": "playMedia",
+                "when": { "value": "${item.isDir}", "eq": "false" },
+                "url": "${state.playResult.url}",
+                "title": "${item.name}",
+                "headers": "${state.playResult.headers}"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "episodes": {
+      "title": "${route.title}",
+      "state": {
+        "detail": { "title": "正在递归清洗剧集...", "summary": "", "playlists": [] }
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "flattenEpisodes",
+          "params": { "url": "${route.url}", "pwd": "${route.pwd}", "title": "${route.title}" },
+          "assignTo": "state.detail"
+        }
+      ],
+      "root": {
+        "id": "quark-episodes-page",
+        "type": "Page",
+        "props": { "title": "自动清洗剧集" },
+        "children": [
+          {
+            "id": "ep-summary-box",
+            "type": "Box",
+            "props": { "padding": 16, "radius": 14 },
+            "children": [
+              {
+                "id": "ep-summary-col",
+                "type": "Column",
+                "props": { "gap": 6 },
+                "children": [
+                  { "id": "ep-title", "type": "Text", "props": { "text": "${state.detail.title}", "size": 20, "weight": "bold" } },
+                  { "id": "ep-summary", "type": "Text", "props": { "text": "${state.detail.summary}", "size": 13 } }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ep-matrix",
+            "type": "EpisodeMatrix",
+            "bind": "${state.detail.playlists}",
+            "onClick": [
+              {
+                "type": "fetchPipeline",
+                "pipeline": "resolveFilePlay",
+                "params": {
+                  "url": "${item.url}",
+                  "fid": "${item.fid}",
+                  "shareFidToken": "${item.shareFidToken}",
+                  "pwd": "${item.pwd}"
+                },
+                "assignTo": "state.playResult"
+              },
+              {
+                "type": "playMedia",
+                "url": "${state.playResult.url}",
+                "title": "${item.name}",
+                "headers": "${state.playResult.headers}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
 }

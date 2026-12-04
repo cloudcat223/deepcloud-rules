@@ -942,44 +942,27 @@
       ]
     },
     "qrGenerate": {
-      "description": "调用登录二维码生成接口提取二维码文本与会话 Token",
+      "description": "生成网盘扫码登录二维码并初始化会话（夸克/UC/百度/阿里云盘）",
       "steps": [
         {
-          "op": "http",
-          "method": "GET",
-          "url": "${params.generateUrl}",
-          "collectCookies": true
-        },
-        {
-          "op": "jsonExtract",
-          "root": "$",
-          "single": true,
-          "fields": {
-            "qrText": "data.qrText||data.codeContent||data.content.data.codeContent||qrText",
-            "qrToken": "data.qrToken||data.token||data.ck||data.content.data.ck||qrToken",
-            "cookie": "cookie"
-          }
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "qrStart",
+          "provider": "${params.provider}"
         }
       ]
     },
     "qrPoll": {
-      "description": "轮询扫码状态并提取认证 Cookie 或 Token",
+      "description": "轮询扫码状态并自动保存认证 Cookie 或 Token",
       "steps": [
         {
-          "op": "http",
-          "method": "GET",
-          "url": "${params.pollUrl}",
-          "collectCookies": true
-        },
-        {
-          "op": "jsonExtract",
-          "root": "$",
-          "single": true,
-          "fields": {
-            "state": "data.state||data.status||data.qrCodeStatus||data.content.data.qrCodeStatus",
-            "credential": "data.credential||data.token||data.refreshToken||cookie",
-            "accountName": "data.accountName||data.nickname||data.nickName"
-          }
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "qrPoll",
+          "provider": "${params.provider}",
+          "session": "${params.session}"
         }
       ]
     },
@@ -1433,6 +1416,55 @@
             "provider": "${route.provider}"
           },
           "assignTo": "state.activeAccount"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "qrGenerate",
+          "params": {
+            "provider": "${route.provider}"
+          },
+          "assignTo": "state.qrSession"
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "qrText": "${state.qrSession.qrText}",
+            "qrToken": "${state.qrSession.token}",
+            "qrStatusText": "请使用官方 App 扫描上方二维码，正在自动等待确认..."
+          }
+        },
+        {
+          "type": "pollPipeline",
+          "pipeline": "qrPoll",
+          "params": {
+            "provider": "${route.provider}",
+            "session": "${state.qrSession}"
+          },
+          "intervalMs": 2500,
+          "maxAttempts": 60,
+          "until": "${response.data.state}",
+          "untilEquals": "confirmed",
+          "assignTo": "state.pollResult",
+          "onComplete": [
+            {
+              "type": "fetchPipeline",
+              "pipeline": "getProviderCredential",
+              "params": {
+                "provider": "${route.provider}"
+              },
+              "assignTo": "state.activeAccount"
+            },
+            {
+              "type": "setState",
+              "patch": {
+                "qrStatusText": "扫码登录成功"
+              }
+            },
+            {
+              "type": "toast",
+              "message": "扫码登录成功，凭据已保存至本机"
+            }
+          ]
         }
       ],
       "root": {
@@ -1529,81 +1561,51 @@
                 },
                 "onClick": [
                   {
-                    "type": "openModal",
-                    "title": "扫码接口配置",
-                    "message": "输入生成二维码与轮询确认状态接口（由第三方工具规则提供，不硬编码于客户端）",
-                    "submitLabel": "生成二维码并轮询",
-                    "fields": [
-                      {
-                        "field": "generateUrl",
-                        "label": "二维码生成接口",
-                        "placeholder": "https://auth.example/qr/generate"
-                      },
-                      {
-                        "field": "pollUrl",
-                        "label": "扫码状态轮询接口",
-                        "placeholder": "https://auth.example/qr/poll"
-                      }
-                    ],
-                    "onSubmit": [
+                    "type": "fetchPipeline",
+                    "pipeline": "qrGenerate",
+                    "params": {
+                      "provider": "${route.provider}"
+                    },
+                    "assignTo": "state.qrSession"
+                  },
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "qrText": "${state.qrSession.qrText}",
+                      "qrToken": "${state.qrSession.token}",
+                      "qrStatusText": "请使用官方 App 扫描上方二维码，正在等待确认..."
+                    }
+                  },
+                  {
+                    "type": "pollPipeline",
+                    "pipeline": "qrPoll",
+                    "params": {
+                      "provider": "${route.provider}",
+                      "session": "${state.qrSession}"
+                    },
+                    "intervalMs": 2500,
+                    "maxAttempts": 40,
+                    "until": "${response.data.state}",
+                    "untilEquals": "confirmed",
+                    "assignTo": "state.pollResult",
+                    "onComplete": [
                       {
                         "type": "fetchPipeline",
-                        "pipeline": "qrGenerate",
+                        "pipeline": "getProviderCredential",
                         "params": {
-                          "generateUrl": "${form.generateUrl}"
+                          "provider": "${route.provider}"
                         },
-                        "assignTo": "state.qrSession"
+                        "assignTo": "state.activeAccount"
                       },
                       {
                         "type": "setState",
                         "patch": {
-                          "qrText": "${state.qrSession.qrText}",
-                          "qrToken": "${state.qrSession.qrToken}",
-                          "qrStatusText": "请扫描上方二维码，等待确认..."
+                          "qrStatusText": "扫码登录成功"
                         }
                       },
                       {
-                        "type": "pollPipeline",
-                        "pipeline": "qrPoll",
-                        "params": {
-                          "pollUrl": "${form.pollUrl}",
-                          "token": "${state.qrSession.qrToken}"
-                        },
-                        "intervalMs": 2500,
-                        "maxAttempts": 40,
-                        "until": "${response.data.state}",
-                        "untilEquals": "confirmed",
-                        "assignTo": "state.pollResult",
-                        "onComplete": [
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "saveAccountCredential",
-                            "params": {
-                              "provider": "${route.provider}",
-                              "cookie": "${event.credential}",
-                              "accountName": "${event.accountName}"
-                            },
-                            "assignTo": "state.statuses"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "getProviderCredential",
-                            "params": {
-                              "provider": "${route.provider}"
-                            },
-                            "assignTo": "state.activeAccount"
-                          },
-                          {
-                            "type": "setState",
-                            "patch": {
-                              "qrStatusText": "扫码登录成功"
-                            }
-                          },
-                          {
-                            "type": "toast",
-                            "message": "扫码登录成功"
-                          }
-                        ]
+                        "type": "toast",
+                        "message": "扫码登录成功，凭据已保存至本机"
                       }
                     ]
                   }

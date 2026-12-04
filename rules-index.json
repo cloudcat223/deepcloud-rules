@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 34,
-  "updatedAt": "2026-12-04T13:47:34.796Z",
+  "total": 35,
+  "updatedAt": "2026-12-04T21:02:16.899Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -50,13 +50,14 @@
       "name": "云盘君.简",
       "title": "云盘君.简",
       "author": "小棉袄🌞&@LoyDgIk",
-      "version": "183",
+      "version": "199",
       "category": "comic",
-      "description": "1",
+      "description": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + Quark.简协议接力 + openHikerPage兼容老规则兜底",
       "sourceType": "community",
-      "assetKind": "hiker_rule",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-loydgik/rule.json",
-      "updatedAt": "2026-11-13",
+      "updatedAt": "2026-12-04",
       "installStatus": "available"
     },
     {
@@ -425,17 +426,33 @@
       "installStatus": "available"
     },
     {
+      "id": "video:pan-source-wogg",
+      "name": "玩偶哥哥[网盘搜源]",
+      "title": "玩偶哥哥[网盘搜源]",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "video",
+      "description": "标准 pan-search-source 子程序：导出 search 与 extractLinks 供云盘君.简动态回源抓链",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/pan-source-wogg/rule.json",
+      "updatedAt": "2026-12-05",
+      "installStatus": "available"
+    },
+    {
       "id": "video:quark-admin",
       "name": "Quark.简",
       "title": "Quark.简",
-      "author": "@LoyDgIk",
-      "version": "30",
+      "author": "@LoyDgIk & DeepCloud",
+      "version": "33",
       "category": "video",
-      "description": "初次提交",
+      "description": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser) 与后台自动清洗剧集 (flattenEpisodes)",
       "sourceType": "community",
-      "assetKind": "hiker_rule",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/quark-admin/rule.json",
-      "updatedAt": "2026-12-02",
+      "updatedAt": "2026-12-05",
       "installStatus": "available"
     },
     {
