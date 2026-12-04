@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 35,
-  "updatedAt": "2026-12-04T21:04:29.678Z",
+  "total": 36,
+  "updatedAt": "2026-12-04T21:09:32.780Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -47,17 +47,16 @@
     },
     {
       "id": "comic:rule-loydgik",
-      "name": "云深",
-      "title": "云深",
+      "name": "云盘君.简",
+      "title": "云盘君.简",
       "author": "小棉袄🌞&@LoyDgIk",
-      "version": "199",
+      "version": "183",
       "category": "comic",
-      "description": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + Quark.简协议接力 + openHikerPage兼容老规则兜底",
+      "description": "1",
       "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
+      "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-loydgik/rule.json",
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-11-13",
       "installStatus": "available"
     },
     {
@@ -72,6 +71,21 @@
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-xiao/rule.json",
       "updatedAt": "2026-11-17",
+      "installStatus": "available"
+    },
+    {
+      "id": "comic:rule-yunshen",
+      "name": "云深",
+      "title": "云深",
+      "author": "小棉袄🌞&@LoyDgIk",
+      "version": "199",
+      "category": "comic",
+      "description": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + Quark.简协议接力 + openHikerPage兼容老规则兜底",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-yunshen/rule.json",
+      "updatedAt": "2026-12-04",
       "installStatus": "available"
     },
     {
