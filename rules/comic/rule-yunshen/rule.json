@@ -27,6 +27,10 @@
       "description": "递增分页页码",
       "code": "return (parseInt(input?.page ?? 1, 10) || 1) + 1;"
     },
+    "decideLinkRoute": {
+      "description": "根据提取到的网盘链接数量与自动清洗设置决定路由分支",
+      "code": "const links = Array.isArray(input?.extractedLinks) ? input.extractedLinks : [];\nif (links.length === 0 || !links[0]?.url) return 'empty';\nconst auto = String(params?.autoFlatten || input?.autoFlatten || '') === 'true';\nif (links.length === 1 && auto) return 'direct_episodes';\nreturn auto ? 'pick_episodes' : 'pick_browser';"
+    },
     "appendHistory": {
       "description": "将本次搜索词前置写入历史记录数组（去重最多保留8条）",
       "code": "const kw = String(params?.keyword ?? '').trim();\nconst prev = Array.isArray(input?.historyOptions) ? input.historyOptions : [];\nif (!kw) return prev;\nconst next = [{ label: kw, value: kw }, ...prev.filter((x) => x && x.value !== kw)];\nreturn next.slice(0, 8);"
@@ -678,10 +682,10 @@
               },
               {
                 "type": "fetchPipeline",
-                "when": { "value": "${item._hikerRule}", "notEmpty": true },
+                "when": { "value": "${item._providerAppId || item._directProvider}", "empty": true },
                 "pipeline": "resolveHikerItem",
                 "params": {
-                  "hikerRule": "${item._hikerRule}",
+                  "hikerRule": "${item._hikerRule || item.badge}",
                   "url": "${item.url}"
                 },
                 "assignTo": "state.extractedLinks"
@@ -694,8 +698,14 @@
                 "assignTo": "state.extractedLinks"
               },
               {
+                "type": "runFunction",
+                "fn": "decideLinkRoute",
+                "params": { "autoFlatten": "${route.autoFlatten || state.autoFlatten}" },
+                "assignTo": "state.linkRoute"
+              },
+              {
                 "type": "navigate",
-                "when": { "value": "${route.autoFlatten || state.autoFlatten}", "eq": "true" },
+                "when": { "value": "${state.linkRoute}", "eq": "direct_episodes" },
                 "page": "episodes",
                 "params": {
                   "provider": "${state.extractedLinks[0].provider}",
@@ -708,7 +718,28 @@
               },
               {
                 "type": "openModal",
-                "when": { "value": "${route.autoFlatten || state.autoFlatten}", "neq": "true" },
+                "when": { "value": "${state.linkRoute}", "eq": "pick_episodes" },
+                "mode": "select",
+                "title": "请选择网盘分享链接",
+                "options": "${state.extractedLinks}",
+                "onSelect": [
+                  {
+                    "type": "navigate",
+                    "page": "episodes",
+                    "params": {
+                      "provider": "${event.item.provider}",
+                      "url": "${event.item.url}",
+                      "pwd": "${event.item.pwd}",
+                      "title": "${item.title}",
+                      "mediaTitle": "${item.title}",
+                      "keyword": "${route.keyword}"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "openModal",
+                "when": { "value": "${state.linkRoute}", "eq": "pick_browser" },
                 "mode": "select",
                 "title": "请选择网盘分享链接",
                 "options": "${state.extractedLinks}",
@@ -730,7 +761,7 @@
               },
               {
                 "type": "toast",
-                "when": { "value": "${state.extractedLinks}", "empty": true },
+                "when": { "value": "${state.linkRoute}", "eq": "empty" },
                 "message": "该条目未提取到有效的夸克/UC/阿里网盘分享链接"
               }
             ]
