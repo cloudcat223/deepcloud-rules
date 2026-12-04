@@ -4,7 +4,7 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "rule-loydgik",
-    "name": "云盘君.简",
+    "name": "云深",
     "version": 199,
     "entryPage": "home",
     "author": "小棉袄🌞&@LoyDgIk",
@@ -204,7 +204,7 @@
       ]
     },
     "fetchShareDir": {
-      "description": "只向 netdisk-provider（如 Quark.简）请求当前目录 ShareEntry[] 纯数据，在云盘君.简自有页面内渲染",
+      "description": "只向 netdisk-provider（如 Quark.简）请求当前目录 ShareEntry[] 纯数据，在云深自有页面内渲染",
       "outputContract": "ShareEntry[]",
       "steps": [
         {
@@ -248,7 +248,7 @@
       ]
     },
     "fetchEpisodes": {
-      "description": "只向 netdisk-provider（如 Quark.简）请求自动清洗后的剧集 DetailPayload 纯数据，在云盘君.简自有页面内渲染",
+      "description": "只向 netdisk-provider（如 Quark.简）请求自动清洗后的剧集 DetailPayload 纯数据，在云深自有页面内渲染",
       "outputContract": "DetailPayload",
       "steps": [
         {
@@ -342,7 +342,7 @@
   },
   "pages": {
     "home": {
-      "title": "云盘君.简",
+      "title": "云深",
       "state": {
         "tab": "teleplay",
         "keyword": "",
@@ -380,7 +380,7 @@
       "root": {
         "id": "home-page",
         "type": "Page",
-        "props": { "title": "云盘君.简" },
+        "props": { "title": "云深" },
         "children": [
           {
             "id": "quick-actions-row",
@@ -430,12 +430,12 @@
               {
                 "id": "btn-settings",
                 "type": "ActionButton",
-                "props": { "label": "云简设置", "icon": "settings" },
+                "props": { "label": "云深设置", "icon": "settings" },
                 "onClick": [
                   {
                     "type": "openModal",
                     "mode": "select",
-                    "title": "云简设置",
+                    "title": "云深设置",
                     "options": [
                       { "label": "模式：自动清洗全部剧集", "value": "auto_flatten" },
                       { "label": "模式：经典目录递归浏览", "value": "dir_browse" },

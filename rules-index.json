@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 35,
-  "updatedAt": "2026-12-04T21:02:54.241Z",
+  "updatedAt": "2026-12-04T21:04:04.323Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -47,8 +47,8 @@
     },
     {
       "id": "comic:rule-loydgik",
-      "name": "云盘君.简",
-      "title": "云盘君.简",
+      "name": "云深",
+      "title": "云深",
       "author": "小棉袄🌞&@LoyDgIk",
       "version": "199",
       "category": "comic",
