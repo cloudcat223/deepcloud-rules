@@ -5,10 +5,9 @@
   "app": {
     "id": "toolkit-widget-hub",
     "name": "扩展组件与页面",
-    "version": 2,
+    "version": 3,
     "entryPage": "home",
-    "description": "提供第三方脚本组件运行和自定义页面展示能力",
-    "author": "DeepCloud Community"
+    "description": "提供第三方脚本组件运行和自定义页面展示能力"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -115,28 +114,34 @@
       ],
       "state": {
         "activeView": "home",
-        "widgets": []
+        "widgets": [],
+        "customPages": []
       },
       "onLoad": [
         {
           "type": "fetchPipeline",
           "pipeline": "listWidgets",
           "assignTo": "state.widgets"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "listCustomPages",
+          "assignTo": "state.customPages"
         }
       ],
       "root": {
         "id": "wh_shell",
         "type": "SidebarShell",
         "props": {
-          "brandTitle": "组件仓库",
+          "brandTitle": "扩展组件与页面",
           "activeValue": "${state.activeView}",
           "sections": [
             {
               "items": [
                 {
-                  "label": "组件仓库",
+                  "label": "脚本与页面",
                   "value": "home",
-                  "icon": "source"
+                  "icon": "widgets"
                 }
               ]
             }
@@ -163,7 +168,7 @@
                     "id": "wh_lbl_widgets",
                     "type": "Text",
                     "props": {
-                      "text": "组件与页面",
+                      "text": "快捷管理",
                       "size": "xs",
                       "tone": "muted",
                       "weight": "semibold"
@@ -179,13 +184,39 @@
                         "props": {
                           "icon": "widgets",
                           "iconColor": "blue",
-                          "title": "组件仓库与自定义页面工作台",
+                          "title": "导入组件脚本 / 管理自定义页面",
                           "trailing": "打开"
                         },
                         "onClick": [
                           {
                             "type": "openHost",
                             "target": "toolkitWidgetHub"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "wh_row_refresh",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "refresh",
+                          "iconColor": "indigo",
+                          "title": "刷新组件与自定义页面",
+                          "trailing": "刷新"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "listWidgets",
+                            "assignTo": "state.widgets"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "listCustomPages",
+                            "assignTo": "state.customPages"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已刷新组件与自定义页面"
                           }
                         ]
                       }
@@ -195,7 +226,7 @@
                     "id": "wh_lbl_installed_widgets",
                     "type": "Text",
                     "props": {
-                      "text": "已安装组件（动态列表）",
+                      "text": "已安装脚本组件",
                       "size": "xs",
                       "tone": "muted",
                       "weight": "semibold"
@@ -224,10 +255,42 @@
                     }
                   },
                   {
+                    "id": "wh_lbl_custom_pages",
+                    "type": "Text",
+                    "props": {
+                      "text": "自定义页面",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "wh_grp_custom_pages",
+                    "type": "ListGroup",
+                    "bind": "${state.customPages}",
+                    "itemTemplate": {
+                      "id": "wh_page_item",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "layers",
+                        "iconColor": "indigo",
+                        "title": "${item.title}",
+                        "subtitle": "${item.statusText}",
+                        "trailing": "${item.metricRight}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "openHost",
+                          "target": "toolkitWidgetHub"
+                        }
+                      ]
+                    }
+                  },
+                  {
                     "id": "wh_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "管理已安装的第三方脚本组件和自定义页面，供影客等播放器按需调用。",
+                      "text": "支持 Forward / CapyPlayer 脚本组件与自定义页面。",
                       "size": "xs",
                       "tone": "muted"
                     }

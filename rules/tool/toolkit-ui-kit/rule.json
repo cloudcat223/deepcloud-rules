@@ -5,7 +5,7 @@
   "app": {
     "id": "toolkit-ui-kit",
     "name": "通用组件库",
-    "version": 3,
+    "version": 4,
     "entryPage": "home",
     "description": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
     "author": "DeepCloud Community"
@@ -134,6 +134,22 @@
               "summary": "无数据或加载失败时的提示文本与一键重试按钮。",
               "recommendedProps": "Section + Text + ActionButton(fetchPipeline)",
               "refSnippet": "{\n  \"id\": \"ref_empty_state\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"empty-state\",\n    \"title\": \"空态占位与重试\"\n  }\n}"
+            },
+            {
+              "id": "staggered-grid",
+              "title": "瀑布流网格",
+              "category": "poster",
+              "summary": "基于开源 flutter_staggered_grid_view 的错落瀑布流布局，适合图集、漫画与发现页。",
+              "recommendedProps": "Grid(variant: staggered, columns: { desktop: 5, mobile: 2 }) + MediaCard(poster)",
+              "refSnippet": "{\n  \"id\": \"ref_staggered_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"staggered-grid\",\n    \"title\": \"瀑布流网格\"\n  }\n}"
+            },
+            {
+              "id": "qr-card",
+              "title": "二维码卡片",
+              "category": "feedback",
+              "summary": "基于开源 qr_flutter / qrcode 的扫码登录与分享二维码展示区块。",
+              "recommendedProps": "Section + QrCode(data, size: 180) + Text",
+              "refSnippet": "{\n  \"id\": \"ref_qr_card\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"qr-card\",\n    \"title\": \"二维码卡片\"\n  }\n}"
             }
           ]
         }
@@ -420,6 +436,90 @@
                         "assignTo": "state.items"
                       }
                     ]
+                  }
+                ]
+              }
+            },
+            "staggered-grid": {
+              "id": "staggered-grid",
+              "title": "瀑布流网格",
+              "category": "poster",
+              "summary": "基于开源 flutter_staggered_grid_view 的错落瀑布流布局，适合图集、漫画与发现页。",
+              "recommendedProps": "Grid(variant: staggered, columns: { desktop: 5, mobile: 2 }) + MediaCard(poster)",
+              "template": {
+                "id": "blk_staggered_sec",
+                "type": "Section",
+                "props": {
+                  "title": "瀑布流发现"
+                },
+                "children": [
+                  {
+                    "id": "blk_staggered_grid",
+                    "type": "Grid",
+                    "variant": "staggered",
+                    "props": {
+                      "columns": {
+                        "desktop": 5,
+                        "tablet": 4,
+                        "mobile": 2
+                      },
+                      "gap": 12
+                    },
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "blk_staggered_card",
+                      "type": "MediaCard",
+                      "variant": "poster",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}",
+                        "badge": "${item.badge}",
+                        "subtitle": "${item.subtitle}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "qr-card": {
+              "id": "qr-card",
+              "title": "二维码卡片",
+              "category": "feedback",
+              "summary": "基于开源 qr_flutter / qrcode 的扫码登录与分享二维码展示区块。",
+              "recommendedProps": "Section + QrCode(data, size: 180) + Text",
+              "template": {
+                "id": "blk_qr_sec",
+                "type": "Section",
+                "props": {
+                  "title": "扫码授权"
+                },
+                "children": [
+                  {
+                    "id": "blk_qr_code",
+                    "type": "QrCode",
+                    "props": {
+                      "data": "${state.qrUrl}",
+                      "size": 180
+                    }
+                  },
+                  {
+                    "id": "blk_qr_tip",
+                    "type": "Text",
+                    "props": {
+                      "text": "请使用对应客户端扫描上方二维码完成授权",
+                      "tone": "muted"
+                    }
                   }
                 ]
               }
@@ -734,6 +834,22 @@
             "summary": "无数据或加载失败时的提示文本与一键重试按钮。",
             "recommendedProps": "Section + Text + ActionButton(fetchPipeline)",
             "refSnippet": "{\n  \"id\": \"ref_empty_state\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"empty-state\",\n    \"title\": \"空态占位与重试\"\n  }\n}"
+          },
+          {
+            "id": "staggered-grid",
+            "title": "瀑布流网格",
+            "category": "poster",
+            "summary": "基于开源 flutter_staggered_grid_view 的错落瀑布流布局，适合图集、漫画与发现页。",
+            "recommendedProps": "Grid(variant: staggered, columns: { desktop: 5, mobile: 2 }) + MediaCard(poster)",
+            "refSnippet": "{\n  \"id\": \"ref_staggered_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"staggered-grid\",\n    \"title\": \"瀑布流网格\"\n  }\n}"
+          },
+          {
+            "id": "qr-card",
+            "title": "二维码卡片",
+            "category": "feedback",
+            "summary": "基于开源 qr_flutter / qrcode 的扫码登录与分享二维码展示区块。",
+            "recommendedProps": "Section + QrCode(data, size: 180) + Text",
+            "refSnippet": "{\n  \"id\": \"ref_qr_card\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"qr-card\",\n    \"title\": \"二维码卡片\"\n  }\n}"
           }
         ],
         "selectedRefSnippet": "{\n  \"id\": \"ref_poster_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"poster-grid\",\n    \"title\": \"海报网格\"\n  }\n}",

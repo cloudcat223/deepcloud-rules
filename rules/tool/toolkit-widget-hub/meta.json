@@ -4,7 +4,7 @@
   "title": "扩展组件与页面",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 2,
+  "version": 3,
   "author": "DeepCloud Community",
   "description": "提供第三方脚本组件运行和自定义页面展示能力",
   "tags": [
