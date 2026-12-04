@@ -5,7 +5,7 @@
   "app": {
     "id": "toolkit-ui-kit",
     "name": "通用组件库",
-    "version": 1,
+    "version": 2,
     "entryPage": "home",
     "description": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
     "author": "DeepCloud Community"
@@ -84,35 +84,56 @@
               "title": "海报网格",
               "category": "poster",
               "summary": "分栏标题 + 多列自适应海报卡片，绑定列表数组并跳转详情页。",
-              "recommendedProps": "Grid(columns: { desktop: 5, mobile: 3 }) + MediaCard(poster)"
+              "recommendedProps": "Grid(columns: { desktop: 5, mobile: 3 }) + MediaCard(poster)",
+              "refSnippet": "{\n  \"id\": \"ref_poster_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"poster-grid\",\n    \"title\": \"海报网格\"\n  }\n}"
             },
             {
               "id": "category-filter",
               "title": "分类筛选栏",
               "category": "filter",
               "summary": "横向胶囊分类切换条，选中后更新 category 状态并刷新列表管道。",
-              "recommendedProps": "FilterBar(variant: pill, options: state.categories)"
+              "recommendedProps": "FilterBar(variant: pill, options: state.categories)",
+              "refSnippet": "{\n  \"id\": \"ref_category_filter\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"category-filter\",\n    \"title\": \"分类筛选栏\"\n  }\n}"
             },
             {
               "id": "data-list",
               "title": "渲染列表",
               "category": "list",
               "summary": "设置类或文本榜单类动态列表，通过 ListGroup(bind + itemTemplate) 驱动。",
-              "recommendedProps": "ListGroup(bind, itemTemplate: ListRow)"
+              "recommendedProps": "ListGroup(bind, itemTemplate: ListRow)",
+              "refSnippet": "{\n  \"id\": \"ref_data_list\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"data-list\",\n    \"title\": \"渲染列表\"\n  }\n}"
             },
             {
               "id": "detail-episodes",
               "title": "详情页与选集",
               "category": "detail",
               "summary": "影视简介头部 + 多线路分集矩阵，点击选集直接触发播放器起播。",
-              "recommendedProps": "DetailHeader + EpisodeMatrix(variant: pill, onClick: playMedia)"
+              "recommendedProps": "DetailHeader + EpisodeMatrix(variant: pill, onClick: playMedia)",
+              "refSnippet": "{\n  \"id\": \"ref_detail_episodes\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"detail-episodes\",\n    \"title\": \"详情页与选集\"\n  }\n}"
             },
             {
               "id": "submit-form",
               "title": "提交表单",
               "category": "form",
               "summary": "声明式配置/搜索/认证提交表单，结合 Input、Select、Switch 与 submitForm 动作。",
-              "recommendedProps": "Form(submitLabel) + Input / Select / Switch + openModal"
+              "recommendedProps": "Form(submitLabel) + Input / Select / Switch + openModal",
+              "refSnippet": "{\n  \"id\": \"ref_submit_form\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"submit-form\",\n    \"title\": \"提交表单\"\n  }\n}"
+            },
+            {
+              "id": "search-bar",
+              "title": "搜索栏",
+              "category": "search",
+              "summary": "标准关键词搜索框，绑定 searchValue 并触发 search 管道。",
+              "recommendedProps": "SearchBar(placeholder, pipeline: search)",
+              "refSnippet": "{\n  \"id\": \"ref_search_bar\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"search-bar\",\n    \"title\": \"搜索栏\"\n  }\n}"
+            },
+            {
+              "id": "empty-state",
+              "title": "空态占位与重试",
+              "category": "feedback",
+              "summary": "无数据或加载失败时的提示文本与一键重试按钮。",
+              "recommendedProps": "Section + Text + ActionButton(fetchPipeline)",
+              "refSnippet": "{\n  \"id\": \"ref_empty_state\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"empty-state\",\n    \"title\": \"空态占位与重试\"\n  }\n}"
             }
           ]
         }
@@ -335,6 +356,70 @@
                       "field": "enableCache",
                       "label": "启用本地缓存"
                     }
+                  }
+                ]
+              }
+            },
+            "search-bar": {
+              "id": "search-bar",
+              "title": "搜索栏",
+              "category": "search",
+              "summary": "标准关键词搜索框，绑定 searchValue 并触发 search 管道。",
+              "recommendedProps": "SearchBar(placeholder, pipeline: search)",
+              "template": {
+                "id": "blk_search_bar",
+                "type": "SearchBar",
+                "props": {
+                  "placeholder": "输入片名、作者或关键词"
+                },
+                "onSubmit": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "search",
+                    "params": {
+                      "keyword": "${state.keyword}"
+                    },
+                    "assignTo": "state.items"
+                  }
+                ]
+              }
+            },
+            "empty-state": {
+              "id": "empty-state",
+              "title": "空态占位与重试",
+              "category": "feedback",
+              "summary": "无数据或加载失败时的提示文本与一键重试按钮。",
+              "recommendedProps": "Section + Text + ActionButton(fetchPipeline)",
+              "template": {
+                "id": "blk_empty_box",
+                "type": "Section",
+                "props": {
+                  "title": "暂无数据"
+                },
+                "children": [
+                  {
+                    "id": "blk_empty_tip",
+                    "type": "Text",
+                    "props": {
+                      "text": "当前列表为空，请尝试切换分类或点击重试。",
+                      "tone": "muted"
+                    }
+                  },
+                  {
+                    "id": "blk_empty_retry",
+                    "type": "ActionButton",
+                    "variant": "outline",
+                    "props": {
+                      "label": "重新加载",
+                      "icon": "refresh"
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "fetchHome",
+                        "assignTo": "state.items"
+                      }
+                    ]
                   }
                 ]
               }
@@ -599,37 +684,59 @@
             "title": "海报网格",
             "category": "poster",
             "summary": "分栏标题 + 多列自适应海报卡片，绑定列表数组并跳转详情页。",
-            "recommendedProps": "Grid(columns: { desktop: 5, mobile: 3 }) + MediaCard(poster)"
+            "recommendedProps": "Grid(columns: { desktop: 5, mobile: 3 }) + MediaCard(poster)",
+            "refSnippet": "{\n  \"id\": \"ref_poster_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"poster-grid\",\n    \"title\": \"海报网格\"\n  }\n}"
           },
           {
             "id": "category-filter",
             "title": "分类筛选栏",
             "category": "filter",
             "summary": "横向胶囊分类切换条，选中后更新 category 状态并刷新列表管道。",
-            "recommendedProps": "FilterBar(variant: pill, options: state.categories)"
+            "recommendedProps": "FilterBar(variant: pill, options: state.categories)",
+            "refSnippet": "{\n  \"id\": \"ref_category_filter\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"category-filter\",\n    \"title\": \"分类筛选栏\"\n  }\n}"
           },
           {
             "id": "data-list",
             "title": "渲染列表",
             "category": "list",
             "summary": "设置类或文本榜单类动态列表，通过 ListGroup(bind + itemTemplate) 驱动。",
-            "recommendedProps": "ListGroup(bind, itemTemplate: ListRow)"
+            "recommendedProps": "ListGroup(bind, itemTemplate: ListRow)",
+            "refSnippet": "{\n  \"id\": \"ref_data_list\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"data-list\",\n    \"title\": \"渲染列表\"\n  }\n}"
           },
           {
             "id": "detail-episodes",
             "title": "详情页与选集",
             "category": "detail",
             "summary": "影视简介头部 + 多线路分集矩阵，点击选集直接触发播放器起播。",
-            "recommendedProps": "DetailHeader + EpisodeMatrix(variant: pill, onClick: playMedia)"
+            "recommendedProps": "DetailHeader + EpisodeMatrix(variant: pill, onClick: playMedia)",
+            "refSnippet": "{\n  \"id\": \"ref_detail_episodes\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"detail-episodes\",\n    \"title\": \"详情页与选集\"\n  }\n}"
           },
           {
             "id": "submit-form",
             "title": "提交表单",
             "category": "form",
             "summary": "声明式配置/搜索/认证提交表单，结合 Input、Select、Switch 与 submitForm 动作。",
-            "recommendedProps": "Form(submitLabel) + Input / Select / Switch + openModal"
+            "recommendedProps": "Form(submitLabel) + Input / Select / Switch + openModal",
+            "refSnippet": "{\n  \"id\": \"ref_submit_form\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"submit-form\",\n    \"title\": \"提交表单\"\n  }\n}"
+          },
+          {
+            "id": "search-bar",
+            "title": "搜索栏",
+            "category": "search",
+            "summary": "标准关键词搜索框，绑定 searchValue 并触发 search 管道。",
+            "recommendedProps": "SearchBar(placeholder, pipeline: search)",
+            "refSnippet": "{\n  \"id\": \"ref_search_bar\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"search-bar\",\n    \"title\": \"搜索栏\"\n  }\n}"
+          },
+          {
+            "id": "empty-state",
+            "title": "空态占位与重试",
+            "category": "feedback",
+            "summary": "无数据或加载失败时的提示文本与一键重试按钮。",
+            "recommendedProps": "Section + Text + ActionButton(fetchPipeline)",
+            "refSnippet": "{\n  \"id\": \"ref_empty_state\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"empty-state\",\n    \"title\": \"空态占位与重试\"\n  }\n}"
           }
         ],
+        "selectedRefSnippet": "{\n  \"id\": \"ref_poster_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"poster-grid\",\n    \"title\": \"海报网格\"\n  }\n}",
         "submitStatus": "尚未提交"
       },
       "root": {
@@ -1017,7 +1124,7 @@
                     "id": "uikit_cat_title",
                     "type": "Text",
                     "props": {
-                      "text": "已开放标准组件积木（可由编辑器与 MCP 读取）",
+                      "text": "已开放标准组件积木（点击条目查看 BlockRef 引用代码）",
                       "size": "xl",
                       "weight": "bold"
                     }
@@ -1038,10 +1145,23 @@
                       },
                       "onClick": [
                         {
+                          "type": "setState",
+                          "key": "selectedRefSnippet",
+                          "value": "${item.refSnippet}"
+                        },
+                        {
                           "type": "toast",
-                          "message": "积木 ID: ${item.id} (${item.recommendedProps})"
+                          "message": "已生成 ${item.title} 的 BlockRef 引用代码"
                         }
                       ]
+                    }
+                  },
+                  {
+                    "id": "uikit_cat_ref_preview",
+                    "type": "RichText",
+                    "props": {
+                      "title": "可直接引用的 BlockRef 片段",
+                      "text": "${state.selectedRefSnippet}"
                     }
                   }
                 ]
