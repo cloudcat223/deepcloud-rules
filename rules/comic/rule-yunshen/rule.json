@@ -67,7 +67,7 @@
   },
   "pipelines": {
     "fetchHome": {
-      "description": "拉取百度热搜榜单并转换为标准 MediaItem[]",
+      "description": "拉取百度热搜(电视剧/电影)或豆瓣热榜(动漫/纪录片/综艺)并转换为标准 MediaItem[]",
       "outputContract": "MediaItem[]",
       "cacheTtlMs": 120000,
       "steps": [
@@ -90,6 +90,15 @@
             "cover": "imgInfo.src || img",
             "url": "url"
           }
+        },
+        {
+          "op": "callHikerRule",
+          "whenEmpty": true,
+          "rule": "self",
+          "stage": "eval",
+          "keyword": "${state.tab}",
+          "script": "js:\nvar tab = String(MY_KEYWORD || '').trim();\nvar map = { cartoon: 'category=tv&type=tv_animation', documentary: 'category=tv&type=tv_documentary', variety: 'category=show&type=show' };\nvar qs = map[tab];\nif (!qs) { setResult([]); } else {\n  var u = 'https://m.douban.com/rexxar/api/v2/subject/recent_hot/tv?start=0&limit=25&' + qs;\n  var raw = fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15', 'Referer': 'https://movie.douban.com/' } });\n  var data = JSON.parse(raw || '{}');\n  var list = Array.isArray(data.items) ? data.items : [];\n  var out = list.map(function(it, idx) {\n    var rate = (it.rating && it.rating.value) ? ('豆瓣 ' + it.rating.value) : '豆瓣热榜';\n    var pic = (it.pic && (it.pic.normal || it.pic.large)) ? String(it.pic.normal || it.pic.large) : '';\n    return {\n      title: String(it.title || ''),\n      desc: String(it.card_subtitle || ''),\n      pic_url: pic,\n      url: String(it.uri || ('https://movie.douban.com/subject/' + it.id + '/')),\n      extra: { id: String(it.id || idx), badge: rate }\n    };\n  });\n  setResult(out);\n}",
+          "fallback": []
         }
       ]
     },
@@ -353,14 +362,13 @@
         "tmdbCfg": {},
         "autoFlatten": "false",
         "modeLabel": "目录浏览",
-        "resultTitle": "百度电视剧热搜",
+        "resultTitle": "电视剧热搜",
         "categories": [
           { "label": "电视剧热搜", "value": "teleplay" },
           { "label": "电影热搜", "value": "movie" },
           { "label": "动漫热搜", "value": "cartoon" },
           { "label": "纪录片", "value": "documentary" },
-          { "label": "综艺热搜", "value": "variety" },
-          { "label": "小说热搜", "value": "novel" }
+          { "label": "综艺热搜", "value": "variety" }
         ],
         "historyOptions": [
           { "label": "凡人修仙传", "value": "凡人修仙传" },
@@ -573,7 +581,7 @@
                 "type": "setState",
                 "patch": {
                   "tab": "${event.value}",
-                  "resultTitle": "百度${event.label}"
+                  "resultTitle": "${event.label}"
                 }
               },
               { "type": "fetchPipeline", "pipeline": "fetchHome", "assignTo": "state.items" }
