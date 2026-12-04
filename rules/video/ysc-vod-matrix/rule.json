@@ -4,11 +4,11 @@
   "engine": "deep-dsl-v1",
   "app": {
     "id": "ysc-vod-matrix",
-    "name": "影视仓多源直连矩阵",
+    "name": "影仓",
     "author": "Lightconer & DeepCloud",
-    "version": 3,
+    "version": 4,
     "entryPage": "home",
-    "description": "基于十仓与 80+ 二级子仓穿透实测精选的 11 路高速 M3U8 直连聚合影院（流式首包秒出、死源熔断对冲、11 大频道精准分类与静默竞速播放）"
+    "description": "多源直连聚合影视，支持流式搜索与秒播"
   },
   "styleRecipe": {
     "preset": "cinema",
