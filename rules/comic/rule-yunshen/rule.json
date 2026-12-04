@@ -67,7 +67,7 @@
   },
   "pipelines": {
     "fetchHome": {
-      "description": "拉取百度热搜(电视剧/电影)或豆瓣热榜(动漫/纪录片/综艺)并转换为标准 MediaItem[]",
+      "description": "拉取百度热搜(电视剧/电影)、B站热榜(动漫/纪录片)与爱奇艺热榜(综艺)并转换为标准 MediaItem[]",
       "outputContract": "MediaItem[]",
       "cacheTtlMs": 120000,
       "steps": [
@@ -97,7 +97,7 @@
           "rule": "self",
           "stage": "eval",
           "keyword": "${state.tab}",
-          "script": "js:\nvar tab = String(MY_KEYWORD || '').trim();\nvar map = { cartoon: 'category=tv&type=tv_animation', documentary: 'category=tv&type=tv_documentary', variety: 'category=show&type=show' };\nvar qs = map[tab];\nif (!qs) { setResult([]); } else {\n  var u = 'https://m.douban.com/rexxar/api/v2/subject/recent_hot/tv?start=0&limit=25&' + qs;\n  var raw = fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15', 'Referer': 'https://movie.douban.com/' } });\n  var data = JSON.parse(raw || '{}');\n  var list = Array.isArray(data.items) ? data.items : [];\n  var out = list.map(function(it, idx) {\n    var rate = (it.rating && it.rating.value) ? ('豆瓣 ' + it.rating.value) : '豆瓣热榜';\n    var pic = (it.pic && (it.pic.normal || it.pic.large)) ? String(it.pic.normal || it.pic.large) : '';\n    return {\n      title: String(it.title || ''),\n      desc: String(it.card_subtitle || ''),\n      pic_url: pic,\n      url: String(it.uri || ('https://movie.douban.com/subject/' + it.id + '/')),\n      extra: { id: String(it.id || idx), badge: rate }\n    };\n  });\n  setResult(out);\n}",
+          "script": "js:\nvar tab = String(MY_KEYWORD || '').trim();\nvar out = [];\ntry {\n  if (tab === 'cartoon' || tab === 'documentary') {\n    var st = tab === 'cartoon' ? 1 : 3;\n    var u = 'https://api.bilibili.com/pgc/web/rank/list?day=3&season_type=' + st;\n    var raw = fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' } });\n    var d = JSON.parse(raw || '{}');\n    var lst = (d && d.result && Array.isArray(d.result.list)) ? d.result.list.slice(0, 30) : [];\n    out = lst.map(function(it, idx) {\n      var sub = (it.new_ep && it.new_ep.index_show) ? String(it.new_ep.index_show) : String(it.desc || '');\n      var badge = it.rating ? String(it.rating) : ('TOP ' + (idx + 1));\n      return { title: String(it.title || ''), desc: sub, pic_url: String(it.cover || ''), url: String(it.url || ''), extra: { id: String(it.season_id || idx), badge: badge } };\n    });\n  } else if (tab === 'variety') {\n    var u2 = 'https://pcw-api.iqiyi.com/search/recommend/list?channel_id=6&data_type=1&mode=11&page_id=1&ret_num=24';\n    var raw2 = fetch(u2, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' } });\n    var d2 = JSON.parse(raw2 || '{}');\n    var lst2 = (d2 && d2.data && Array.isArray(d2.data.list)) ? d2.data.list : [];\n    out = lst2.map(function(it, idx) {\n      var sub = String(it.latestOrder ? ('更新至第' + it.latestOrder + '期') : (it.description || ''));\n      var badge = it.score ? String(it.score) : ('TOP ' + (idx + 1));\n      var pic = String(it.imageUrl || '').replace(/^http:\\/\\//, 'https://');\n      return { title: String(it.name || it.title || ''), desc: sub, pic_url: pic, url: String(it.playUrl || ''), extra: { id: String(it.albumId || idx), badge: badge } };\n    });\n  }\n} catch (_) {}\nsetResult(out);",
           "fallback": []
         }
       ]
