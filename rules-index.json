@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 36,
-  "updatedAt": "2026-12-04T21:26:34.167Z",
+  "total": 37,
+  "updatedAt": "2026-12-08T02:52:01.189Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -15,6 +15,20 @@
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-author/rule.json",
       "updatedAt": "2026-11-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "audio:rule-deepcloud",
+      "name": "皮卡丘音乐站",
+      "title": "皮卡丘音乐站",
+      "author": "CharlesPikachu + DeepCloud",
+      "version": "6",
+      "category": "audio",
+      "description": "音乐",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-deepcloud/rule.json",
+      "updatedAt": "2026-12-07",
       "installStatus": "available"
     },
     {
