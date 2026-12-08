@@ -1,0 +1,1561 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "zhenyin-music",
+    "name": "枕音",
+    "version": 3,
+    "entryPage": "home",
+    "description": "面向桌面与移动端的旗舰纯白盒音乐聚合微应用，支持精选首页、歌单广场、权威榜单、跨源搜歌、我的喜欢与最近播放。"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto",
+    "heroVariant": "split-poster-card",
+    "cardVariant": "poster",
+    "filterVariant": "pill",
+    "sectionHeaderVariant": "accent-bar",
+    "episodeVariant": "pill",
+    "density": "comfortable"
+  },
+  "roles": [
+    "searchable-source"
+  ],
+  "pipelines": {
+    "fetchHomePlaylists": {
+      "description": "加载首页今日专属热门歌单",
+      "steps": [
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "https://music.163.com/api/playlist/list?cat=%E5%85%A8%E9%83%A8&order=hot&limit=18&offset=0",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Referer": "https://music.163.com/"
+          },
+          "expectJson": true
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.playlists[*]",
+          "fields": {
+            "id": "id",
+            "title": "name | trim",
+            "cover": "coverImgUrl",
+            "badge": "tags[0]",
+            "subtitle": "creator.nickname",
+            "description": "description"
+          }
+        }
+      ]
+    },
+    "fetchPlaylistsByCategory": {
+      "description": "按分类加载歌单广场",
+      "steps": [
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "https://music.163.com/api/playlist/list?cat=${state.playlistCat}&order=hot&limit=30&offset=0",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Referer": "https://music.163.com/"
+          },
+          "expectJson": true
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.playlists[*]",
+          "fields": {
+            "id": "id",
+            "title": "name | trim",
+            "cover": "coverImgUrl",
+            "badge": "tags[0]",
+            "subtitle": "creator.nickname",
+            "description": "description"
+          }
+        }
+      ]
+    },
+    "fetchChartSongs": {
+      "description": "加载榜单或推荐歌曲列表（飙升/热歌/新歌/原创/抖音/ACG）",
+      "steps": [
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "https://music.163.com/api/playlist/detail?id=${state.chartId}",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Referer": "https://music.163.com/"
+          },
+          "expectJson": true
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.result.tracks[*]",
+          "fields": {
+            "id": "id",
+            "title": "name | trim",
+            "subtitle": "artists[0].name | trim",
+            "artist": "artists[0].name | trim",
+            "cover": "album.picUrl",
+            "badge": "album.name"
+          }
+        }
+      ]
+    },
+    "fetchPlaylistInfo": {
+      "description": "加载歌单详情头部元数据",
+      "steps": [
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "https://music.163.com/api/playlist/detail?id=${route.id}",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Referer": "https://music.163.com/"
+          },
+          "expectJson": true
+        },
+        {
+          "op": "jsonExtract",
+          "single": true,
+          "root": "$.result",
+          "fields": {
+            "id": "id",
+            "title": "name | trim",
+            "cover": "coverImgUrl",
+            "description": "description",
+            "year": "creator.nickname",
+            "region": "tags[0]"
+          }
+        }
+      ]
+    },
+    "fetchPlaylistTracks": {
+      "description": "加载歌单全部曲目列表",
+      "steps": [
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "https://music.163.com/api/playlist/detail?id=${route.id}",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Referer": "https://music.163.com/"
+          },
+          "expectJson": true
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.result.tracks[*]",
+          "fields": {
+            "id": "id",
+            "title": "name | trim",
+            "subtitle": "artists[0].name | trim",
+            "artist": "artists[0].name | trim",
+            "cover": "album.picUrl",
+            "badge": "album.name"
+          }
+        }
+      ]
+    },
+    "searchMusic": {
+      "description": "默认多源并发聚合搜歌（自动合并酷我/网易云/咪咕结果并智能去重排序）",
+      "steps": [
+        {
+          "op": "federate",
+          "mode": "search",
+          "keyword": "${state.keyword}",
+          "strictMatch": false,
+          "safeFilter": false,
+          "timeoutMs": 5000,
+          "sources": [
+            {
+              "id": "kw",
+              "url": "https://search.kuwo.cn/r.s?client=kt&all=${state.keyword}&pn=0&rn=20&uid=221260053&ver=kwplayer_ar_9.2.2.1&vipver=1&ft=music&cluster=0&strategy=2012&encoding=utf8&rformat=json&vermerge=1&mobi=1",
+              "headers": {
+                "User-Agent": "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36"
+              },
+              "extract": {
+                "type": "json",
+                "root": "$.abslist[*]",
+                "fields": {
+                  "id": "MUSICRID | regex('(\\d+)', 1)",
+                  "kwRid": "MUSICRID | regex('(\\d+)', 1)",
+                  "title": "SONGNAME | trim",
+                  "subtitle": "ARTIST | trim",
+                  "artist": "ARTIST | trim",
+                  "cover": "hts_MVPIC",
+                  "badge": "ALBUM"
+                }
+              }
+            },
+            {
+              "id": "wy",
+              "url": "https://music.163.com/api/search/get/web?s=${state.keyword}&type=1&limit=15",
+              "headers": {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Referer": "https://music.163.com/"
+              },
+              "extract": {
+                "type": "json",
+                "root": "$.result.songs[*]",
+                "fields": {
+                  "id": "id",
+                  "title": "name | trim",
+                  "subtitle": "artists[0].name | trim",
+                  "artist": "artists[0].name | trim",
+                  "cover": "album.picUrl",
+                  "badge": "album.name"
+                }
+              }
+            },
+            {
+              "id": "mg",
+              "url": "https://oiapi.net/api/MiGu_Music?msg=${state.keyword}&br=2",
+              "headers": {
+                "User-Agent": "Mozilla/5.0"
+              },
+              "extract": {
+                "type": "json",
+                "root": "$.data[*]",
+                "fields": {
+                  "id": "copyrightId || contentId || song",
+                  "title": "song || name | trim",
+                  "subtitle": "singer | trim",
+                  "artist": "singer | trim",
+                  "cover": "picture",
+                  "badge": "quality"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "searchSuggest": {
+      "description": "输入实时联想提示（并发聚合单曲/歌手/专辑）",
+      "steps": [
+        {
+          "op": "federate",
+          "mode": "list",
+          "strictMatch": false,
+          "safeFilter": false,
+          "timeoutMs": 2200,
+          "sources": [
+            {
+              "id": "kg_song",
+              "url": "https://searchtip.kugou.com/getSearchTip?MusicTipCount=5&MVTipCount=0&albumcount=2&keyword=${state.suggestKeyword}",
+              "headers": {
+                "User-Agent": "Mozilla/5.0"
+              },
+              "extract": {
+                "type": "json",
+                "root": "$.data[0].RecordDatas[*]",
+                "fields": {
+                  "title": "HintInfo | trim",
+                  "badge": "_ | default('单曲')"
+                }
+              }
+            },
+            {
+              "id": "kg_album",
+              "url": "https://searchtip.kugou.com/getSearchTip?MusicTipCount=5&MVTipCount=0&albumcount=2&keyword=${state.suggestKeyword}",
+              "headers": {
+                "User-Agent": "Mozilla/5.0"
+              },
+              "extract": {
+                "type": "json",
+                "root": "$.data[1].RecordDatas[*]",
+                "fields": {
+                  "title": "HintInfo | trim",
+                  "badge": "_ | default('专辑')"
+                }
+              }
+            },
+            {
+              "id": "wy_artist",
+              "url": "https://music.163.com/api/search/suggest/web?s=${state.suggestKeyword}",
+              "headers": {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Referer": "https://music.163.com/"
+              },
+              "extract": {
+                "type": "json",
+                "root": "$.result.artists[*]",
+                "fields": {
+                  "title": "name | trim",
+                  "badge": "_ | default('歌手')"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "fetchHotSearch": {
+      "description": "加载实时热门搜索词榜",
+      "steps": [
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "https://music.163.com/api/search/hot?type=1111",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Referer": "https://music.163.com/"
+          },
+          "expectJson": true
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.result.hots[*]",
+          "fields": {
+            "title": "first | trim"
+          }
+        }
+      ]
+    },
+    "resolveSongUrl": {
+      "description": "智能无感直链解析（带酷我ID优先直出高品/无损，否则自动匹配跨源全曲直链）",
+      "steps": [
+        {
+          "op": "http",
+          "when": {
+            "value": "${params.kwRid}",
+            "notEmpty": true
+          },
+          "url": "http://nmobi.kuwo.cn/mobi.s?f=web&user=0&source=kwplayerhd_ar_1.1.4.5_tianbao_T1A_qirui.apk&type=convert_url_with_sign&rid=${params.kwRid}&br=${params.quality}",
+          "method": "GET",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36"
+          },
+          "expectJson": true
+        },
+        {
+          "op": "http",
+          "when": {
+            "value": "${params.kwRid}",
+            "empty": true
+          },
+          "url": "https://oiapi.net/api/MiGu_Music?msg=${params.title} ${params.artist}&br=2&n=1",
+          "method": "GET",
+          "headers": {
+            "User-Agent": "Mozilla/5.0"
+          },
+          "expectJson": true
+        },
+        {
+          "op": "jsonExtract",
+          "single": true,
+          "root": "$",
+          "fields": {
+            "url": "data.url || url"
+          }
+        }
+      ]
+    },
+    "loadFavorites": {
+      "description": "读取我的喜欢（仅筛选当前枕音小程序收藏）",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "favorites",
+          "action": "list",
+          "scope": "app"
+        }
+      ]
+    },
+    "toggleFavoritePlaylist": {
+      "description": "收藏或取消收藏当前歌单/曲目",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "favorites",
+          "action": "toggle",
+          "id": "${route.id}",
+          "title": "${route.title}",
+          "cover": "${route.cover}",
+          "scope": "app"
+        }
+      ]
+    },
+    "checkFavoritePlaylist": {
+      "description": "检查当前歌单收藏状态",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "favorites",
+          "action": "isFavorite",
+          "id": "${route.id}"
+        }
+      ]
+    },
+    "clearFavorites": {
+      "description": "清空我的喜欢（仅清空当前枕音小程序收藏）",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "favorites",
+          "action": "clear",
+          "scope": "app"
+        }
+      ]
+    },
+    "loadHistory": {
+      "description": "读取最近播放记录（仅筛选当前枕音小程序足迹）",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "history",
+          "action": "list",
+          "scope": "app"
+        }
+      ]
+    },
+    "clearHistory": {
+      "description": "清空最近播放记录（仅清空当前枕音小程序足迹）",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "history",
+          "action": "clear",
+          "scope": "app"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "枕音",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "quality": "320kmp3",
+        "chartId": "19723756",
+        "playlistCat": "全部",
+        "keyword": "",
+        "homePlaylists": [],
+        "homeSongs": [],
+        "plazaPlaylists": [],
+        "chartSongs": [],
+        "searchResults": [],
+        "favorites": [],
+        "history": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHomePlaylists",
+          "assignTo": "state.homePlaylists"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchChartSongs",
+          "assignTo": "state.homeSongs"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadFavorites",
+          "assignTo": "state.favorites"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadHistory",
+          "assignTo": "state.history"
+        }
+      ],
+      "root": {
+        "id": "zhenyin_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "枕音",
+          "activeValue": "${state.activeView}",
+          "width": 204,
+          "sections": [
+            {
+              "title": "在线音乐",
+              "items": [
+                {
+                  "label": "推荐首页",
+                  "value": "home",
+                  "icon": "home"
+                },
+                {
+                  "label": "歌单广场",
+                  "value": "playlists",
+                  "icon": "widgets"
+                },
+                {
+                  "label": "权威榜单",
+                  "value": "charts",
+                  "icon": "badge"
+                }
+              ]
+            },
+            {
+              "title": "我的音乐",
+              "items": [
+                {
+                  "label": "我的喜欢",
+                  "value": "favorites",
+                  "icon": "favorite"
+                },
+                {
+                  "label": "最近播放",
+                  "value": "history",
+                  "icon": "history"
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": [
+          {
+            "type": "setState",
+            "patch": {
+              "activeView": "${event.value}"
+            }
+          },
+          {
+            "type": "fetchPipeline",
+            "when": {
+              "value": "${event.value}",
+              "eq": "playlists"
+            },
+            "pipeline": "fetchPlaylistsByCategory",
+            "assignTo": "state.plazaPlaylists"
+          },
+          {
+            "type": "fetchPipeline",
+            "when": {
+              "value": "${event.value}",
+              "eq": "charts"
+            },
+            "pipeline": "fetchChartSongs",
+            "assignTo": "state.chartSongs"
+          },
+          {
+            "type": "fetchPipeline",
+            "when": {
+              "value": "${event.value}",
+              "eq": "favorites"
+            },
+            "pipeline": "loadFavorites",
+            "assignTo": "state.favorites"
+          },
+          {
+            "type": "fetchPipeline",
+            "when": {
+              "value": "${event.value}",
+              "eq": "history"
+            },
+            "pipeline": "loadHistory",
+            "assignTo": "state.history"
+          }
+        ],
+        "children": [
+          {
+            "id": "zhenyin_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "view_home",
+                "type": "Column",
+                "props": {
+                  "viewKey": "home",
+                  "gap": 18
+                },
+                "children": [
+                  {
+                    "id": "home_top_tools",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between",
+                      "gap": 12
+                    },
+                    "children": [
+                      {
+                        "id": "home_search_shortcut",
+                        "type": "SearchBar",
+                        "props": {
+                          "placeholder": "搜索歌曲、歌手或热门歌单...",
+                          "defaultValue": "${state.keyword}",
+                          "showHistory": true,
+                          "suggestPipeline": "searchSuggest",
+                          "hotSearchPipeline": "fetchHotSearch"
+                        },
+                        "onSubmit": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "keyword": "${event.keyword}",
+                              "activeView": "search"
+                            }
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "searchMusic",
+                            "assignTo": "state.searchResults"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "home_quality_bar",
+                        "type": "FilterBar",
+                        "variant": "soft",
+                        "props": {
+                          "activeValue": "${state.quality}",
+                          "options": [
+                            {
+                              "label": "标准 128k",
+                              "value": "128kmp3"
+                            },
+                            {
+                              "label": "高品 320k",
+                              "value": "320kmp3"
+                            },
+                            {
+                              "label": "无损 FLAC",
+                              "value": "2000kflac"
+                            }
+                          ]
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "quality": "${event.value}"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_hero",
+                    "type": "HeroBanner",
+                    "variant": "split-poster-card",
+                    "bind": "${state.homeSongs}",
+                    "onClick": [
+                      {
+                        "type": "playMedia",
+                        "mediaType": "audio",
+                        "resolvePlayPipeline": "resolveSongUrl",
+                        "params": {
+                          "directSource": "auto",
+                          "id": "${item.id}",
+                          "title": "${item.title}",
+                          "artist": "${item.artist}",
+                          "quality": "${state.quality}"
+                        },
+                        "title": "${item.title}",
+                        "episodeTitle": "${item.subtitle}",
+                        "cover": "${item.cover}"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_bento_shortcuts",
+                    "type": "BentoBoard",
+                    "props": {
+                      "columns": 4,
+                      "gap": 12
+                    },
+                    "mobileFallback": {
+                      "id": "home_bento_mobile_fallback",
+                      "type": "Row",
+                      "props": {
+                        "gap": 8
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "bento_daily",
+                        "type": "Box",
+                        "onClick": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "activeView": "charts",
+                              "chartId": "3779629"
+                            }
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchChartSongs",
+                            "assignTo": "state.chartSongs"
+                          }
+                        ],
+                        "children": [
+                          {
+                            "id": "bd1",
+                            "type": "Badge",
+                            "props": {
+                              "text": "每日更新"
+                            }
+                          },
+                          {
+                            "id": "bd2",
+                            "type": "Text",
+                            "props": {
+                              "text": "每日新歌速递",
+                              "size": "lg",
+                              "weight": "bold"
+                            }
+                          },
+                          {
+                            "id": "bd3",
+                            "type": "Text",
+                            "props": {
+                              "text": "唤醒你的耳朵",
+                              "size": "xs",
+                              "tone": "muted"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "bento_toplist",
+                        "type": "Box",
+                        "onClick": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "activeView": "charts",
+                              "chartId": "19723756"
+                            }
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchChartSongs",
+                            "assignTo": "state.chartSongs"
+                          }
+                        ],
+                        "children": [
+                          {
+                            "id": "bt1",
+                            "type": "Badge",
+                            "props": {
+                              "text": "实时热度"
+                            }
+                          },
+                          {
+                            "id": "bt2",
+                            "type": "Text",
+                            "props": {
+                              "text": "全网飙升榜",
+                              "size": "lg",
+                              "weight": "bold"
+                            }
+                          },
+                          {
+                            "id": "bt3",
+                            "type": "Text",
+                            "props": {
+                              "text": "热门必听潮流",
+                              "size": "xs",
+                              "tone": "muted"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "bento_plaza",
+                        "type": "Box",
+                        "onClick": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "activeView": "playlists"
+                            }
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchPlaylistsByCategory",
+                            "assignTo": "state.plazaPlaylists"
+                          }
+                        ],
+                        "children": [
+                          {
+                            "id": "bp1",
+                            "type": "Badge",
+                            "props": {
+                              "text": "千人千面"
+                            }
+                          },
+                          {
+                            "id": "bp2",
+                            "type": "Text",
+                            "props": {
+                              "text": "歌单广场",
+                              "size": "lg",
+                              "weight": "bold"
+                            }
+                          },
+                          {
+                            "id": "bp3",
+                            "type": "Text",
+                            "props": {
+                              "text": "风格场景随心选",
+                              "size": "xs",
+                              "tone": "muted"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "bento_fav",
+                        "type": "Box",
+                        "onClick": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "activeView": "favorites"
+                            }
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "loadFavorites",
+                            "assignTo": "state.favorites"
+                          }
+                        ],
+                        "children": [
+                          {
+                            "id": "bf1",
+                            "type": "Badge",
+                            "props": {
+                              "text": "私人音乐库"
+                            }
+                          },
+                          {
+                            "id": "bf2",
+                            "type": "Text",
+                            "props": {
+                              "text": "我的红心喜欢",
+                              "size": "lg",
+                              "weight": "bold"
+                            }
+                          },
+                          {
+                            "id": "bf3",
+                            "type": "Text",
+                            "props": {
+                              "text": "珍藏喜欢的歌单",
+                              "size": "xs",
+                              "tone": "muted"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_playlists_section",
+                    "type": "Section",
+                    "variant": "accent-bar",
+                    "props": {
+                      "title": "今日专属推荐歌单",
+                      "subtitle": "精选高分热门歌单",
+                      "trailingText": "歌单广场 ›"
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "activeView": "playlists"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "fetchPlaylistsByCategory",
+                        "assignTo": "state.plazaPlaylists"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "home_playlists_rail",
+                        "type": "Rail",
+                        "bind": "${state.homePlaylists}",
+                        "itemTemplate": {
+                          "id": "home_playlist_card",
+                          "type": "MediaCard",
+                          "variant": "poster",
+                          "props": {
+                            "showCornerRibbon": false,
+                            "badgePosition": "bottom-right"
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "playlist",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}",
+                                "cover": "${item.cover}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_songs_section",
+                    "type": "Section",
+                    "variant": "accent-bar",
+                    "props": {
+                      "title": "飙升热曲直通车",
+                      "subtitle": "自动匹配高品与无损直链播放",
+                      "trailingText": "查看完整榜单 ›"
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "activeView": "charts"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "fetchChartSongs",
+                        "assignTo": "state.chartSongs"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "home_songs_list",
+                        "type": "DataList",
+                        "variant": "ranked",
+                        "bind": "${state.homeSongs}",
+                        "onClick": [
+                          {
+                            "type": "playMedia",
+                            "mediaType": "audio",
+                            "resolvePlayPipeline": "resolveSongUrl",
+                            "params": {
+                              "directSource": "auto",
+                              "id": "${item.id}",
+                              "title": "${item.title}",
+                              "artist": "${item.artist}",
+                              "quality": "${state.quality}"
+                            },
+                            "title": "${item.title}",
+                            "episodeTitle": "${item.subtitle}",
+                            "cover": "${item.cover}"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "view_playlists",
+                "type": "Column",
+                "props": {
+                  "viewKey": "playlists",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "pl_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "歌单广场",
+                      "size": "2xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "pl_cat_bar",
+                    "type": "FilterBar",
+                    "variant": "pill",
+                    "props": {
+                      "activeValue": "${state.playlistCat}",
+                      "options": [
+                        {
+                          "label": "全部",
+                          "value": "全部"
+                        },
+                        {
+                          "label": "华语",
+                          "value": "华语"
+                        },
+                        {
+                          "label": "流行",
+                          "value": "流行"
+                        },
+                        {
+                          "label": "摇滚",
+                          "value": "摇滚"
+                        },
+                        {
+                          "label": "民谣",
+                          "value": "民谣"
+                        },
+                        {
+                          "label": "电子",
+                          "value": "电子"
+                        },
+                        {
+                          "label": "说唱",
+                          "value": "说唱"
+                        },
+                        {
+                          "label": "ACG",
+                          "value": "ACG"
+                        },
+                        {
+                          "label": "轻音乐",
+                          "value": "轻音乐"
+                        },
+                        {
+                          "label": "欧美",
+                          "value": "欧美"
+                        },
+                        {
+                          "label": "日语",
+                          "value": "日语"
+                        }
+                      ]
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "playlistCat": "${event.value}"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "fetchPlaylistsByCategory",
+                        "assignTo": "state.plazaPlaylists"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "pl_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "desktop": 6,
+                        "tv": 6,
+                        "mobile": 3
+                      },
+                      "gap": 14
+                    },
+                    "bind": "${state.plazaPlaylists}",
+                    "itemTemplate": {
+                      "id": "pl_card",
+                      "type": "MediaCard",
+                      "variant": "poster",
+                      "props": {
+                        "showCornerRibbon": false,
+                        "badgePosition": "bottom-right"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "playlist",
+                          "params": {
+                            "id": "${item.id}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "view_charts",
+                "type": "Column",
+                "props": {
+                  "viewKey": "charts",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "ch_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "权威音乐排行榜",
+                      "size": "2xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "ch_filter",
+                    "type": "FilterBar",
+                    "variant": "pill",
+                    "props": {
+                      "activeValue": "${state.chartId}",
+                      "options": [
+                        {
+                          "label": "飙升榜",
+                          "value": "19723756"
+                        },
+                        {
+                          "label": "热歌榜",
+                          "value": "3778678"
+                        },
+                        {
+                          "label": "新歌榜",
+                          "value": "3779629"
+                        },
+                        {
+                          "label": "原创榜",
+                          "value": "2884035"
+                        },
+                        {
+                          "label": "抖音热歌",
+                          "value": "2250011882"
+                        },
+                        {
+                          "label": "ACG 榜",
+                          "value": "71385702"
+                        }
+                      ]
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "chartId": "${event.value}"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "fetchChartSongs",
+                        "assignTo": "state.chartSongs"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ch_list",
+                    "type": "DataList",
+                    "variant": "ranked",
+                    "bind": "${state.chartSongs}",
+                    "onClick": [
+                      {
+                        "type": "playMedia",
+                        "mediaType": "audio",
+                        "resolvePlayPipeline": "resolveSongUrl",
+                        "params": {
+                          "directSource": "auto",
+                          "id": "${item.id}",
+                          "title": "${item.title}",
+                          "artist": "${item.artist}",
+                          "quality": "${state.quality}"
+                        },
+                        "title": "${item.title}",
+                        "episodeTitle": "${item.subtitle}",
+                        "cover": "${item.cover}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "view_search",
+                "type": "Column",
+                "props": {
+                  "viewKey": "search",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "s_header_row",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between",
+                      "gap": 12
+                    },
+                    "children": [
+                      {
+                        "id": "s_title",
+                        "type": "Text",
+                        "props": {
+                          "text": "搜索结果",
+                          "size": "2xl",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "s_back_home",
+                        "type": "ActionButton",
+                        "variant": "outline",
+                        "props": {
+                          "label": "返回首页",
+                          "icon": "home"
+                        },
+                        "onClick": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "activeView": "home"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "s_bar",
+                    "type": "SearchBar",
+                    "props": {
+                      "placeholder": "输入歌名、歌手或关键词...",
+                      "defaultValue": "${state.keyword}",
+                      "showHistory": true,
+                      "suggestPipeline": "searchSuggest",
+                      "hotSearchPipeline": "fetchHotSearch"
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "keyword": "${event.keyword}"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "searchMusic",
+                        "assignTo": "state.searchResults"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "s_list",
+                    "type": "DataList",
+                    "variant": "standard",
+                    "bind": "${state.searchResults}",
+                    "onClick": [
+                      {
+                        "type": "playMedia",
+                        "mediaType": "audio",
+                        "resolvePlayPipeline": "resolveSongUrl",
+                        "params": {
+                          "kwRid": "${item.kwRid}",
+                          "id": "${item.id}",
+                          "title": "${item.title}",
+                          "artist": "${item.artist}",
+                          "quality": "${state.quality}"
+                        },
+                        "title": "${item.title}",
+                        "episodeTitle": "${item.subtitle}",
+                        "cover": "${item.cover}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "view_favorites",
+                "type": "Column",
+                "props": {
+                  "viewKey": "favorites",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "fav_header",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between",
+                      "gap": 12
+                    },
+                    "children": [
+                      {
+                        "id": "fav_title",
+                        "type": "Text",
+                        "props": {
+                          "text": "我的喜欢",
+                          "size": "2xl",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "fav_clear_btn",
+                        "type": "ActionButton",
+                        "variant": "outline",
+                        "props": {
+                          "label": "清空收藏",
+                          "icon": "delete"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "clearFavorites",
+                            "assignTo": "state.favorites"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已清空收藏列表"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "fav_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "desktop": 6,
+                        "tv": 6,
+                        "mobile": 3
+                      },
+                      "gap": 14
+                    },
+                    "bind": "${state.favorites}",
+                    "itemTemplate": {
+                      "id": "fav_card",
+                      "type": "MediaCard",
+                      "variant": "poster",
+                      "props": {
+                        "showCornerRibbon": false,
+                        "badgePosition": "bottom-right"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "playlist",
+                          "params": {
+                            "id": "${item.id}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "view_history",
+                "type": "Column",
+                "props": {
+                  "viewKey": "history",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "his_header",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between",
+                      "gap": 12
+                    },
+                    "children": [
+                      {
+                        "id": "his_title",
+                        "type": "Text",
+                        "props": {
+                          "text": "最近播放",
+                          "size": "2xl",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "his_clear_btn",
+                        "type": "ActionButton",
+                        "variant": "outline",
+                        "props": {
+                          "label": "清空足迹",
+                          "icon": "delete"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "clearHistory",
+                            "assignTo": "state.history"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已清空最近播放"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "his_list",
+                    "type": "DataList",
+                    "variant": "standard",
+                    "bind": "${state.history}",
+                    "onClick": [
+                      {
+                        "type": "playMedia",
+                        "mediaType": "audio",
+                        "resolvePlayPipeline": "resolveSongUrl",
+                        "params": {
+                          "directSource": "auto",
+                          "id": "${item.id}",
+                          "title": "${item.title}",
+                          "artist": "${item.subtitle}",
+                          "quality": "${state.quality}"
+                        },
+                        "title": "${item.title}",
+                        "episodeTitle": "${item.subtitle}",
+                        "cover": "${item.cover}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "playlist": {
+      "title": "歌单详情",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "quality": "320kmp3",
+        "info": {},
+        "tracks": [],
+        "favStatus": {
+          "favorited": false,
+          "label": "加入我的喜欢"
+        }
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchPlaylistInfo",
+          "assignTo": "state.info"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchPlaylistTracks",
+          "assignTo": "state.tracks"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "checkFavoritePlaylist",
+          "assignTo": "state.favStatus"
+        }
+      ],
+      "root": {
+        "id": "pl_detail_root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "pl_detail_header",
+            "type": "DetailHeader",
+            "props": {
+              "title": "${state.info.title}",
+              "cover": "${state.info.cover}",
+              "description": "${state.info.description}",
+              "year": "${state.info.year}",
+              "region": "${state.info.region}"
+            }
+          },
+          {
+            "id": "pl_detail_actions",
+            "type": "Row",
+            "props": {
+              "gap": 10
+            },
+            "children": [
+              {
+                "id": "pl_btn_fav",
+                "type": "ActionButton",
+                "variant": "capsule",
+                "props": {
+                  "label": "${state.favStatus.label}",
+                  "icon": "favorite"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "toggleFavoritePlaylist",
+                    "assignTo": "state.favStatus"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "${state.favStatus.label}"
+                  }
+                ]
+              },
+              {
+                "id": "pl_quality_bar",
+                "type": "FilterBar",
+                "variant": "soft",
+                "props": {
+                  "activeValue": "${state.quality}",
+                  "options": [
+                    {
+                      "label": "128k",
+                      "value": "128kmp3"
+                    },
+                    {
+                      "label": "320k",
+                      "value": "320kmp3"
+                    },
+                    {
+                      "label": "FLAC",
+                      "value": "2000kflac"
+                    }
+                  ]
+                },
+                "onChange": [
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "quality": "${event.value}"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pl_tracks_section",
+            "type": "Section",
+            "variant": "accent-bar",
+            "props": {
+              "title": "歌单曲目",
+              "subtitle": "点击任一歌曲自动跨源解析直链播放"
+            },
+            "children": [
+              {
+                "id": "pl_tracks_list",
+                "type": "DataList",
+                "variant": "ranked",
+                "bind": "${state.tracks}",
+                "onClick": [
+                  {
+                    "type": "playMedia",
+                    "mediaType": "audio",
+                    "resolvePlayPipeline": "resolveSongUrl",
+                    "params": {
+                      "directSource": "auto",
+                      "id": "${item.id}",
+                      "title": "${item.title}",
+                      "artist": "${item.artist}",
+                      "quality": "${state.quality}"
+                    },
+                    "title": "${item.title}",
+                    "episodeTitle": "${item.subtitle}",
+                    "cover": "${item.cover}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
