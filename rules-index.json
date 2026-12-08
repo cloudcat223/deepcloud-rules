@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 37,
-  "updatedAt": "2026-12-08T02:52:01.189Z",
+  "total": 40,
+  "updatedAt": "2026-12-08T02:58:03.873Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -29,6 +29,35 @@
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-deepcloud/rule.json",
       "updatedAt": "2026-12-07",
+      "installStatus": "available"
+    },
+    {
+      "id": "audio:zhenyin-music",
+      "name": "枕音",
+      "title": "枕音",
+      "author": "deepcloud",
+      "version": "3",
+      "category": "audio",
+      "description": "音乐提交说明给",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/zhenyin-music/rule.json",
+      "updatedAt": "2026-12-07",
+      "installStatus": "available"
+    },
+    {
+      "id": "comic:q-deepcloud",
+      "name": "模板·Q",
+      "title": "模板·Q",
+      "author": "发粪涂墙",
+      "version": "25090800",
+      "category": "comic",
+      "description": "首次提交",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/q-deepcloud/rule.json",
+      "updatedAt": "2026-12-02",
       "installStatus": "available"
     },
     {
@@ -539,6 +568,20 @@
       "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
       "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:yuedm-deepcloud",
+      "name": "阅动漫",
+      "title": "阅动漫",
+      "author": "小米粥&你们可以叫我狗浩啊",
+      "version": "416",
+      "category": "video",
+      "description": "首次提交",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/yuedm-deepcloud/rule.json",
+      "updatedAt": "2026-12-02",
       "installStatus": "available"
     }
   ]
