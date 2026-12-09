@@ -1541,28 +1541,27 @@
                           "size": "2xl",
                           "weight": "bold"
                         }
-                      },
+                      }
+                    ]
+                  },
+                  {
+                    "id": "mine_tab_bar",
+                    "type": "FilterBar",
+                    "variant": "pill",
+                    "props": {
+                      "activeValue": "${state.mineTab}",
+                      "options": [
+                        { "label": "收藏", "value": "favorites" },
+                        { "label": "追更", "value": "tracking" },
+                        { "label": "历史", "value": "history" }
+                      ]
+                    },
+                    "onChange": [
                       {
-                        "id": "mine_tab_pill",
-                        "type": "SelectPill",
-                        "props": {
-                          "icon": "layers",
-                          "label": "切换栏目",
-                          "value": "${state.mineTab}",
-                          "options": [
-                            { "label": "收藏", "value": "favorites" },
-                            { "label": "追更", "value": "tracking" },
-                            { "label": "历史", "value": "history" }
-                          ]
-                        },
-                        "onChange": [
-                          {
-                            "type": "setState",
-                            "patch": {
-                              "mineTab": "${event.value}"
-                            }
-                          }
-                        ]
+                        "type": "setState",
+                        "patch": {
+                          "mineTab": "${event.value}"
+                        }
                       }
                     ]
                   },
@@ -1590,9 +1589,10 @@
                         "id": "fav_title",
                         "type": "Text",
                         "props": {
-                          "text": "收藏",
-                          "size": "2xl",
-                          "weight": "bold"
+                          "text": "已收藏的影片",
+                          "size": "sm",
+                          "tone": "muted",
+                          "weight": "medium"
                         }
                       },
                       {
@@ -1656,6 +1656,7 @@
                     "id": "fav_grid",
                     "type": "Grid",
                     "props": {
+                      "emptyText": "暂无收藏内容 · 在影片详情页点击收藏即可加入",
                       "columns": {
                         "desktop": 6,
                         "tv": 6,
@@ -1740,9 +1741,10 @@
                         "id": "track_title",
                         "type": "Text",
                         "props": {
-                          "text": "追更中",
-                          "size": "2xl",
-                          "weight": "bold"
+                          "text": "正在追更的剧集",
+                          "size": "sm",
+                          "tone": "muted",
+                          "weight": "medium"
                         }
                       },
                       {
@@ -1806,6 +1808,7 @@
                     "id": "track_grid",
                     "type": "Grid",
                     "props": {
+                      "emptyText": "暂无追更剧集 · 开启追更后会自动追踪更新",
                       "columns": {
                         "desktop": 6,
                         "tv": 6,
@@ -1885,9 +1888,10 @@
                         "id": "hist_title",
                         "type": "Text",
                         "props": {
-                          "text": "历史",
-                          "size": "2xl",
-                          "weight": "bold"
+                          "text": "最近播放记录",
+                          "size": "sm",
+                          "tone": "muted",
+                          "weight": "medium"
                         }
                       },
                       {
@@ -1951,6 +1955,7 @@
                     "id": "hist_grid",
                     "type": "Grid",
                     "props": {
+                      "emptyText": "暂无观看历史 · 播放影片后会自动同步到这里",
                       "columns": {
                         "desktop": 6,
                         "tv": 6,
