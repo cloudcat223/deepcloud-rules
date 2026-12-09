@@ -5,7 +5,7 @@
   "app": {
     "id": "toolkit-env-detector",
     "name": "运行环境检测",
-    "version": 8,
+    "version": 9,
     "entryPage": "home",
     "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、依赖下载、按需安装与路径配置能力"
   },
@@ -56,6 +56,12 @@
       },
       "installDeps": {
         "description": "通过 pip 下载安装 Python 缺失爬虫依赖库"
+      },
+      "getTrackers": {
+        "description": "读取本地已保存的开源 BT Tracker 列表文本与数量"
+      },
+      "saveTrackers": {
+        "description": "校验去重并保存编辑后的 Tracker 节点文本"
       },
       "seedTrackers": {
         "description": "首次写入外部规则携带的默认 BT Tracker 列表"
@@ -167,6 +173,28 @@
           "action": "installDeps",
           "runtimeId": "${params.runtimeId}",
           "indexUrl": "${params.indexUrl}"
+        }
+      ]
+    },
+    "getTrackers": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "getTrackers"
+        }
+      ]
+    },
+    "saveTrackers": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "saveTrackers",
+          "text": "${params.text}",
+          "fallbackText": "${params.fallbackText}"
         }
       ]
     },
@@ -1468,16 +1496,8 @@
                 },
                 "onClick": [
                   {
-                    "type": "fetchPipeline",
-                    "pipeline": "probeRuntime",
-                    "params": {
-                      "runtimeId": "magnet"
-                    },
-                    "assignTo": "state.probe"
-                  },
-                  {
-                    "type": "toast",
-                    "message": "当前已加载 ${state.probe.trackerCount} 个 Tracker 节点"
+                    "type": "navigate",
+                    "page": "trackers"
                   }
                 ]
               },
@@ -1527,6 +1547,191 @@
                         "message": "${state.actionResult.message}"
                       }
                     ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "trackers": {
+      "title": "Tracker 列表",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "trackerData": {
+          "count": 0,
+          "text": ""
+        },
+        "actionResult": {
+          "ok": false,
+          "count": 0,
+          "text": "",
+          "message": ""
+        }
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "getTrackers",
+          "assignTo": "state.trackerData"
+        }
+      ],
+      "root": {
+        "id": "trk_root",
+        "type": "Column",
+        "props": {
+          "centered": true,
+          "maxWidth": 680,
+          "gap": 12
+        },
+        "children": [
+          {
+            "id": "trk_summary_group",
+            "type": "ListGroup",
+            "children": [
+              {
+                "id": "trk_summary_row",
+                "type": "ListRow",
+                "props": {
+                  "icon": "radar",
+                  "iconColor": "amber",
+                  "title": "当前有效 Tracker 节点",
+                  "subtitle": "每行一条（支持 udp://、http://、https://、ws://、wss://，保存时自动去重校验）",
+                  "trailing": "${state.trackerData.count} 个"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "getTrackers",
+                    "assignTo": "state.trackerData"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "已刷新：共 ${state.trackerData.count} 个有效节点"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "trk_editor_input",
+            "type": "Input",
+            "props": {
+              "field": "trackersText",
+              "label": "Tracker 节点列表（可直接查看、增删、粘贴或修改）",
+              "placeholder": "udp://tracker.example:6969/announce",
+              "defaultValue": "${state.trackerData.text}",
+              "multiline": true,
+              "minLines": 10,
+              "maxLines": 16
+            }
+          },
+          {
+            "id": "trk_actions_group",
+            "type": "ListGroup",
+            "children": [
+              {
+                "id": "trk_act_save",
+                "type": "ListRow",
+                "props": {
+                  "icon": "badge",
+                  "iconColor": "emerald",
+                  "title": "保存并应用修改",
+                  "subtitle": "过滤无效注释与重复地址，写入本地 trackers.txt 并更新计数"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "saveTrackers",
+                    "params": {
+                      "text": "${form.trackersText}",
+                      "fallbackText": "${state.trackerData.text}"
+                    },
+                    "assignTo": "state.actionResult"
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "getTrackers",
+                    "assignTo": "state.trackerData"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "${state.actionResult.message}"
+                  }
+                ]
+              },
+              {
+                "id": "trk_act_update",
+                "type": "ListRow",
+                "props": {
+                  "icon": "refresh",
+                  "iconColor": "blue",
+                  "title": "从订阅地址更新",
+                  "subtitle": "https://cf.trackerslist.com/best.txt",
+                  "progressKey": "trackers"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "title": "从订阅地址更新 Tracker",
+                    "message": "输入或使用默认 Tracker 订阅链接覆盖更新本地列表。",
+                    "submitLabel": "拉取更新",
+                    "fields": [
+                      {
+                        "field": "url",
+                        "label": "订阅地址",
+                        "defaultValue": "https://cf.trackerslist.com/best.txt",
+                        "placeholder": "https://mirror.example/trackers_best.txt"
+                      }
+                    ],
+                    "onSubmit": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "updateTrackers",
+                        "params": {
+                          "url": "${form.url}",
+                          "fallbackUrl": "https://cf.trackerslist.com/best.txt"
+                        },
+                        "assignTo": "state.actionResult"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "getTrackers",
+                        "assignTo": "state.trackerData"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "trk_act_copy",
+                "type": "ListRow",
+                "props": {
+                  "icon": "copy",
+                  "iconColor": "teal",
+                  "title": "复制全部 Tracker 节点"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "copyText",
+                    "params": {
+                      "text": "${form.trackersText}",
+                      "fallbackText": "${state.trackerData.text}"
+                    },
+                    "assignTo": "state.actionResult"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "${state.actionResult.message}"
                   }
                 ]
               }
