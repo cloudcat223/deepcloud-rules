@@ -7,8 +7,7 @@
     "name": "猫源运行服务",
     "version": 2,
     "entryPage": "home",
-    "description": "提供 CatVod 猫源导入运行和片源播放解析能力",
-    "author": "DeepCloud Community"
+    "description": "提供 CatVod 猫源导入运行和片源播放解析能力"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -39,6 +38,12 @@
   },
   "exports": {
     "pipelines": {
+      "importSubscription": {
+        "description": "从远程 index.js.md5 / .gz / .js / .zip 订阅链接拉取猫源并展开多站点入库"
+      },
+      "resolveCatalogStage": {
+        "description": "统一分派单站点或 CatVodOpen 多站点聚合包各阶段请求并归一化"
+      },
       "listSources": {
         "description": "读取已导入的 CatVod / 猫源包列表"
       },
@@ -68,7 +73,223 @@
       }
     }
   },
+  "functions": {
+    "parseCatVodUrlPlan": {
+      "code": "const rawUrl = String((params && params.url) || \"\").trim();\n      if (!/^https?:\\/\\/[^/\\s]+/i.test(rawUrl)) {\n        throw new Error(\"请输入有效的 http/https 猫源订阅链接\");\n      }\n      const noQuery = rawUrl.split(/[?#]/)[0];\n      const hostMatch = rawUrl.match(/^https?:\\/\\/([^/:?#]+)/i);\n      const host = hostMatch ? hostMatch[1] : \"catvod\";\n      const pathPart = noQuery.replace(/^https?:\\/\\/[^/]+/i, \"\");\n      const segs = pathPart.split(\"/\").filter(Boolean);\n      const lower = noQuery.toLowerCase();\n      const isZip = lower.endsWith(\".zip\");\n      const isMd5 = lower.endsWith(\".md5\");\n      const isGz = lower.endsWith(\".gz\");\n\n      let indexUrl = rawUrl;\n      let fallbackUrl = \"\";\n      if (isMd5) {\n        const stripped = rawUrl.replace(/\\.md5(\\?.*)?$/i, \"\");\n        const baseJs = /\\.js$/i.test(stripped) ? stripped : rawUrl.replace(/[^/]+$/, \"index.js\");\n        indexUrl = baseJs + \".gz\";\n        fallbackUrl = baseJs;\n      } else if (isGz) {\n        fallbackUrl = rawUrl.replace(/\\.gz(\\?.*)?$/i, \"\");\n      }\n      const dirBase = noQuery.replace(/[^/]+$/, \"\");\n      const configUrl = dirBase + \"index.config.js\";\n\n      // 稳定 FNV-1a 64-bit 风格双 32-bit hex 摘要，确保不同 URL 不互相覆盖\n      let h1 = 2166136261;\n      let h2 = 33554467;\n      for (let i = 0; i < rawUrl.length; i++) {\n        const ch = rawUrl.charCodeAt(i);\n        h1 = Math.imul(h1 ^ ch, 16777619) >>> 0;\n        h2 = Math.imul(h2 ^ (ch + i), 2654435761) >>> 0;\n      }\n      const hash = h1.toString(16).padStart(8, \"0\") + h2.toString(16).padStart(8, \"0\");\n      const safeHost = host.replace(/[^a-zA-Z0-9._-]+/g, \"_\");\n      const dirName = \"CatVodHub/\" + safeHost + \"_\" + hash;\n\n      const customName = String((params && params.customName) || \"\").trim();\n      const inferred = segs.length >= 2 ? host + \" · \" + segs[segs.length - 2] : host;\n      const title = customName || inferred;\n\n      return {\n        rawUrl,\n        isZip,\n        isMd5,\n        dirName,\n        indexUrl,\n        fallbackUrl,\n        configUrl,\n        title,\n      };"
+    },
+    "extractCatVodMd5": {
+      "code": "const txt = String((params && params.md5Text) || (typeof input === \"string\" ? input : \"\") || \"\");\n      const m = txt.match(/\\b[0-9a-fA-F]{32}\\b/);\n      return m ? m[0].toLowerCase() : \"\";"
+    },
+    "assertCatVodIndex": {
+      "code": "const text = String((params && params.text) || (typeof input === \"string\" ? input : \"\") || \"\");\n      if (!text.trim()) {\n        throw new Error(\"未读取到 index.js 脚本内容\");\n      }\n      const ok =\n        text.indexOf(\"catServerFactory\") !== -1 ||\n        /\\bexport\\b.*\\bfunction\\s+start\\b|exports\\.start\\s*=|start\\s*\\(/.test(text);\n      if (!ok) {\n        throw new Error(\"下载的 index.js 不包含标准 CatVod start() / catServerFactory 导出\");\n      }\n      return { ok: true, dirPath: String((params && params.dirPath) || \"\") };"
+    },
+    "buildCatVodEntries": {
+      "code": "const dirPath = String((params && params.dirPath) || \"\");\n      const title = String((params && params.title) || \"CatVod 猫源\");\n      const cfg = (params && params.config) || input || {};\n\n      function stableHash(seed) {\n        let h1 = 2166136261;\n        let h2 = 33554467;\n        for (let i = 0; i < seed.length; i++) {\n          const ch = seed.charCodeAt(i);\n          h1 = Math.imul(h1 ^ ch, 16777619) >>> 0;\n          h2 = Math.imul(h2 ^ (ch + i), 2654435761) >>> 0;\n        }\n        return (h1.toString(16).padStart(8, \"0\") + h2.toString(16).padStart(8, \"0\")).slice(0, 12);\n      }\n\n      const sites = cfg && cfg.video && Array.isArray(cfg.video.sites) ? cfg.video.sites : [];\n      const validSites = [];\n      for (let i = 0; i < sites.length; i++) {\n        const s = sites[i];\n        if (!s || typeof s !== \"object\") continue;\n        const api = String(s.api || \"\").trim().replace(/\\/+$/, \"\");\n        const key = String(s.key || \"\").trim();\n        const name = String(s.name || key || \"\").trim();\n        if (!api.startsWith(\"/\") || !name) continue;\n        if (s.enable === false) continue;\n        if (key === \"nodejs_baseset\" || api.indexOf(\"/baseset/\") !== -1 || api.indexOf(\"/push/\") !== -1) continue;\n        validSites.push({ key, name, api });\n      }\n\n      if (validSites.length > 0) {\n        const items = validSites.map((s) => ({\n          id: \"tvbox_cat_\" + stableHash(dirPath + \"|\" + s.api),\n          kind: \"tvbox_cat\",\n          title: title + \" · \" + s.name,\n          baseUrl: dirPath,\n          ext: s.api,\n          group: title,\n        }));\n        return {\n          items,\n          count: items.length,\n          message: \"已展开 CatVod 聚合源「\" + title + \"」共 \" + items.length + \" 个站点\",\n        };\n      }\n\n      return {\n        items: [\n          {\n            id: \"tvbox_cat_\" + stableHash(dirPath),\n            kind: \"tvbox_cat\",\n            title,\n            baseUrl: dirPath,\n            ext: \"\",\n            group: \"CatVod 猫源\",\n          },\n        ],\n        count: 1,\n        message: \"已导入 CatVod 订阅：\" + title,\n      };"
+    },
+    "buildCatVodStageCall": {
+      "code": "const entry = (params && params.entry) || {};\n      const stage = String((params && params.stage) || \"home\").trim();\n      const step = (params && params.step) || {};\n      const prefix = String(entry.ext || \"\").trim().replace(/\\/+$/, \"\");\n      const category = String(step.category || \"\").trim();\n      const keyword = String(step.keyword || \"\").trim();\n      const page = Number(step.page || 1) || 1;\n      const itemId = String(step.id || step.detailUrl || \"\").trim();\n      const flag = String(step.flag || \"\").trim();\n\n      let subPath = \"/home\";\n      let body = {};\n      if (stage === \"list\" && category) {\n        subPath = \"/category\";\n        body = { id: category, page, filter: false, filters: {} };\n      } else if (stage === \"search\") {\n        subPath = \"/search\";\n        body = { wd: keyword, page };\n      } else if (stage === \"detail\") {\n        subPath = \"/detail\";\n        body = { id: itemId };\n      } else if (stage === \"play\") {\n        subPath = \"/play\";\n        body = { flag, id: String(step.url || itemId).trim(), flags: [] };\n      }\n\n      return {\n        sourceId: String(entry.id || \"\"),\n        dirPath: String(entry.baseUrl || \"\"),\n        prefix,\n        subPath,\n        path: prefix + subPath,\n        method: \"POST\",\n        body,\n      };"
+    },
+    "buildCatVodFallbackCall": {
+      "code": "const cfg = (params && params.config) || {};\n      const callPlan = (params && params.callPlan) || {};\n      if (callPlan.prefix) return { hasFallback: false };\n      const sites = cfg && cfg.video && Array.isArray(cfg.video.sites) ? cfg.video.sites : [];\n      for (let i = 0; i < sites.length; i++) {\n        const s = sites[i];\n        if (!s || typeof s !== \"object\") continue;\n        const api = String(s.api || \"\").trim().replace(/\\/+$/, \"\");\n        const key = String(s.key || \"\").trim();\n        if (!api.startsWith(\"/\") || s.enable === false) continue;\n        if (key === \"nodejs_baseset\" || api.indexOf(\"/baseset/\") !== -1 || api.indexOf(\"/push/\") !== -1) continue;\n        return {\n          hasFallback: true,\n          sourceId: callPlan.sourceId,\n          dirPath: callPlan.dirPath,\n          path: api + String(callPlan.subPath || \"/home\"),\n          body: callPlan.body || {},\n        };\n      }\n      return { hasFallback: false };"
+    },
+    "normalizeCatVodStageOutput": {
+      "code": "const stage = String((params && params.stage) || \"home\").trim();\n      const retryRes = params && params.retryRes;\n      const firstRes = params && params.firstRes;\n      const data = retryRes && typeof retryRes === \"object\" && !retryRes.__err ? retryRes : firstRes;\n      if (!data || typeof data !== \"object\") return stage === \"categories\" ? [] : [];\n      if (data.__err) return data;\n\n      if (stage === \"categories\") {\n        const cls = Array.isArray(data.class) ? data.class : [];\n        return cls.map((c) => ({\n          label: String((c && c.type_name) || \"\"),\n          value: String((c && c.type_id) || \"\"),\n        }));\n      }\n\n      if (stage === \"home\" || stage === \"list\" || stage === \"search\") {\n        const list = Array.isArray(data.list) ? data.list : [];\n        return list.map((it) => ({\n          id: String((it && (it.vod_id || it.id)) || \"\"),\n          title: String((it && (it.vod_name || it.title)) || \"\"),\n          cover: String((it && (it.vod_pic || it.cover)) || \"\"),\n          banner: String((it && (it.vod_pic || it.cover)) || \"\"),\n          badge: String((it && (it.vod_remarks || it.badge)) || \"\"),\n          subtitle: String((it && it.vod_actor) || \"\"),\n          url: String((it && (it.vod_id || it.id)) || \"\"),\n        }));\n      }\n\n      if (stage === \"detail\") {\n        const list = Array.isArray(data.list) ? data.list : [];\n        const d = list[0] || {};\n        const froms = String(d.vod_play_from || \"\").split(\"$$$\");\n        const urls = String(d.vod_play_url || \"\").split(\"$$$\");\n        const playlists = [];\n        for (let i = 0; i < froms.length; i++) {\n          const name = String(froms[i] || \"\").trim() || \"线路\" + (i + 1);\n          const segs = String(urls[i] || \"\").split(\"#\").filter(Boolean);\n          const episodes = segs.map((seg) => {\n            const idx = seg.indexOf(\"$\");\n            if (idx === -1) return { title: seg, url: seg, flag: name };\n            return { title: seg.slice(0, idx), url: seg.slice(idx + 1), flag: name };\n          });\n          if (episodes.length > 0) playlists.push({ name, episodes });\n        }\n        return {\n          id: String(d.vod_id || \"\"),\n          title: String(d.vod_name || \"\"),\n          cover: String(d.vod_pic || \"\"),\n          description: String(d.vod_content || \"\"),\n          playlists,\n        };\n      }\n\n      if (stage === \"play\") {\n        return data;\n      }\n      return data;"
+    }
+  },
   "pipelines": {
+    "importSubscription": {
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "parseCatVodUrlPlan",
+          "params": {
+            "url": "${params.url}",
+            "customName": "${params.customName}"
+          },
+          "saveAs": "plan"
+        },
+        {
+          "op": "http",
+          "when": {
+            "value": "${vars.plan.isMd5}",
+            "eq": true
+          },
+          "method": "GET",
+          "url": "${vars.plan.rawUrl}",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+          },
+          "saveAs": "md5Text"
+        },
+        {
+          "op": "callFunction",
+          "fn": "extractCatVodMd5",
+          "params": {
+            "md5Text": "${vars.md5Text}"
+          },
+          "saveAs": "expectedMd5"
+        },
+        {
+          "op": "hostQuery",
+          "target": "sandboxFile",
+          "when": {
+            "value": "${vars.plan.isZip}",
+            "eq": false
+          },
+          "dirName": "${vars.plan.dirName}",
+          "fileName": "index.js",
+          "url": "${vars.plan.indexUrl}",
+          "fallbackUrl": "${vars.plan.fallbackUrl}",
+          "gunzip": true,
+          "expectedMd5": "${vars.expectedMd5}",
+          "saveAs": "savedIndex"
+        },
+        {
+          "op": "hostQuery",
+          "target": "sandboxFile",
+          "when": {
+            "value": "${vars.plan.isZip}",
+            "eq": false
+          },
+          "dirName": "${vars.plan.dirName}",
+          "fileName": "index.config.js",
+          "url": "${vars.plan.configUrl}",
+          "optional": true
+        },
+        {
+          "op": "hostQuery",
+          "target": "sandboxFile",
+          "action": "unzipUrl",
+          "when": {
+            "value": "${vars.plan.isZip}",
+            "eq": true
+          },
+          "dirName": "${vars.plan.dirName}",
+          "url": "${vars.plan.rawUrl}",
+          "saveAs": "savedIndex"
+        },
+        {
+          "op": "hostQuery",
+          "target": "sandboxFile",
+          "action": "readText",
+          "dirPath": "${vars.savedIndex.dirPath}",
+          "fileName": "index.js",
+          "maxChars": 8192,
+          "saveAs": "indexText"
+        },
+        {
+          "op": "callFunction",
+          "fn": "assertCatVodIndex",
+          "params": {
+            "text": "${vars.indexText}",
+            "dirPath": "${vars.savedIndex.dirPath}"
+          }
+        },
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${vars.savedIndex.dirPath}",
+          "dirPath": "${vars.savedIndex.dirPath}",
+          "path": "/config",
+          "method": "GET",
+          "saveAs": "configRes"
+        },
+        {
+          "op": "callFunction",
+          "fn": "buildCatVodEntries",
+          "params": {
+            "config": "${vars.configRes}",
+            "dirPath": "${vars.savedIndex.dirPath}",
+            "title": "${vars.plan.title}"
+          },
+          "saveAs": "built"
+        },
+        {
+          "op": "hostQuery",
+          "target": "resourceStore",
+          "action": "upsertBatch",
+          "items": "${vars.built.items}"
+        }
+      ]
+    },
+    "resolveCatalogStage": {
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "buildCatVodStageCall",
+          "params": {
+            "entry": "${params.entry}",
+            "stage": "${params.stage}",
+            "step": "${params.step}"
+          },
+          "saveAs": "callPlan"
+        },
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${vars.callPlan.sourceId}",
+          "dirPath": "${vars.callPlan.dirPath}",
+          "path": "${vars.callPlan.path}",
+          "method": "POST",
+          "body": "${vars.callPlan.body}",
+          "saveAs": "firstRes"
+        },
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "when": {
+            "value": "${vars.firstRes.statusCode}",
+            "eq": 404
+          },
+          "action": "call",
+          "sourceId": "${vars.callPlan.sourceId}",
+          "dirPath": "${vars.callPlan.dirPath}",
+          "path": "/config",
+          "method": "GET",
+          "saveAs": "fallbackCfg"
+        },
+        {
+          "op": "callFunction",
+          "fn": "buildCatVodFallbackCall",
+          "when": {
+            "value": "${vars.firstRes.statusCode}",
+            "eq": 404
+          },
+          "params": {
+            "config": "${vars.fallbackCfg}",
+            "callPlan": "${vars.callPlan}"
+          },
+          "saveAs": "fallbackPlan"
+        },
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "when": {
+            "value": "${vars.fallbackPlan.hasFallback}",
+            "eq": true
+          },
+          "action": "call",
+          "sourceId": "${vars.fallbackPlan.sourceId}",
+          "dirPath": "${vars.fallbackPlan.dirPath}",
+          "path": "${vars.fallbackPlan.path}",
+          "method": "POST",
+          "body": "${vars.fallbackPlan.body}",
+          "saveAs": "retryRes"
+        },
+        {
+          "op": "callFunction",
+          "fn": "normalizeCatVodStageOutput",
+          "params": {
+            "stage": "${params.stage}",
+            "firstRes": "${vars.firstRes}",
+            "retryRes": "${vars.retryRes}",
+            "fallbackPlan": "${vars.fallbackPlan}"
+          }
+        }
+      ]
+    },
     "listSources": {
       "steps": [
         {
@@ -283,7 +504,10 @@
         "mobile"
       ],
       "state": {
-        "activeView": "home"
+        "activeView": "home",
+        "showUrlImport": "false",
+        "lastImport": {},
+        "errorBanner": {}
       },
       "root": {
         "id": "cat_shell",
@@ -361,8 +585,9 @@
                         },
                         "onClick": [
                           {
-                            "type": "openHost",
-                            "target": "toolkitImportCatVodUrl"
+                            "type": "setState",
+                            "target": "state.showUrlImport",
+                            "value": "true"
                           }
                         ]
                       },
@@ -401,10 +626,80 @@
                     ]
                   },
                   {
+                    "id": "cat_url_import_form",
+                    "type": "Form",
+                    "visibleWhen": {
+                      "value": "${state.showUrlImport}",
+                      "eq": "true"
+                    },
+                    "props": {
+                      "submitLabel": "下载并导入"
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "submitForm",
+                        "pipeline": "importSubscription",
+                        "assignTo": "state.lastImport",
+                        "errorTo": "state.errorBanner"
+                      },
+                      {
+                        "type": "setState",
+                        "target": "state.showUrlImport",
+                        "value": "false"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "cat_url_input",
+                        "type": "Input",
+                        "props": {
+                          "field": "url",
+                          "label": "猫源订阅链接",
+                          "placeholder": "https://.../index.js.md5"
+                        }
+                      },
+                      {
+                        "id": "cat_name_input",
+                        "type": "Input",
+                        "props": {
+                          "field": "customName",
+                          "label": "自定义名称（可选）",
+                          "placeholder": "留空将自动从域名与路径生成"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "cat_import_ok_banner",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "visibleWhen": {
+                      "value": "${state.lastImport.imported}",
+                      "gt": 0
+                    },
+                    "props": {
+                      "title": "订阅导入成功",
+                      "subtitle": "已入库 ${state.lastImport.imported} 个猫源站点"
+                    }
+                  },
+                  {
+                    "id": "cat_import_err_banner",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "visibleWhen": {
+                      "value": "${state.errorBanner.message}",
+                      "neq": ""
+                    },
+                    "props": {
+                      "title": "导入异常",
+                      "subtitle": "${state.errorBanner.message}"
+                    }
+                  },
+                  {
                     "id": "cat_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "提供本机 CatVod Node Worker 运行时，兼容标准猫源目录与 ZIP 包。规则文件只保存在本机。",
+                      "text": "提供本机 CatVod Node Worker 运行时，兼容标准猫源目录、ZIP 包与远程订阅。规则文件只保存在本机。",
                       "size": "xs",
                       "tone": "muted"
                     }
