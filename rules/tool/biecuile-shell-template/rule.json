@@ -2695,22 +2695,34 @@
               "year": "${state.detail.year}",
               "region": "${state.detail.region}",
               "rating": "${state.detail.rating}"
-            }
-          },
-          {
-            "id": "detail_native_bar",
-            "type": "Row",
-            "props": {
-              "gap": 10
             },
             "children": [
               {
+                "id": "btn_batch_download",
+                "type": "ActionButton",
+                "variant": "icon",
+                "props": {
+                  "label": "离线缓存",
+                  "icon": "download",
+                  "iconOnly": true
+                },
+                "onClick": [
+                  {
+                    "type": "openHost",
+                    "target": "batchDownload",
+                    "title": "${state.detail.title}"
+                  }
+                ]
+              },
+              {
                 "id": "btn_toggle_favorite",
                 "type": "ActionButton",
-                "variant": "capsule",
+                "variant": "icon",
                 "props": {
                   "label": "${state.favoriteState.label}",
-                  "icon": "favorite"
+                  "icon": "favorite",
+                  "iconOnly": true,
+                  "active": "${state.favoriteState.favorited}"
                 },
                 "onClick": [
                   {
@@ -2732,10 +2744,12 @@
               {
                 "id": "btn_toggle_track",
                 "type": "ActionButton",
-                "variant": "capsule",
+                "variant": "icon",
                 "props": {
                   "label": "${state.trackState.label}",
-                  "icon": "bookmark"
+                  "icon": "calendar",
+                  "iconOnly": true,
+                  "active": "${state.trackState.tracked}"
                 },
                 "onClick": [
                   {
@@ -2752,58 +2766,6 @@
                       "cover": "${state.detail.cover}",
                       "badge": "${route.badge}"
                     }
-                  }
-                ]
-              },
-              {
-                "id": "btn_batch_download",
-                "type": "ActionButton",
-                "variant": "capsule",
-                "props": {
-                  "label": "离线缓存",
-                  "icon": "download"
-                },
-                "onClick": [
-                  {
-                    "type": "openHost",
-                    "target": "batchDownload",
-                    "title": "${state.detail.title}"
-                  }
-                ]
-              },
-              {
-                "id": "btn_tmdb_match",
-                "type": "ActionButton",
-                "variant": "capsule",
-                "props": {
-                  "label": "TMDB 刮削",
-                  "icon": "sparkles"
-                },
-                "onClick": [
-                  {
-                    "type": "openHost",
-                    "target": "toolkitTmdbMatch",
-                    "assignTo": "state.detail",
-                    "query": "${state.detail.title}"
-                  }
-                ]
-              },
-              {
-                "id": "btn_open_origin_hiker",
-                "type": "ActionButton",
-                "variant": "capsule",
-                "props": {
-                  "label": "用原容器打开",
-                  "icon": "play"
-                },
-                "onClick": [
-                  {
-                    "type": "openHost",
-                    "target": "hikerDetail",
-                    "sourceId": "${route.sourceId}",
-                    "detailUrl": "${route.detailUrl}",
-                    "title": "${state.detail.title}",
-                    "cover": "${state.detail.cover}"
                   }
                 ]
               }
