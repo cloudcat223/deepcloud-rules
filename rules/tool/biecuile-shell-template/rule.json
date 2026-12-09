@@ -5,7 +5,7 @@
   "app": {
     "id": "biecuile-shell-template",
     "name": "影客",
-    "version": 14,
+    "version": 15,
     "entryPage": "home",
     "description": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
     "settingsSchema": [
@@ -465,6 +465,15 @@
           "target": "listProviders"
         }
       ]
+    },
+    "loadCapabilityStatus": {
+      "description": "查询当前小程序已安装且开启的依赖组件状态（用于控制设置页等入口按需显隐）",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "capabilityStatus"
+        }
+      ]
     }
   },
   "pages": {
@@ -815,7 +824,14 @@
             "statusText": "未登录"
           }
         ],
-        "capabilityProviders": []
+        "capabilityProviders": [],
+        "capabilityStatus": {
+          "apps": {},
+          "roles": {},
+          "hasNetdisk": false,
+          "hasTracker": false,
+          "hasTmdb": false
+        }
       },
       "onLoad": [
         {
@@ -882,6 +898,11 @@
           "type": "fetchPipeline",
           "pipeline": "fetchHome",
           "assignTo": "state.items"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadCapabilityStatus",
+          "assignTo": "state.capabilityStatus"
         }
       ],
       "root": {
@@ -927,11 +948,6 @@
                   "label": "资源",
                   "value": "sources",
                   "icon": "source"
-                },
-                {
-                  "label": "能力组件",
-                  "value": "capabilities",
-                  "icon": "layers"
                 }
               ]
             }
@@ -975,6 +991,11 @@
             "type": "fetchPipeline",
             "pipeline": "loadSourceCards",
             "assignTo": "state.sourceCards"
+          },
+          {
+            "type": "fetchPipeline",
+            "pipeline": "loadCapabilityStatus",
+            "assignTo": "state.capabilityStatus"
           },
           {
             "type": "fetchPipeline",
@@ -2313,83 +2334,125 @@
                     "id": "capabilities_hub",
                     "type": "CapabilityProviders",
                     "props": {
-                      "title": "能力组件与提供方",
-                      "subtitle": "内置动态能力装载中心：展示当前小程序注册所需能力及本机提供方，支持启停、一键安装与快速导入。",
-                      "showUnregistered": true,
+                      "title": "能力组件与依赖插件",
+                      "subtitle": "上区展示当前小程序向外提供的能力，下区管理所需外部 DSL 插件；关闭或未安装的依赖组件不会在设置等界面显示。",
+                      "backView": "settings",
+                      "showOtherPlugins": false,
                       "allowToggle": true,
                       "allowQuickInstall": true,
-                      "registry": [
+                      "dependencies": [
                         {
-                          "role": "searchable-source",
-                          "title": "片源检索与跨源目录",
-                          "description": "提供猫源 / JS 等扩展片源检索与目录接入",
-                          "suggestedAppId": "toolkit-catvod-host",
-                          "keywords": [
-                            "catvod",
-                            "猫源",
-                            "检索"
-                          ],
-                          "required": true
-                        },
-                        {
+                          "appId": "toolkit-netdisk-accounts",
                           "role": "stream-resolver",
-                          "title": "网盘账号与直链解析",
-                          "description": "提供网盘扫码登录、账号状态与分享解析调度",
-                          "suggestedAppId": "toolkit-netdisk-accounts",
+                          "title": "网盘服务与账号登录",
+                          "description": "提供夸克 / UC / 百度 / 阿里云盘 / 迅雷 / 115 / 天翼 / 123 云盘扫码及网页登录，启用后在设置中展示网盘入口",
                           "keywords": [
                             "netdisk",
                             "网盘账号",
                             "解析"
                           ],
-                          "required": true
+                          "required": false,
+                          "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-accounts/rule.json"
                         },
                         {
+                          "appId": "toolkit-netdisk-resolver",
                           "role": "netdisk-provider",
                           "title": "网盘分享直链提取",
-                          "description": "负责解析网盘分享链接直链及选集浏览",
-                          "suggestedAppId": "toolkit-netdisk-resolver",
+                          "description": "负责解析网盘分享链接直链及多集文件夹浏览",
                           "keywords": [
                             "netdisk-resolver",
                             "网盘直链"
                           ],
-                          "required": false
+                          "required": false,
+                          "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-resolver/rule.json"
                         },
                         {
+                          "appId": "toolkit-catvod-host",
+                          "role": "searchable-source",
+                          "title": "CatVod 猫源扩展宿主",
+                          "description": "提供猫源 JS / 订阅接入、跨源检索与网盘直链解析",
+                          "keywords": [
+                            "catvod",
+                            "猫源",
+                            "检索"
+                          ],
+                          "required": false,
+                          "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-catvod-host/rule.json"
+                        },
+                        {
+                          "appId": "toolkit-series-tracker",
                           "role": "tracker-provider",
                           "title": "剧集追更服务",
-                          "description": "提供加入/移出追更清单与更新检测能力",
-                          "suggestedAppId": "toolkit-series-tracker",
+                          "description": "提供详情页加入追更、追更列表管理与新集数检测能力",
                           "keywords": [
                             "tracker",
                             "追更"
                           ],
-                          "required": false
+                          "required": false,
+                          "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-series-tracker/rule.json"
                         },
                         {
+                          "appId": "toolkit-tmdb-scraper",
                           "role": "metadata-provider",
                           "title": "TMDB 元数据刮削",
-                          "description": "补充演职员表、分集剧照、评分与剧集简介",
-                          "suggestedAppId": "toolkit-tmdb-scraper",
+                          "description": "补充电影剧集简介、演职员表、分集剧照与评分信息",
                           "keywords": [
                             "tmdb",
                             "刮削"
                           ],
-                          "required": false
+                          "required": false,
+                          "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tmdb-scraper/rule.json"
                         },
                         {
+                          "appId": "toolkit-tvbox-live-hub",
+                          "role": "catalog-provider",
+                          "title": "TVBox 与直播订阅扩展",
+                          "description": "兼容 TVBox 单多仓配置、本地 Python 源与 M3U/TXT 直播",
+                          "keywords": [
+                            "tvbox",
+                            "直播",
+                            "订阅"
+                          ],
+                          "required": false,
+                          "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tvbox-live-hub/rule.json"
+                        },
+                        {
+                          "appId": "toolkit-env-detector",
                           "role": "system-utility",
-                          "title": "运行环境与扩展工具",
-                          "description": "提供环境检测、TVBox 订阅解析与画质调节能力",
-                          "suggestedAppId": "toolkit-env-detector",
+                          "title": "运行环境检测组件",
+                          "description": "检测本机 Python / Node.js / Java 与 Android Jar 运行状态",
                           "keywords": [
                             "env",
                             "环境",
-                            "tvbox"
+                            "detector"
                           ],
-                          "required": false
+                          "required": false,
+                          "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-env-detector/rule.json"
                         }
                       ]
-                    }
+                    },
+                    "onChange": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "loadCapabilityStatus",
+                        "assignTo": "state.capabilityStatus"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "loadNetdiskAccounts",
+                        "assignTo": "state.netdiskAccounts"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "loadNetdiskRows",
+                        "assignTo": "state.netdiskRows"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "loadTracking",
+                        "assignTo": "state.tracking"
+                      }
+                    ]
                   }
                 ]
               },
@@ -2676,7 +2739,8 @@
                             "page": "home",
                             "app": "toolkit-netdisk-accounts"
                           }
-                        ]
+                        ],
+                        "visibleWhen": "${state.capabilityStatus.hasNetdisk}"
                       }
                     ]
                   },
@@ -2700,9 +2764,9 @@
                         "props": {
                           "icon": "layers",
                           "iconColor": "blue",
-                          "title": "能力组件与提供方",
-                          "subtitle": "查看当前应用注册需要的能力、启停提供方并一键安装或导入扩展组件",
-                          "trailing": "进入页面"
+                          "title": "能力组件与依赖插件",
+                          "subtitle": "按小程序查看对外能力与所需扩展插件，支持一键安装或启停",
+                          "trailing": "管理"
                         },
                         "onClick": [
                           {
@@ -2722,7 +2786,8 @@
                       "text": "网盘登录、猫源、TVBox、追更与刮削能力均由对应服务小程序提供，凭据仅保存在本机。",
                       "size": "xs",
                       "tone": "muted"
-                    }
+                    },
+                    "visibleWhen": "${state.capabilityStatus.hasNetdisk}"
                   }
                 ]
               }
@@ -2905,7 +2970,7 @@
       }
     },
     "capabilities": {
-      "title": "能力组件与提供方",
+      "title": "能力组件与依赖插件",
       "targets": [
         "desktop",
         "mobile"
@@ -2919,83 +2984,124 @@
             "id": "capabilities_page_hub",
             "type": "CapabilityProviders",
             "props": {
-              "title": "能力组件与提供方",
-              "subtitle": "内置动态能力装载中心：展示当前小程序注册所需能力及本机提供方，支持启停、一键安装与快速导入。",
-              "showUnregistered": true,
+              "title": "能力组件与依赖插件",
+              "subtitle": "上区展示当前小程序向外提供的能力，下区管理所需外部 DSL 插件；关闭或未安装的依赖组件不会在设置等界面显示。",
+              "showOtherPlugins": false,
               "allowToggle": true,
               "allowQuickInstall": true,
-              "registry": [
+              "dependencies": [
                 {
-                  "role": "searchable-source",
-                  "title": "片源检索与跨源目录",
-                  "description": "提供猫源 / JS 等扩展片源检索与目录接入",
-                  "suggestedAppId": "toolkit-catvod-host",
-                  "keywords": [
-                    "catvod",
-                    "猫源",
-                    "检索"
-                  ],
-                  "required": true
-                },
-                {
+                  "appId": "toolkit-netdisk-accounts",
                   "role": "stream-resolver",
-                  "title": "网盘账号与直链解析",
-                  "description": "提供网盘扫码登录、账号状态与分享解析调度",
-                  "suggestedAppId": "toolkit-netdisk-accounts",
+                  "title": "网盘服务与账号登录",
+                  "description": "提供夸克 / UC / 百度 / 阿里云盘 / 迅雷 / 115 / 天翼 / 123 云盘扫码及网页登录，启用后在设置中展示网盘入口",
                   "keywords": [
                     "netdisk",
                     "网盘账号",
                     "解析"
                   ],
-                  "required": true
+                  "required": false,
+                  "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-accounts/rule.json"
                 },
                 {
+                  "appId": "toolkit-netdisk-resolver",
                   "role": "netdisk-provider",
                   "title": "网盘分享直链提取",
-                  "description": "负责解析网盘分享链接直链及选集浏览",
-                  "suggestedAppId": "toolkit-netdisk-resolver",
+                  "description": "负责解析网盘分享链接直链及多集文件夹浏览",
                   "keywords": [
                     "netdisk-resolver",
                     "网盘直链"
                   ],
-                  "required": false
+                  "required": false,
+                  "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-resolver/rule.json"
                 },
                 {
+                  "appId": "toolkit-catvod-host",
+                  "role": "searchable-source",
+                  "title": "CatVod 猫源扩展宿主",
+                  "description": "提供猫源 JS / 订阅接入、跨源检索与网盘直链解析",
+                  "keywords": [
+                    "catvod",
+                    "猫源",
+                    "检索"
+                  ],
+                  "required": false,
+                  "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-catvod-host/rule.json"
+                },
+                {
+                  "appId": "toolkit-series-tracker",
                   "role": "tracker-provider",
                   "title": "剧集追更服务",
-                  "description": "提供加入/移出追更清单与更新检测能力",
-                  "suggestedAppId": "toolkit-series-tracker",
+                  "description": "提供详情页加入追更、追更列表管理与新集数检测能力",
                   "keywords": [
                     "tracker",
                     "追更"
                   ],
-                  "required": false
+                  "required": false,
+                  "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-series-tracker/rule.json"
                 },
                 {
+                  "appId": "toolkit-tmdb-scraper",
                   "role": "metadata-provider",
                   "title": "TMDB 元数据刮削",
-                  "description": "补充演职员表、分集剧照、评分与剧集简介",
-                  "suggestedAppId": "toolkit-tmdb-scraper",
+                  "description": "补充电影剧集简介、演职员表、分集剧照与评分信息",
                   "keywords": [
                     "tmdb",
                     "刮削"
                   ],
-                  "required": false
+                  "required": false,
+                  "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tmdb-scraper/rule.json"
                 },
                 {
+                  "appId": "toolkit-tvbox-live-hub",
+                  "role": "catalog-provider",
+                  "title": "TVBox 与直播订阅扩展",
+                  "description": "兼容 TVBox 单多仓配置、本地 Python 源与 M3U/TXT 直播",
+                  "keywords": [
+                    "tvbox",
+                    "直播",
+                    "订阅"
+                  ],
+                  "required": false,
+                  "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tvbox-live-hub/rule.json"
+                },
+                {
+                  "appId": "toolkit-env-detector",
                   "role": "system-utility",
-                  "title": "运行环境与扩展工具",
-                  "description": "提供环境检测、TVBox 订阅解析与画质调节能力",
-                  "suggestedAppId": "toolkit-env-detector",
+                  "title": "运行环境检测组件",
+                  "description": "检测本机 Python / Node.js / Java 与 Android Jar 运行状态",
                   "keywords": [
                     "env",
                     "环境",
-                    "tvbox"
+                    "detector"
                   ],
-                  "required": false
+                  "required": false,
+                  "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-env-detector/rule.json"
                 }
               ]
-            }
+            },
+            "onChange": [
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadCapabilityStatus",
+                "assignTo": "state.capabilityStatus"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadNetdiskAccounts",
+                "assignTo": "state.netdiskAccounts"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadNetdiskRows",
+                "assignTo": "state.netdiskRows"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadTracking",
+                "assignTo": "state.tracking"
+              }
+            ]
           }
         ]
       }
