@@ -92,8 +92,11 @@
     "buildCatVodFallbackCall": {
       "code": "const cfg = (params && params.config) || {};\n      const callPlan = (params && params.callPlan) || {};\n      if (callPlan.prefix) return { hasFallback: false };\n      const sites = cfg && cfg.video && Array.isArray(cfg.video.sites) ? cfg.video.sites : [];\n      for (let i = 0; i < sites.length; i++) {\n        const s = sites[i];\n        if (!s || typeof s !== \"object\") continue;\n        const api = String(s.api || \"\").trim().replace(/\\/+$/, \"\");\n        const key = String(s.key || \"\").trim();\n        if (!api.startsWith(\"/\") || s.enable === false) continue;\n        if (key === \"nodejs_baseset\" || api.indexOf(\"/baseset/\") !== -1 || api.indexOf(\"/push/\") !== -1) continue;\n        return {\n          hasFallback: true,\n          sourceId: callPlan.sourceId,\n          dirPath: callPlan.dirPath,\n          path: api + String(callPlan.subPath || \"/home\"),\n          body: callPlan.body || {},\n        };\n      }\n      return { hasFallback: false };"
     },
+    "buildCatVodFirstCategoryCall": {
+      "code": "const stage = String((params && params.stage) || \"\").trim();\n      const step = (params && params.step) || {};\n      const category = String(step.category || \"\").trim();\n      if (!(stage === \"home\" || (stage === \"list\" && !category))) {\n        return { hasCatFallback: false };\n      }\n      const retryRes = params && params.retryRes;\n      const firstRes = params && params.firstRes;\n      const effective = retryRes && typeof retryRes === \"object\" && !retryRes.__err ? retryRes : firstRes;\n      if (!effective || typeof effective !== \"object\" || effective.__err) {\n        return { hasCatFallback: false };\n      }\n      const list = Array.isArray(effective.list) ? effective.list : [];\n      const cls = Array.isArray(effective.class) ? effective.class : [];\n      if (list.length > 0 || cls.length === 0) {\n        return { hasCatFallback: false };\n      }\n      const firstTid = String((cls[0] && cls[0].type_id) || \"\").trim();\n      if (!firstTid) return { hasCatFallback: false };\n      const fallbackPlan = params && params.fallbackPlan;\n      const callPlan = (params && params.callPlan) || {};\n      const basePath =\n        fallbackPlan && fallbackPlan.hasFallback && fallbackPlan.path\n          ? String(fallbackPlan.path).replace(/\\/home$/, \"\")\n          : String(callPlan.prefix || \"\").replace(/\\/+$/, \"\");\n      return {\n        hasCatFallback: true,\n        sourceId: callPlan.sourceId,\n        dirPath: callPlan.dirPath,\n        path: basePath + \"/category\",\n        body: { id: firstTid, page: 1, filter: false, filters: {} },\n      };"
+    },
     "normalizeCatVodStageOutput": {
-      "code": "const stage = String((params && params.stage) || \"home\").trim();\n      const retryRes = params && params.retryRes;\n      const firstRes = params && params.firstRes;\n      const data = retryRes && typeof retryRes === \"object\" && !retryRes.__err ? retryRes : firstRes;\n      if (!data || typeof data !== \"object\") return stage === \"categories\" ? [] : [];\n      if (data.__err) return data;\n\n      if (stage === \"categories\") {\n        const cls = Array.isArray(data.class) ? data.class : [];\n        return cls.map((c) => ({\n          label: String((c && c.type_name) || \"\"),\n          value: String((c && c.type_id) || \"\"),\n        }));\n      }\n\n      if (stage === \"home\" || stage === \"list\" || stage === \"search\") {\n        const list = Array.isArray(data.list) ? data.list : [];\n        return list.map((it) => ({\n          id: String((it && (it.vod_id || it.id)) || \"\"),\n          title: String((it && (it.vod_name || it.title)) || \"\"),\n          cover: String((it && (it.vod_pic || it.cover)) || \"\"),\n          banner: String((it && (it.vod_pic || it.cover)) || \"\"),\n          badge: String((it && (it.vod_remarks || it.badge)) || \"\"),\n          subtitle: String((it && it.vod_actor) || \"\"),\n          url: String((it && (it.vod_id || it.id)) || \"\"),\n        }));\n      }\n\n      if (stage === \"detail\") {\n        const list = Array.isArray(data.list) ? data.list : [];\n        const d = list[0] || {};\n        const froms = String(d.vod_play_from || \"\").split(\"$$$\");\n        const urls = String(d.vod_play_url || \"\").split(\"$$$\");\n        const playlists = [];\n        for (let i = 0; i < froms.length; i++) {\n          const name = String(froms[i] || \"\").trim() || \"线路\" + (i + 1);\n          const segs = String(urls[i] || \"\").split(\"#\").filter(Boolean);\n          const episodes = segs.map((seg) => {\n            const idx = seg.indexOf(\"$\");\n            if (idx === -1) return { title: seg, url: seg, flag: name };\n            return { title: seg.slice(0, idx), url: seg.slice(idx + 1), flag: name };\n          });\n          if (episodes.length > 0) playlists.push({ name, episodes });\n        }\n        return {\n          id: String(d.vod_id || \"\"),\n          title: String(d.vod_name || \"\"),\n          cover: String(d.vod_pic || \"\"),\n          description: String(d.vod_content || \"\"),\n          playlists,\n        };\n      }\n\n      if (stage === \"play\") {\n        return data;\n      }\n      return data;"
+      "code": "const stage = String((params && params.stage) || \"home\").trim();\n      const catRes = params && params.catRes;\n      const retryRes = params && params.retryRes;\n      const firstRes = params && params.firstRes;\n      let data = retryRes && typeof retryRes === \"object\" && !retryRes.__err ? retryRes : firstRes;\n      if (catRes && typeof catRes === \"object\" && !catRes.__err && Array.isArray(catRes.list) && catRes.list.length > 0) {\n        data = catRes;\n      }\n      if (!data || typeof data !== \"object\") return stage === \"categories\" ? [] : [];\n      if (data.__err) return data;\n\n      if (stage === \"categories\") {\n        const cls = Array.isArray(data.class) ? data.class : [];\n        return cls.map((c) => ({\n          label: String((c && c.type_name) || \"\"),\n          value: String((c && c.type_id) || \"\"),\n        }));\n      }\n\n      if (stage === \"home\" || stage === \"list\" || stage === \"search\") {\n        const list = Array.isArray(data.list) ? data.list : [];\n        return list.map((it) => ({\n          id: String((it && (it.vod_id || it.id)) || \"\"),\n          title: String((it && (it.vod_name || it.title)) || \"\"),\n          cover: String((it && (it.vod_pic || it.cover)) || \"\"),\n          banner: String((it && (it.vod_pic || it.cover)) || \"\"),\n          badge: String((it && (it.vod_remarks || it.badge)) || \"\"),\n          subtitle: String((it && it.vod_actor) || \"\"),\n          url: String((it && (it.vod_id || it.id)) || \"\"),\n        }));\n      }\n\n      if (stage === \"detail\") {\n        const list = Array.isArray(data.list) ? data.list : [];\n        const d = list[0] || {};\n        const froms = String(d.vod_play_from || \"\").split(\"$$$\");\n        const urls = String(d.vod_play_url || \"\").split(\"$$$\");\n        const playlists = [];\n        for (let i = 0; i < froms.length; i++) {\n          const name = String(froms[i] || \"\").trim() || \"线路\" + (i + 1);\n          const segs = String(urls[i] || \"\").split(\"#\").filter(Boolean);\n          const episodes = segs.map((seg) => {\n            const idx = seg.indexOf(\"$\");\n            if (idx === -1) return { title: seg, url: seg, flag: name };\n            return { title: seg.slice(0, idx), url: seg.slice(idx + 1), flag: name };\n          });\n          if (episodes.length > 0) playlists.push({ name, episodes });\n        }\n        return {\n          id: String(d.vod_id || \"\"),\n          title: String(d.vod_name || \"\"),\n          cover: String(d.vod_pic || \"\"),\n          description: String(d.vod_content || \"\"),\n          playlists,\n        };\n      }\n\n      if (stage === \"play\") {\n        return data;\n      }\n      return data;"
     }
   },
   "pipelines": {
@@ -278,11 +281,40 @@
         },
         {
           "op": "callFunction",
+          "fn": "buildCatVodFirstCategoryCall",
+          "params": {
+            "stage": "${params.stage}",
+            "step": "${params.step}",
+            "callPlan": "${vars.callPlan}",
+            "fallbackPlan": "${vars.fallbackPlan}",
+            "firstRes": "${vars.firstRes}",
+            "retryRes": "${vars.retryRes}"
+          },
+          "saveAs": "catPlan"
+        },
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "when": {
+            "value": "${vars.catPlan.hasCatFallback}",
+            "eq": true
+          },
+          "action": "call",
+          "sourceId": "${vars.catPlan.sourceId}",
+          "dirPath": "${vars.catPlan.dirPath}",
+          "path": "${vars.catPlan.path}",
+          "method": "POST",
+          "body": "${vars.catPlan.body}",
+          "saveAs": "catRes"
+        },
+        {
+          "op": "callFunction",
           "fn": "normalizeCatVodStageOutput",
           "params": {
             "stage": "${params.stage}",
             "firstRes": "${vars.firstRes}",
             "retryRes": "${vars.retryRes}",
+            "catRes": "${vars.catRes}",
             "fallbackPlan": "${vars.fallbackPlan}"
           }
         }
