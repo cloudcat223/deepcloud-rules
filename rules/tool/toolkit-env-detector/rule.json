@@ -5,7 +5,7 @@
   "app": {
     "id": "toolkit-env-detector",
     "name": "运行环境检测",
-    "version": 5,
+    "version": 6,
     "entryPage": "home",
     "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、依赖下载、按需安装与路径配置能力"
   },
@@ -31,31 +31,34 @@
   "exports": {
     "pipelines": {
       "probeAll": {
-        "description": "探测全部运行环境状态（内置引擎 / Python / Node / Java / Magnet）"
+        "description": "探测全部运行环境状态"
       },
       "probePython": {
-        "description": "探测本机 Python 路径与常用爬虫依赖缺失情况"
+        "description": "探测 Python 路径与爬虫依赖能力"
       },
       "probeNode": {
-        "description": "探测本机或沙箱 Node.js 运行时状态"
+        "description": "探测本机或沙箱 Node.js 状态"
       },
       "probeJava": {
-        "description": "探测桌面 JDK (java/javac) 与 Android Jar 通道"
+        "description": "探测桌面 JDK 与 Android Jar 通道"
       },
       "probeJar": {
-        "description": "通过 androidJarBridge 原语探测 Android 原生 Jar 通道支持状态"
+        "description": "探测 Android 原生 Jar 通道支持状态"
       },
       "probeMagnet": {
-        "description": "探测磁力边下边播原生通道与 HTTP 守护进程状态"
+        "description": "探测磁力原生通道、开源 BT 守护及 Tracker 数量"
       },
       "probeRuntime": {
         "description": "按 runtimeId 探测单项运行环境详情"
       },
       "downloadAndInstall": {
-        "description": "从外部规则或用户提供的 URL 下载运行时并解压至沙箱"
+        "description": "从外部 URL 下载运行时并解压至沙箱"
       },
       "installDeps": {
         "description": "通过 pip 下载安装 Python 缺失爬虫依赖库"
+      },
+      "updateTrackers": {
+        "description": "从订阅链接更新开源 BT Tracker 列表"
       },
       "installFromFile": {
         "description": "从本机压缩包或二进制文件导入运行时"
@@ -161,6 +164,18 @@
           "action": "installDeps",
           "runtimeId": "${params.runtimeId}",
           "indexUrl": "${params.indexUrl}"
+        }
+      ]
+    },
+    "updateTrackers": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "updateTrackers",
+          "url": "${params.url}",
+          "fallbackUrl": "${params.fallbackUrl}"
         }
       ]
     },
@@ -324,7 +339,7 @@
                                   "value": "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip"
                                 },
                                 {
-                                  "label": "PyPI 清华镜像源（提示：在 pip 补齐依赖弹窗中使用）",
+                                  "label": "PyPI 清华镜像源（在 pip 补齐依赖中使用）",
                                   "subtitle": "https://pypi.tuna.tsinghua.edu.cn/simple",
                                   "value": "https://pypi.tuna.tsinghua.edu.cn/simple"
                                 }
@@ -436,45 +451,9 @@
                         "onClick": [
                           {
                             "type": "navigate",
-                            "page": "detail",
+                            "page": "magnet",
                             "params": {
-                              "runtimeId": "magnet",
-                              "pageTitle": "磁力解析引擎",
-                              "headline": "磁力与 Torrent 边下边播引擎",
-                              "subtitle": "支持 Android 原生通道、HTTP 守护进程 (Torrest / rqbit) 与本地二进制",
-                              "description": "用于解析 magnet://、thunder:// 与种子分集流式播放。Android 优先探测原生通道与 HTTP 守护服务；桌面及移动端均可按需下载 Torrest / rqbit 或直接配置局域网守护服务地址。",
-                              "fileHint": "支持 torrest / rqbit .zip 压缩包或可执行二进制文件",
-                              "urlPlaceholder": "https://mirror.example/magnet-daemon.zip",
-                              "defaultUrl": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip",
-                              "supportsDeps": false,
-                              "presets": [
-                                {
-                                  "label": "Torrest v0.0.8 Windows x64（GitHub 官方）",
-                                  "subtitle": "开源跨平台 HTTP 磁力引擎包",
-                                  "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
-                                },
-                                {
-                                  "label": "Torrest v0.0.8 Windows x64（国内加速镜像）",
-                                  "subtitle": "ghfast.top 加速节点",
-                                  "value": "https://ghfast.top/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
-                                },
-                                {
-                                  "label": "Torrest v0.0.8 Android arm64（GitHub 官方）",
-                                  "subtitle": "Android arm64 原生磁力守护二进制",
-                                  "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.android_arm64.zip"
-                                },
-                                {
-                                  "label": "Torrest v0.0.8 Android arm64（国内加速镜像）",
-                                  "subtitle": "ghfast.top 加速节点",
-                                  "value": "https://ghfast.top/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.android_arm64.zip"
-                                },
-                                {
-                                  "label": "rqbit v9.1.0 Windows (.exe 单文件)",
-                                  "subtitle": "Rust 现代 BT/磁力单文件引擎",
-                                  "value": "https://github.com/ikatson/rqbit/releases/download/v9.1.0/rqbit.exe"
-                                }
-                              ],
-                              "footerNote": "若本机或局域网 NAS 已运行 HTTP 磁力守护进程（默认 http://127.0.0.1:3030），可通过「配置自定义路径 / 服务地址」直接填写守护 URL 并测试连通性。"
+                              "runtimeId": "magnet"
                             }
                           }
                         ]
@@ -521,7 +500,7 @@
                     "id": "env_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "点击任意运行时查看安装说明、一键下载运行时/Python 依赖、从本地文件导入或配置自定义路径与磁力服务地址。",
+                      "text": "点击任意项进入详情：按平台查看能力清单、一键下载运行时/依赖、从本地导入或配置磁力与路径。",
                       "size": "xs",
                       "tone": "muted"
                     }
@@ -545,16 +524,13 @@
           "id": "",
           "name": "",
           "available": false,
-          "platform": "",
           "platformLabel": "检测中",
           "binaryPath": "",
           "version": "",
           "statusBadge": "检测中",
           "statusLabel": "检测中",
-          "installedItems": [],
           "installedText": "检测中...",
-          "missingItems": [],
-          "missingText": "检测中...",
+          "missingText": "无缺失",
           "capabilitySummary": "正在识别当前平台与运行环境能力...",
           "note": "正在探测运行环境状态..."
         },
@@ -585,45 +561,9 @@
         "props": {
           "centered": true,
           "maxWidth": 680,
-          "gap": 14
+          "gap": 12
         },
         "children": [
-          {
-            "id": "env_detail_topbar",
-            "type": "Row",
-            "props": {
-              "justify": "space-between",
-              "align": "center",
-              "gap": 12
-            },
-            "children": [
-              {
-                "id": "env_detail_back_btn",
-                "type": "ActionButton",
-                "props": {
-                  "label": "返回运行环境",
-                  "icon": "back",
-                  "tone": "secondary",
-                  "size": "sm"
-                },
-                "onClick": [
-                  {
-                    "type": "navigateBack",
-                    "delta": 1
-                  }
-                ]
-              },
-              {
-                "id": "env_detail_title",
-                "type": "Text",
-                "props": {
-                  "text": "${route.pageTitle}",
-                  "size": "lg",
-                  "weight": "bold"
-                }
-              }
-            ]
-          },
           {
             "id": "env_detail_status_card",
             "type": "Box",
@@ -662,7 +602,7 @@
                         "id": "env_detail_subtitle",
                         "type": "Text",
                         "props": {
-                          "text": "${route.subtitle}",
+                          "text": "${state.probe.platformLabel} · ${route.subtitle}",
                           "size": "xs",
                           "tone": "muted"
                         }
@@ -680,32 +620,6 @@
                 ]
               },
               {
-                "id": "env_detail_probe_platform",
-                "type": "Text",
-                "props": {
-                  "text": "当前端与平台：${state.probe.platformLabel}",
-                  "size": "xs",
-                  "tone": "muted"
-                }
-              },
-              {
-                "id": "env_detail_probe_caps",
-                "type": "Text",
-                "props": {
-                  "text": "已具备能力：${state.probe.installedText}",
-                  "size": "xs"
-                }
-              },
-              {
-                "id": "env_detail_probe_missing",
-                "type": "Text",
-                "props": {
-                  "text": "待补齐项目：${state.probe.missingText}",
-                  "size": "xs",
-                  "tone": "muted"
-                }
-              },
-              {
                 "id": "env_detail_probe_summary",
                 "type": "Text",
                 "props": {
@@ -714,10 +628,28 @@
                 }
               },
               {
+                "id": "env_detail_probe_caps",
+                "type": "Text",
+                "props": {
+                  "text": "已具备：${state.probe.installedText}",
+                  "size": "xs",
+                  "tone": "muted"
+                }
+              },
+              {
+                "id": "env_detail_probe_missing",
+                "type": "Text",
+                "props": {
+                  "text": "待补齐：${state.probe.missingText}",
+                  "size": "xs",
+                  "tone": "muted"
+                }
+              },
+              {
                 "id": "env_detail_probe_path",
                 "type": "Text",
                 "props": {
-                  "text": "路径 / 服务地址：${state.probe.binaryPath}",
+                  "text": "路径：${state.probe.binaryPath}",
                   "size": "xs",
                   "tone": "muted"
                 }
@@ -729,7 +661,7 @@
             "type": "Text",
             "props": {
               "text": "${route.description}",
-              "size": "sm",
+              "size": "xs",
               "tone": "muted"
             }
           },
@@ -748,7 +680,7 @@
             "type": "Input",
             "props": {
               "field": "downloadUrl",
-              "label": "下载地址或镜像地址（可直接编辑替换）",
+              "label": "下载地址或镜像地址（可直接修改）",
               "placeholder": "${route.urlPlaceholder}",
               "defaultValue": "${state.downloadUrl}"
             }
@@ -772,8 +704,8 @@
                   {
                     "type": "openModal",
                     "title": "通过 pip 下载安装 Python 依赖",
-                    "message": "可留空直接使用默认源，或填写国内镜像（如 PyPI 镜像站 URL）加速下载。",
-                    "submitLabel": "开始下载安装",
+                    "message": "可留空直接使用默认源，或填写国内镜像（如清华 PyPI 源）加速下载。",
+                    "submitLabel": "开始安装",
                     "fields": [
                       {
                         "field": "indexUrl",
@@ -814,8 +746,7 @@
                   "icon": "download",
                   "iconColor": "rose",
                   "title": "下载并安装",
-                  "subtitle": "按上方输入框中的下载地址拉取安装包，解压并关联至沙箱",
-                  "trailing": "下载"
+                  "subtitle": "按上方输入框中的下载地址拉取并解压安装到沙箱"
                 },
                 "onClick": [
                   {
@@ -846,18 +777,17 @@
                 "id": "env_act_select_preset",
                 "type": "ListRow",
                 "props": {
-                  "icon": "layers",
+                  "icon": "swap",
                   "iconColor": "purple",
-                  "title": "选择预置安装包地址",
-                  "subtitle": "在 Android / Windows / 常见发行包之间一键切换上方下载地址",
-                  "trailing": "切换"
+                  "title": "选择预置安装包 / 镜像源",
+                  "subtitle": "在 Android / Windows 与官方或国内加速镜像之间一键切换"
                 },
                 "onClick": [
                   {
                     "type": "openModal",
                     "mode": "select",
                     "title": "选择预置下载地址",
-                    "message": "选择对应平台的外部开源包地址填入输入框，随后点击「下载并安装」。",
+                    "message": "选择对应平台的包或加速镜像填入输入框，再点击「下载并安装」。",
                     "options": "${route.presets}",
                     "onSelect": [
                       {
@@ -868,7 +798,7 @@
                       },
                       {
                         "type": "toast",
-                        "message": "已切换下载地址，请点击「下载并安装」"
+                        "message": "已切换下载地址，可点击「下载并安装」"
                       }
                     ]
                   }
@@ -879,10 +809,9 @@
                 "type": "ListRow",
                 "props": {
                   "icon": "folder",
-                  "iconColor": "rose",
+                  "iconColor": "emerald",
                   "title": "从文件安装",
-                  "subtitle": "${route.fileHint}",
-                  "trailing": "选文件"
+                  "subtitle": "${route.fileHint}"
                 },
                 "onClick": [
                   {
@@ -913,26 +842,19 @@
                 "props": {
                   "icon": "tune",
                   "iconColor": "indigo",
-                  "title": "配置自定义路径 / 服务地址",
-                  "subtitle": "手动指定本机二进制、.so 路径或磁力 HTTP 守护进程地址",
-                  "trailing": "配置"
+                  "title": "配置自定义路径",
+                  "subtitle": "手动指定本机可执行文件或动态库路径"
                 },
                 "onClick": [
                   {
                     "type": "openModal",
-                    "title": "配置运行环境路径或服务地址",
-                    "message": "留空字段保持不变；磁力引擎可直接填写局域网或本机 HTTP 守护地址（如 http://127.0.0.1:3030）。",
+                    "title": "配置自定义运行环境路径",
                     "submitLabel": "保存并检测",
                     "fields": [
                       {
                         "field": "path",
                         "label": "本地可执行文件 / 动态库路径",
                         "placeholder": "留空保留当前配置"
-                      },
-                      {
-                        "field": "endpoint",
-                        "label": "HTTP 守护进程地址（磁力适用）",
-                        "placeholder": "http://127.0.0.1:3030"
                       }
                     ],
                     "onSubmit": [
@@ -941,8 +863,7 @@
                         "pipeline": "setConfig",
                         "params": {
                           "runtimeId": "${route.runtimeId}",
-                          "path": "${form.path}",
-                          "endpoint": "${form.endpoint}"
+                          "path": "${form.path}"
                         },
                         "assignTo": "state.actionResult"
                       },
@@ -966,11 +887,9 @@
                 "id": "env_act_copy_url",
                 "type": "ListRow",
                 "props": {
-                  "icon": "link",
-                  "iconColor": "blue",
-                  "title": "复制官方 / 当前下载地址",
-                  "subtitle": "复制当前下载地址到剪贴板，方便在外部工具或浏览器下载",
-                  "trailing": "复制"
+                  "icon": "copy",
+                  "iconColor": "teal",
+                  "title": "复制官方 / 当前下载地址"
                 },
                 "onClick": [
                   {
@@ -993,10 +912,8 @@
                 "type": "ListRow",
                 "props": {
                   "icon": "refresh",
-                  "iconColor": "emerald",
-                  "title": "重新检测当前环境",
-                  "subtitle": "重新执行探针并刷新版本、通道及服务连通性",
-                  "trailing": "检测"
+                  "iconColor": "blue",
+                  "title": "重新检测当前环境"
                 },
                 "onClick": [
                   {
@@ -1023,6 +940,491 @@
               "size": "xs",
               "tone": "muted"
             }
+          }
+        ]
+      }
+    },
+    "magnet": {
+      "title": "磁力播放",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "downloadUrl": "",
+        "probe": {
+          "id": "magnet",
+          "available": false,
+          "platformLabel": "检测中",
+          "archLabel": "64 位",
+          "btArchLabel": "64 位",
+          "thunderStatusText": "检测中...",
+          "openBtStatusText": "检测中...",
+          "trackerCount": 0,
+          "trackerNote": "检测中..."
+        },
+        "actionResult": {
+          "ok": false,
+          "message": ""
+        }
+      },
+      "onLoad": [
+        {
+          "type": "setState",
+          "patch": {
+            "downloadUrl": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "probeRuntime",
+          "params": {
+            "runtimeId": "magnet"
+          },
+          "assignTo": "state.probe"
+        }
+      ],
+      "root": {
+        "id": "mag_root",
+        "type": "Column",
+        "props": {
+          "centered": true,
+          "maxWidth": 680,
+          "gap": 12
+        },
+        "children": [
+          {
+            "id": "mag_grp_thunder",
+            "type": "ListGroup",
+            "children": [
+              {
+                "id": "mag_row_thunder_status",
+                "type": "ListRow",
+                "props": {
+                  "icon": "bolt",
+                  "iconColor": "blue",
+                  "title": "迅雷下载库",
+                  "subtitle": "${state.probe.thunderStatusText}",
+                  "trailing": "${state.probe.archLabel}"
+                }
+              },
+              {
+                "id": "mag_row_thunder_dl",
+                "type": "ListRow",
+                "props": {
+                  "icon": "download",
+                  "iconColor": "cyan",
+                  "title": "下载并安装",
+                  "subtitle": "约 3 MB（Android 专用，需外部包地址或从文件导入）"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "title": "下载迅雷扩展包",
+                    "message": "输入外部提供的 thunder 压缩包地址（或取消后使用下方「从文件安装」）。",
+                    "submitLabel": "下载安装",
+                    "fields": [
+                      {
+                        "field": "url",
+                        "label": "压缩包地址",
+                        "defaultValue": "https://mirror.example/thunder-arm64-v8a.zip",
+                        "placeholder": "https://mirror.example/thunder-arm64-v8a.zip"
+                      }
+                    ],
+                    "onSubmit": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "downloadAndInstall",
+                        "params": {
+                          "runtimeId": "thunder",
+                          "url": "${form.url}",
+                          "fallbackUrl": "https://mirror.example/thunder-arm64-v8a.zip"
+                        },
+                        "assignTo": "state.actionResult"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "magnet"
+                        },
+                        "assignTo": "state.probe"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "mag_row_thunder_file",
+                "type": "ListRow",
+                "props": {
+                  "icon": "folder",
+                  "iconColor": "emerald",
+                  "title": "从文件安装",
+                  "subtitle": "thunder-arm64-v8a.zip / libxl_thunder_sdk.so"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "installFromFile",
+                    "params": {
+                      "runtimeId": "thunder"
+                    },
+                    "assignTo": "state.actionResult"
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "probeRuntime",
+                    "params": {
+                      "runtimeId": "magnet"
+                    },
+                    "assignTo": "state.probe"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "${state.actionResult.message}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "mag_lbl_thunder_note",
+            "type": "Text",
+            "props": {
+              "text": "优先建议用迅雷（Android）：速度快，国内磁力资源兼容性好，支持电驴和迅雷链接；桌面端请用下方开源 BT 引擎。",
+              "size": "xs",
+              "tone": "muted"
+            }
+          },
+          {
+            "id": "mag_lbl_bt",
+            "type": "Text",
+            "props": {
+              "text": "libtorrent / Torrest (开源)",
+              "size": "xs",
+              "tone": "muted",
+              "weight": "semibold"
+            }
+          },
+          {
+            "id": "mag_grp_openbt",
+            "type": "ListGroup",
+            "children": [
+              {
+                "id": "mag_row_bt_status",
+                "type": "ListRow",
+                "props": {
+                  "icon": "cube",
+                  "iconColor": "purple",
+                  "title": "开源 BT 引擎 (Torrest / rqbit)",
+                  "subtitle": "${state.probe.openBtStatusText}",
+                  "trailing": "${state.probe.btArchLabel}"
+                }
+              },
+              {
+                "id": "mag_row_bt_dl",
+                "type": "ListRow",
+                "props": {
+                  "icon": "download",
+                  "iconColor": "blue",
+                  "title": "下载并安装",
+                  "subtitle": "${state.downloadUrl}"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "downloadAndInstall",
+                    "params": {
+                      "runtimeId": "magnet",
+                      "url": "${state.downloadUrl}",
+                      "fallbackUrl": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
+                    },
+                    "assignTo": "state.actionResult"
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "probeRuntime",
+                    "params": {
+                      "runtimeId": "magnet"
+                    },
+                    "assignTo": "state.probe"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "${state.actionResult.message}"
+                  }
+                ]
+              },
+              {
+                "id": "mag_row_bt_preset",
+                "type": "ListRow",
+                "props": {
+                  "icon": "swap",
+                  "iconColor": "indigo",
+                  "title": "切换安装包来源 / 镜像",
+                  "subtitle": "支持 Windows x64 / Android arm64 官方与加速镜像"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "mode": "select",
+                    "title": "选择开源 BT 引擎包",
+                    "message": "选择后将替换上方下载地址，再点击「下载并安装」。",
+                    "options": [
+                      {
+                        "label": "Torrest v0.0.8 Windows x64（GitHub 官方）",
+                        "subtitle": "开源跨平台 HTTP 磁力引擎包",
+                        "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
+                      },
+                      {
+                        "label": "Torrest v0.0.8 Windows x64（国内加速镜像）",
+                        "subtitle": "ghfast.top 加速节点",
+                        "value": "https://ghfast.top/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
+                      },
+                      {
+                        "label": "Torrest v0.0.8 Android arm64（GitHub 官方）",
+                        "subtitle": "Android arm64 原生磁力守护二进制",
+                        "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.android_arm64.zip"
+                      },
+                      {
+                        "label": "Torrest v0.0.8 Android arm64（国内加速镜像）",
+                        "subtitle": "ghfast.top 加速节点",
+                        "value": "https://ghfast.top/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.android_arm64.zip"
+                      },
+                      {
+                        "label": "rqbit v9.1.0 Windows (.exe 单文件)",
+                        "subtitle": "Rust 现代 BT/磁力单文件引擎",
+                        "value": "https://github.com/ikatson/rqbit/releases/download/v9.1.0/rqbit.exe"
+                      }
+                    ],
+                    "onSelect": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "downloadUrl": "${event.value}"
+                        }
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已切换下载地址"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "mag_row_bt_file",
+                "type": "ListRow",
+                "props": {
+                  "icon": "folder",
+                  "iconColor": "emerald",
+                  "title": "从文件安装",
+                  "subtitle": "torrest / rqbit (.zip 或可执行二进制)"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "installFromFile",
+                    "params": {
+                      "runtimeId": "magnet"
+                    },
+                    "assignTo": "state.actionResult"
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "probeRuntime",
+                    "params": {
+                      "runtimeId": "magnet"
+                    },
+                    "assignTo": "state.probe"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "${state.actionResult.message}"
+                  }
+                ]
+              },
+              {
+                "id": "mag_row_bt_copy",
+                "type": "ListRow",
+                "props": {
+                  "icon": "copy",
+                  "iconColor": "teal",
+                  "title": "复制下载地址"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "copyText",
+                    "params": {
+                      "text": "${state.downloadUrl}",
+                      "fallbackText": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
+                    },
+                    "assignTo": "state.actionResult"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "${state.actionResult.message}"
+                  }
+                ]
+              },
+              {
+                "id": "mag_row_bt_endpoint",
+                "type": "ListRow",
+                "props": {
+                  "icon": "tune",
+                  "iconColor": "indigo",
+                  "title": "配置本地 / NAS HTTP 守护地址",
+                  "subtitle": "默认 http://127.0.0.1:3030，配置后自动探测"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "title": "配置磁力 HTTP 守护进程",
+                    "submitLabel": "保存并检测",
+                    "fields": [
+                      {
+                        "field": "endpoint",
+                        "label": "HTTP 服务地址",
+                        "placeholder": "http://127.0.0.1:3030"
+                      },
+                      {
+                        "field": "path",
+                        "label": "本地引擎路径（可选）",
+                        "placeholder": "留空保持不变"
+                      }
+                    ],
+                    "onSubmit": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "setConfig",
+                        "params": {
+                          "runtimeId": "magnet",
+                          "endpoint": "${form.endpoint}",
+                          "path": "${form.path}"
+                        },
+                        "assignTo": "state.actionResult"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "magnet"
+                        },
+                        "assignTo": "state.probe"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "mag_lbl_bt_note",
+            "type": "Text",
+            "props": {
+              "text": "备选与桌面主力：支持标准磁力与种子边下边播，全平台通用。",
+              "size": "xs",
+              "tone": "muted"
+            }
+          },
+          {
+            "id": "mag_lbl_tracker",
+            "type": "Text",
+            "props": {
+              "text": "Tracker (开源 BT 加速用)",
+              "size": "xs",
+              "tone": "muted",
+              "weight": "semibold"
+            }
+          },
+          {
+            "id": "mag_grp_tracker",
+            "type": "ListGroup",
+            "children": [
+              {
+                "id": "mag_row_tracker_list",
+                "type": "ListRow",
+                "props": {
+                  "icon": "radar",
+                  "iconColor": "amber",
+                  "title": "Tracker 列表",
+                  "subtitle": "${state.probe.trackerNote}",
+                  "trailing": "${state.probe.trackerCount} 个"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "probeRuntime",
+                    "params": {
+                      "runtimeId": "magnet"
+                    },
+                    "assignTo": "state.probe"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "当前已加载 ${state.probe.trackerCount} 个 Tracker 节点"
+                  }
+                ]
+              },
+              {
+                "id": "mag_row_tracker_update",
+                "type": "ListRow",
+                "props": {
+                  "icon": "refresh",
+                  "iconColor": "blue",
+                  "title": "从订阅地址更新"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "title": "更新 Tracker 列表",
+                    "message": "从开源 TrackerList 订阅链接拉取并更新加速节点。",
+                    "submitLabel": "拉取更新",
+                    "fields": [
+                      {
+                        "field": "url",
+                        "label": "Tracker 订阅地址",
+                        "defaultValue": "https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_best.txt",
+                        "placeholder": "https://mirror.example/trackers_best.txt"
+                      }
+                    ],
+                    "onSubmit": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "updateTrackers",
+                        "params": {
+                          "url": "${form.url}",
+                          "fallbackUrl": "https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_best.txt"
+                        },
+                        "assignTo": "state.actionResult"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "magnet"
+                        },
+                        "assignTo": "state.probe"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
