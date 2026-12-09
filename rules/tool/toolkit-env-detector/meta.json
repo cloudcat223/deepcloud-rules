@@ -4,7 +4,7 @@
   "title": "运行环境检测",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 7,
+  "version": 8,
   "author": "DeepCloud Community",
   "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",
   "tags": [
