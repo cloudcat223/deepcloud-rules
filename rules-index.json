@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 40,
-  "updatedAt": "2026-12-09T09:14:03.318Z",
+  "updatedAt": "2026-12-09T09:53:01.151Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -136,7 +136,7 @@
       "name": "影客",
       "title": "影客",
       "author": "DeepCloud Community",
-      "version": "12",
+      "version": "13",
       "category": "tool",
       "description": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
       "sourceType": "community",
@@ -286,7 +286,7 @@
       "name": "TVBox 与直播服务",
       "title": "TVBox 与直播服务",
       "author": "DeepCloud Community",
-      "version": "5",
+      "version": "6",
       "category": "tool",
       "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
       "sourceType": "community",
