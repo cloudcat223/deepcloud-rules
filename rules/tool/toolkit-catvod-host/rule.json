@@ -109,16 +109,14 @@
           "saveAs": "plan"
         },
         {
-          "op": "http",
+          "op": "hostQuery",
+          "target": "sandboxFile",
+          "action": "fetchText",
           "when": {
             "value": "${vars.plan.isMd5}",
             "eq": true
           },
-          "method": "GET",
           "url": "${vars.plan.rawUrl}",
-          "headers": {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-          },
           "saveAs": "md5Text"
         },
         {
@@ -505,7 +503,6 @@
       ],
       "state": {
         "activeView": "home",
-        "showUrlImport": "false",
         "lastImport": {},
         "errorBanner": {}
       },
@@ -585,10 +582,46 @@
                         },
                         "onClick": [
                           {
-                            "type": "setState",
-                            "patch": {
-                              "showUrlImport": "true"
-                            }
+                            "type": "openModal",
+                            "mode": "form",
+                            "title": "从订阅链接导入 CatVod 猫源",
+                            "message": "支持标准 index.js.md5、index.js.gz、index.js 或 .zip 远程链接；脚本将下载并隔离保存于本机沙箱运行。",
+                            "submitLabel": "下载并导入",
+                            "fields": [
+                              {
+                                "field": "url",
+                                "label": "猫源订阅链接",
+                                "placeholder": "https://.../index.js.md5"
+                              },
+                              {
+                                "field": "customName",
+                                "label": "自定义名称（可选）",
+                                "placeholder": "留空将自动从域名与路径生成"
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "errorBanner": {},
+                                  "lastImport": {}
+                                }
+                              },
+                              {
+                                "type": "submitForm",
+                                "pipeline": "importSubscription",
+                                "assignTo": "state.lastImport",
+                                "errorTo": "state.errorBanner"
+                              },
+                              {
+                                "type": "toast",
+                                "when": {
+                                  "value": "${state.lastImport.imported}",
+                                  "notEmpty": true
+                                },
+                                "message": "已导入 ${state.lastImport.imported} 个猫源站点"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -623,51 +656,6 @@
                             "target": "toolkitManageSources"
                           }
                         ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "cat_url_import_form",
-                    "type": "Form",
-                    "visibleWhen": {
-                      "value": "${state.showUrlImport}",
-                      "eq": "true"
-                    },
-                    "props": {
-                      "submitLabel": "下载并导入"
-                    },
-                    "onSubmit": [
-                      {
-                        "type": "submitForm",
-                        "pipeline": "importSubscription",
-                        "assignTo": "state.lastImport",
-                        "errorTo": "state.errorBanner"
-                      },
-                      {
-                        "type": "setState",
-                        "patch": {
-                          "showUrlImport": "false"
-                        }
-                      }
-                    ],
-                    "children": [
-                      {
-                        "id": "cat_url_input",
-                        "type": "Input",
-                        "props": {
-                          "field": "url",
-                          "label": "猫源订阅链接",
-                          "placeholder": "https://.../index.js.md5"
-                        }
-                      },
-                      {
-                        "id": "cat_name_input",
-                        "type": "Input",
-                        "props": {
-                          "field": "customName",
-                          "label": "自定义名称（可选）",
-                          "placeholder": "留空将自动从域名与路径生成"
-                        }
                       }
                     ]
                   },
