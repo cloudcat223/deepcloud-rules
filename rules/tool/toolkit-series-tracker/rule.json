@@ -7,8 +7,7 @@
     "name": "剧集追更服务",
     "version": 2,
     "entryPage": "home",
-    "description": "提供剧集追更记录管理与更新检查能力",
-    "author": "DeepCloud Community"
+    "description": "提供剧集追更记录管理与更新检查能力"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -93,7 +92,8 @@
           "op": "hostQuery",
           "target": "toolkit",
           "toolkit": "tracker",
-          "action": "list"
+          "action": "list",
+          "appId": "${params.appId}"
         }
       ]
     },
@@ -104,6 +104,7 @@
           "target": "toolkit",
           "toolkit": "tracker",
           "action": "isTracked",
+          "appId": "${params.appId}",
           "sourceId": "${params.sourceId}",
           "itemId": "${params.itemId}"
         }
@@ -116,6 +117,7 @@
           "target": "toolkit",
           "toolkit": "tracker",
           "action": "toggle",
+          "appId": "${params.appId}",
           "sourceId": "${params.sourceId}",
           "itemId": "${params.itemId}",
           "title": "${params.title}",
@@ -142,6 +144,7 @@
           "target": "toolkit",
           "toolkit": "tracker",
           "action": "remove",
+          "appId": "${params.appId}",
           "returnList": "${params.returnList}",
           "entryId": "${params.entryId}",
           "itemId": "${params.itemId}"
@@ -154,7 +157,8 @@
           "op": "hostQuery",
           "target": "toolkit",
           "toolkit": "tracker",
-          "action": "clear"
+          "action": "clear",
+          "appId": "${params.appId}"
         }
       ]
     }

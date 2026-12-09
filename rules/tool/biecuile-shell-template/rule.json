@@ -143,11 +143,12 @@
       ]
     },
     "loadFavorites": {
-      "description": "读取本地收藏列表",
+      "description": "读取本地收藏列表（仅当前影客小程序）",
       "steps": [
         {
           "op": "hostQuery",
-          "target": "favorites"
+          "target": "favorites",
+          "scope": "app"
         }
       ]
     },
@@ -185,13 +186,16 @@
       ]
     },
     "loadTracking": {
-      "description": "按 tracker-provider 角色读取追更中剧集清单",
+      "description": "按 tracker-provider 角色读取追更中剧集清单（仅当前影客小程序）",
       "steps": [
         {
           "op": "callRole",
           "role": "tracker-provider",
           "pipeline": "loadTracking",
           "mode": "first-success",
+          "params": {
+            "appId": "biecuile-shell-template"
+          },
           "fallback": []
         }
       ]
@@ -205,6 +209,7 @@
           "pipeline": "isTracked",
           "mode": "first-success",
           "params": {
+            "appId": "biecuile-shell-template",
             "sourceId": "${route.sourceId}",
             "itemId": "${route.id}"
           },
@@ -224,6 +229,7 @@
           "pipeline": "toggleTrack",
           "mode": "first-success",
           "params": {
+            "appId": "biecuile-shell-template",
             "sourceId": "${params.sourceId}",
             "itemId": "${params.itemId}",
             "title": "${params.title}",
@@ -238,11 +244,12 @@
       ]
     },
     "loadHistory": {
-      "description": "读取本地观看足迹列表",
+      "description": "读取本地观看足迹列表（仅当前影客小程序）",
       "steps": [
         {
           "op": "hostQuery",
-          "target": "history"
+          "target": "history",
+          "scope": "app"
         }
       ]
     },
@@ -253,6 +260,7 @@
           "op": "hostQuery",
           "target": "favorites",
           "action": "remove",
+          "scope": "app",
           "returnList": true,
           "favoriteId": "${params.favoriteId}",
           "detailUrl": "${params.detailUrl}",
@@ -265,12 +273,13 @@
       ]
     },
     "clearFavorites": {
-      "description": "清空全部收藏记录",
+      "description": "清空全部收藏记录（仅当前影客小程序）",
       "steps": [
         {
           "op": "hostQuery",
           "target": "favorites",
-          "action": "clear"
+          "action": "clear",
+          "scope": "app"
         }
       ]
     },
@@ -283,6 +292,7 @@
           "pipeline": "removeTracked",
           "mode": "first-success",
           "params": {
+            "appId": "biecuile-shell-template",
             "returnList": true,
             "entryId": "${params.entryId}",
             "itemId": "${params.itemId}"
@@ -292,13 +302,16 @@
       ]
     },
     "clearTracking": {
-      "description": "按 tracker-provider 角色清空追更清单",
+      "description": "按 tracker-provider 角色清空追更清单（仅当前影客小程序）",
       "steps": [
         {
           "op": "callRole",
           "role": "tracker-provider",
           "pipeline": "clearTracked",
           "mode": "first-success",
+          "params": {
+            "appId": "biecuile-shell-template"
+          },
           "fallback": []
         }
       ]
@@ -310,6 +323,7 @@
           "op": "hostQuery",
           "target": "history",
           "action": "remove",
+          "scope": "app",
           "historyId": "${params.historyId}",
           "detailUri": "${params.detailUri}",
           "detailUrl": "${params.detailUrl}",
@@ -318,12 +332,13 @@
       ]
     },
     "clearHistory": {
-      "description": "清空全部观看历史",
+      "description": "清空全部观看历史（仅当前影客小程序）",
       "steps": [
         {
           "op": "hostQuery",
           "target": "history",
-          "action": "clear"
+          "action": "clear",
+          "scope": "app"
         }
       ]
     },
