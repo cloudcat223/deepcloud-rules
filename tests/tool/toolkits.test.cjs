@@ -39,9 +39,16 @@ test('工具分类下全部 DeepPage DSL v1 模板与工具包格式完备且零
     assert.equal(pkg.engine, 'deep-dsl-v1');
     assert.ok(pkg.app && pkg.app.name && pkg.pages && pkg.pages[pkg.app.entryPage]);
 
-    // 严禁内置任何真实第三方 HTTP/HTTPS 网址（仅允许 RFC 2606 占位提示如 .example / .invalid）
+    // 严禁内置任何真实第三方商业 HTTP/HTTPS 网址；
+    // 仅允许 RFC 2606 占位域名 (.example/.invalid)、仓库源域名，以及 toolkit-env-detector 内的官方开源运行时分发源
+    const allowedRuntimeHost = /^https:\/\/(?:github\.com|nodejs\.org|www\.python\.org)$/i;
     const urls = (JSON.stringify(pkg).match(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/gi) || [])
-      .filter((u) => !/\.(?:example|invalid)$/i.test(u) && !/^https:\/\/(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net)$/i.test(u));
+      .filter((u) => {
+        if (/\.(?:example|invalid)$/i.test(u)) return false;
+        if (/^https:\/\/(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net)$/i.test(u)) return false;
+        if (slug === 'toolkit-env-detector' && allowedRuntimeHost.test(u)) return false;
+        return true;
+      });
     assert.deepEqual(urls, [], `${slug} 不得硬编码外部域名: ${urls.join(', ')}`);
 
     // 确认 rules-index.json 已正确收录并标记引擎版本

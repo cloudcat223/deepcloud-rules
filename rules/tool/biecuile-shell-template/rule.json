@@ -5,7 +5,7 @@
   "app": {
     "id": "biecuile-shell-template",
     "name": "影客",
-    "version": 16,
+    "version": 17,
     "entryPage": "home",
     "description": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
     "settingsSchema": [
@@ -2419,11 +2419,13 @@
                           "appId": "toolkit-env-detector",
                           "role": "system-utility",
                           "title": "运行环境检测组件",
-                          "description": "检测本机 Python / Node.js / Java 与 Android Jar 运行状态",
+                          "description": "检测 Python / Node.js / Java 与磁力引擎状态，支持按需下载安装与路径配置",
                           "keywords": [
                             "env",
                             "环境",
-                            "detector"
+                            "detector",
+                            "磁力",
+                            "magnet"
                           ],
                           "required": false,
                           "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-env-detector/rule.json"
@@ -2574,16 +2576,25 @@
                       {
                         "id": "set_row_env_detector",
                         "type": "ListRow",
+                        "visibleWhen": "${state.capabilityStatus.hasEnvDetector}",
                         "props": {
                           "icon": "tune",
                           "iconColor": "blue",
                           "title": "运行环境检测",
-                          "subtitle": "检测本机 Python / Node.js / Java 与 Android Jar 真实状态"
+                          "subtitle": "检测 Python / Node / Java / 磁力引擎并按需下载安装"
                         },
                         "onClick": [
                           {
-                            "type": "openHost",
-                            "target": "toolkitEnvDetector"
+                            "type": "navigate",
+                            "app": "toolkit-env-detector",
+                            "page": "home",
+                            "fallback": [
+                              {
+                                "type": "toast",
+                                "message": "请先安装并启用「运行环境检测组件 (toolkit-env-detector)」",
+                                "tone": "warning"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -3067,11 +3078,13 @@
                   "appId": "toolkit-env-detector",
                   "role": "system-utility",
                   "title": "运行环境检测组件",
-                  "description": "检测本机 Python / Node.js / Java 与 Android Jar 运行状态",
+                  "description": "检测 Python / Node.js / Java 与磁力引擎状态，支持按需下载安装与路径配置",
                   "keywords": [
                     "env",
                     "环境",
-                    "detector"
+                    "detector",
+                    "磁力",
+                    "magnet"
                   ],
                   "required": false,
                   "installUrl": "https://cdn.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-env-detector/rule.json"

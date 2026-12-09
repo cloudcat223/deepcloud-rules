@@ -5,10 +5,9 @@
   "app": {
     "id": "toolkit-env-detector",
     "name": "运行环境检测",
-    "version": 2,
+    "version": 4,
     "entryPage": "home",
-    "description": "提供本机 Python、Node 和 Java 运行环境检测能力",
-    "author": "DeepCloud Community"
+    "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、依赖下载、按需安装与路径配置能力"
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -24,7 +23,7 @@
         "id": "env-probe-all",
         "role": "system-utility",
         "pipeline": "probeAll",
-        "description": "探测 Python / Node / Java / Android Jar 运行环境",
+        "description": "探测 Python / Node / Java / Android Jar / Magnet 运行环境",
         "priority": 80
       }
     ]
@@ -32,19 +31,40 @@
   "exports": {
     "pipelines": {
       "probeAll": {
-        "description": "探测全部运行环境状态（内置引擎 / Python / Node / Java & Jar）"
+        "description": "探测全部运行环境状态（内置引擎 / Python / Node / Java / Magnet）"
       },
       "probePython": {
         "description": "探测本机 Python 路径与常用爬虫依赖缺失情况"
       },
       "probeNode": {
-        "description": "通过 nodeWorker 原语探测当前平台 Node.js Worker 支持状态"
+        "description": "探测本机或沙箱 Node.js 运行时状态"
       },
       "probeJava": {
         "description": "探测桌面 JDK (java/javac) 与 Android Jar 通道"
       },
       "probeJar": {
         "description": "通过 androidJarBridge 原语探测 Android 原生 Jar 通道支持状态"
+      },
+      "probeMagnet": {
+        "description": "探测磁力边下边播原生通道与 HTTP 守护进程状态"
+      },
+      "probeRuntime": {
+        "description": "按 runtimeId 探测单项运行环境详情"
+      },
+      "downloadAndInstall": {
+        "description": "从外部规则或用户提供的 URL 下载运行时并解压至沙箱"
+      },
+      "installDeps": {
+        "description": "通过 pip 下载安装 Python 缺失爬虫依赖库"
+      },
+      "installFromFile": {
+        "description": "从本机压缩包或二进制文件导入运行时"
+      },
+      "setConfig": {
+        "description": "更新自定义运行时路径或磁力 HTTP 守护进程地址"
+      },
+      "copyText": {
+        "description": "复制文本到系统剪贴板"
       }
     }
   },
@@ -73,8 +93,9 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "nodeWorker",
-          "action": "checkSupport"
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "probeNode"
         }
       ]
     },
@@ -96,6 +117,88 @@
           "action": "checkSupport"
         }
       ]
+    },
+    "probeMagnet": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "probeMagnet"
+        }
+      ]
+    },
+    "probeRuntime": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "probeRuntime",
+          "runtimeId": "${params.runtimeId}"
+        }
+      ]
+    },
+    "downloadAndInstall": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "downloadAndInstall",
+          "runtimeId": "${params.runtimeId}",
+          "url": "${params.url}",
+          "fallbackUrl": "${params.fallbackUrl}"
+        }
+      ]
+    },
+    "installDeps": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "installDeps",
+          "runtimeId": "${params.runtimeId}",
+          "indexUrl": "${params.indexUrl}"
+        }
+      ]
+    },
+    "installFromFile": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "installFromFile",
+          "runtimeId": "${params.runtimeId}"
+        }
+      ]
+    },
+    "setConfig": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "setConfig",
+          "runtimeId": "${params.runtimeId}",
+          "path": "${params.path}",
+          "endpoint": "${params.endpoint}"
+        }
+      ]
+    },
+    "copyText": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "copyText",
+          "text": "${params.text}",
+          "fallbackText": "${params.fallbackText}"
+        }
+      ]
     }
   },
   "pages": {
@@ -108,14 +211,16 @@
       "state": {
         "activeView": "home",
         "python": {
-          "version": ""
+          "statusLabel": "检测中..."
         },
         "node": {
-          "supported": false,
-          "platform": ""
+          "statusLabel": "检测中..."
         },
         "java": {
-          "version": ""
+          "statusLabel": "检测中..."
+        },
+        "magnet": {
+          "statusLabel": "检测中..."
         }
       },
       "onLoad": [
@@ -133,6 +238,11 @@
           "type": "fetchPipeline",
           "pipeline": "probeJava",
           "assignTo": "state.java"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "probeMagnet",
+          "assignTo": "state.magnet"
         }
       ],
       "root": {
@@ -145,7 +255,7 @@
             {
               "items": [
                 {
-                  "label": "环境检测",
+                  "label": "运行环境",
                   "value": "home",
                   "icon": "settings"
                 }
@@ -191,27 +301,31 @@
                           "icon": "file",
                           "iconColor": "blue",
                           "title": "Python 运行时",
-                          "trailing": "${state.python.version}"
+                          "trailing": "${state.python.statusLabel}"
                         },
                         "onClick": [
                           {
-                            "type": "openHost",
-                            "target": "toolkitEnvDetector"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "probePython",
-                            "assignTo": "state.python"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "probeNode",
-                            "assignTo": "state.node"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "probeJava",
-                            "assignTo": "state.java"
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "runtimeId": "python",
+                              "pageTitle": "Python 运行环境",
+                              "headline": "Python 3.10+ 运行时与爬虫依赖",
+                              "subtitle": "用于 TVBox .py 爬虫、局部脚本与数据采集插件",
+                              "description": "桌面端可直接探测系统 Python 3.10+ 路径并一键补齐缺失依赖（requests / urllib3 / bs4 / lxml / pyquery / aiohttp / pycryptodome），也可通过独立绿色版压缩包或本地文件导入。",
+                              "fileHint": "支持 .zip 运行时包或 python / python.exe / libpython3.so",
+                              "urlPlaceholder": "https://mirror.example/python-runtime.zip",
+                              "defaultUrl": "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip",
+                              "supportsDeps": true,
+                              "presets": [
+                                {
+                                  "label": "Python 3.12.8 Windows x64 嵌入式绿包 (.zip)",
+                                  "subtitle": "python.org 官方绿色压缩包（桌面便携用）",
+                                  "value": "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip"
+                                }
+                              ],
+                              "footerNote": "已安装 Python 时可直接点击「下载并补齐 Python 爬虫依赖库」安装缺少的三方库；若需便携运行时，可直接修改上方地址后点击下载并安装。"
+                            }
                           }
                         ]
                       },
@@ -222,27 +336,36 @@
                           "icon": "server",
                           "iconColor": "emerald",
                           "title": "Node.js Worker 运行时",
-                          "trailing": "${state.node.platform}"
+                          "trailing": "${state.node.statusLabel}"
                         },
                         "onClick": [
                           {
-                            "type": "openHost",
-                            "target": "toolkitEnvDetector"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "probePython",
-                            "assignTo": "state.python"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "probeNode",
-                            "assignTo": "state.node"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "probeJava",
-                            "assignTo": "state.java"
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "runtimeId": "node",
+                              "pageTitle": "Node.js 运行环境",
+                              "headline": "Node.js 18+ Worker 运行时",
+                              "subtitle": "用于 CatVod 猫源扩展 (index.js) 与独立 JS 工具",
+                              "description": "猫源（.../index.js.md5）与独立 JS 本地包需要在本机 Node.js 18+ 环境中执行。客户端本身不内置重型二进制，可按平台选择预置官方地址或替换国内镜像直接下载安装，也可从本地文件导入。",
+                              "fileHint": "支持 nodejs-mobile-v18.20.4-android.zip / node-win-x64.zip 或 libnode.so / node.exe",
+                              "urlPlaceholder": "https://mirror.example/nodejs-mobile-android.zip",
+                              "defaultUrl": "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip",
+                              "supportsDeps": false,
+                              "presets": [
+                                {
+                                  "label": "Android 版 nodejs-mobile v18.20.4 (.zip)",
+                                  "subtitle": "含 arm64-v8a / armeabi-v7a（CatVod 猫源 Android 用）",
+                                  "value": "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
+                                },
+                                {
+                                  "label": "Windows x64 版 Node.js v20.18.1 (.zip)",
+                                  "subtitle": "nodejs.org 官方桌面绿色压缩包",
+                                  "value": "https://nodejs.org/dist/v20.18.1/node-v20.18.1-win-x64.zip"
+                                }
+                              ],
+                              "footerNote": "安装时会下载外部压缩包并自动解压匹配 node.exe / libnode.so，完成后自动写入运行环境配置并支持一键复制地址到浏览器改用代理/镜像下载。"
+                            }
                           }
                         ]
                       },
@@ -253,44 +376,94 @@
                           "icon": "layers",
                           "iconColor": "amber",
                           "title": "Java / Android Jar",
-                          "trailing": "${state.java.version}"
+                          "trailing": "${state.java.statusLabel}"
                         },
                         "onClick": [
                           {
-                            "type": "openHost",
-                            "target": "toolkitEnvDetector"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "probePython",
-                            "assignTo": "state.python"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "probeNode",
-                            "assignTo": "state.node"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "probeJava",
-                            "assignTo": "state.java"
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "runtimeId": "java",
+                              "pageTitle": "Java / Jar 运行环境",
+                              "headline": "Java / Android Jar 运行时",
+                              "subtitle": "用于桌面 Java 调试与 Android TVBox .jar 插件",
+                              "description": "Android 端可直接调用原生 .jar 加载通道；桌面端可自动探测本机 JDK 17/21（java 与 javac），也可从下方下载地址拉取绿色版 JDK/JRE 压缩包或从本机文件安装。",
+                              "fileHint": "支持绿色版 JDK / JRE .zip 压缩包或 bin/java 可执行文件",
+                              "urlPlaceholder": "https://mirror.example/jdk-runtime.zip",
+                              "defaultUrl": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip",
+                              "supportsDeps": false,
+                              "presets": [
+                                {
+                                  "label": "Eclipse Temurin JRE 21 Windows x64 (.zip)",
+                                  "subtitle": "开源绿色运行时包（含 bin/java.exe）",
+                                  "value": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip"
+                                },
+                                {
+                                  "label": "Eclipse Temurin JDK 21 Windows x64 (.zip)",
+                                  "subtitle": "含 javac 编译器，用于桌面调试",
+                                  "value": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip"
+                                }
+                              ],
+                              "footerNote": "安装或指定自定义路径后会自动关联 java 可执行程序并重新探测；注意 Android TVBox DEX .jar 仅移动端原生兼容。"
+                            }
                           }
                         ]
                       },
                       {
-                        "id": "env_row_panel",
+                        "id": "env_row_magnet",
                         "type": "ListRow",
                         "props": {
-                          "icon": "tune",
+                          "icon": "download",
                           "iconColor": "purple",
-                          "title": "检测详情与路径配置",
-                          "trailing": "打开"
+                          "title": "磁力解析引擎 (Magnet)",
+                          "trailing": "${state.magnet.statusLabel}"
                         },
                         "onClick": [
                           {
-                            "type": "openHost",
-                            "target": "toolkitEnvDetector"
-                          },
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "runtimeId": "magnet",
+                              "pageTitle": "磁力解析引擎",
+                              "headline": "磁力与 Torrent 边下边播引擎",
+                              "subtitle": "支持 Android 原生通道、HTTP 守护进程 (Torrest / rqbit) 与本地二进制",
+                              "description": "用于解析 magnet://、thunder:// 与种子分集流式播放。Android 优先探测原生通道与 HTTP 守护服务；桌面及移动端均可按需下载 Torrest / rqbit 或直接配置局域网守护服务地址。",
+                              "fileHint": "支持 torrest / rqbit .zip 压缩包或可执行二进制文件",
+                              "urlPlaceholder": "https://mirror.example/magnet-daemon.zip",
+                              "defaultUrl": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip",
+                              "supportsDeps": false,
+                              "presets": [
+                                {
+                                  "label": "Torrest v0.0.8 Windows x64 (.zip)",
+                                  "subtitle": "开源跨平台 HTTP 磁力引擎包",
+                                  "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
+                                },
+                                {
+                                  "label": "Torrest v0.0.8 Android arm64 (.zip)",
+                                  "subtitle": "Android arm64 原生磁力守护二进制",
+                                  "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.android_arm64.zip"
+                                },
+                                {
+                                  "label": "rqbit v9.1.0 Windows (.exe)",
+                                  "subtitle": "Rust 现代 BT/磁力单文件引擎",
+                                  "value": "https://github.com/ikatson/rqbit/releases/download/v9.1.0/rqbit.exe"
+                                }
+                              ],
+                              "footerNote": "若本机或局域网 NAS 已运行 HTTP 磁力守护进程（默认 http://127.0.0.1:3030），可通过「配置自定义路径 / 服务地址」直接填写守护 URL 并测试连通性。"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "env_row_refresh",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "refresh",
+                          "iconColor": "purple",
+                          "title": "重新检测全部环境",
+                          "trailing": "刷新"
+                        },
+                        "onClick": [
                           {
                             "type": "fetchPipeline",
                             "pipeline": "probePython",
@@ -305,6 +478,15 @@
                             "type": "fetchPipeline",
                             "pipeline": "probeJava",
                             "assignTo": "state.java"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeMagnet",
+                            "assignTo": "state.magnet"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "运行环境状态已刷新"
                           }
                         ]
                       }
@@ -314,7 +496,7 @@
                     "id": "env_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "检测本机 Python、Node 和 Java 环境状态，确保爬虫和脚本插件正常运行。",
+                      "text": "点击任意运行时查看安装说明、一键下载运行时/Python 依赖、从本地文件导入或配置自定义路径与磁力服务地址。",
                       "size": "xs",
                       "tone": "muted"
                     }
@@ -322,6 +504,467 @@
                 ]
               }
             ]
+          }
+        ]
+      }
+    },
+    "detail": {
+      "title": "${route.pageTitle}",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "downloadUrl": "",
+        "probe": {
+          "id": "",
+          "name": "",
+          "available": false,
+          "binaryPath": "",
+          "version": "",
+          "statusBadge": "检测中",
+          "statusLabel": "检测中",
+          "note": "正在探测运行环境状态..."
+        },
+        "actionResult": {
+          "ok": false,
+          "message": ""
+        }
+      },
+      "onLoad": [
+        {
+          "type": "setState",
+          "patch": {
+            "downloadUrl": "${route.defaultUrl}"
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "probeRuntime",
+          "params": {
+            "runtimeId": "${route.runtimeId}"
+          },
+          "assignTo": "state.probe"
+        }
+      ],
+      "root": {
+        "id": "env_detail_root",
+        "type": "Column",
+        "props": {
+          "centered": true,
+          "maxWidth": 680,
+          "gap": 14
+        },
+        "children": [
+          {
+            "id": "env_detail_topbar",
+            "type": "Row",
+            "props": {
+              "justify": "space-between",
+              "align": "center",
+              "gap": 12
+            },
+            "children": [
+              {
+                "id": "env_detail_back_btn",
+                "type": "ActionButton",
+                "props": {
+                  "label": "返回运行环境",
+                  "icon": "back",
+                  "tone": "secondary",
+                  "size": "sm"
+                },
+                "onClick": [
+                  {
+                    "type": "navigateBack",
+                    "delta": 1
+                  }
+                ]
+              },
+              {
+                "id": "env_detail_title",
+                "type": "Text",
+                "props": {
+                  "text": "${route.pageTitle}",
+                  "size": "lg",
+                  "weight": "bold"
+                }
+              }
+            ]
+          },
+          {
+            "id": "env_detail_status_card",
+            "type": "Box",
+            "props": {
+              "tone": "surface",
+              "radius": 16,
+              "padding": 16
+            },
+            "children": [
+              {
+                "id": "env_detail_status_header",
+                "type": "Row",
+                "props": {
+                  "justify": "space-between",
+                  "align": "center",
+                  "gap": 12
+                },
+                "children": [
+                  {
+                    "id": "env_detail_status_titles",
+                    "type": "Column",
+                    "props": {
+                      "gap": 4
+                    },
+                    "children": [
+                      {
+                        "id": "env_detail_headline",
+                        "type": "Text",
+                        "props": {
+                          "text": "${route.headline}",
+                          "size": "md",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "env_detail_subtitle",
+                        "type": "Text",
+                        "props": {
+                          "text": "${route.subtitle}",
+                          "size": "xs",
+                          "tone": "muted"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "env_detail_status_badge",
+                    "type": "Badge",
+                    "props": {
+                      "text": "${state.probe.statusBadge}",
+                      "tone": "primary"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "env_detail_probe_note",
+                "type": "Text",
+                "props": {
+                  "text": "${state.probe.note}",
+                  "size": "sm"
+                }
+              },
+              {
+                "id": "env_detail_probe_path",
+                "type": "Text",
+                "props": {
+                  "text": "路径 / 服务地址：${state.probe.binaryPath}",
+                  "size": "xs",
+                  "tone": "muted"
+                }
+              }
+            ]
+          },
+          {
+            "id": "env_detail_desc",
+            "type": "Text",
+            "props": {
+              "text": "${route.description}",
+              "size": "sm",
+              "tone": "muted"
+            }
+          },
+          {
+            "id": "env_detail_lbl_install",
+            "type": "Text",
+            "props": {
+              "text": "安装与依赖下载",
+              "size": "xs",
+              "tone": "muted",
+              "weight": "semibold"
+            }
+          },
+          {
+            "id": "env_detail_url_input",
+            "type": "Input",
+            "props": {
+              "field": "downloadUrl",
+              "label": "下载地址或镜像地址（可直接编辑替换）",
+              "placeholder": "${route.urlPlaceholder}",
+              "defaultValue": "${state.downloadUrl}"
+            }
+          },
+          {
+            "id": "env_detail_actions_group",
+            "type": "ListGroup",
+            "children": [
+              {
+                "id": "env_act_install_deps",
+                "type": "ListRow",
+                "visibleWhen": "${route.supportsDeps}",
+                "props": {
+                  "icon": "download",
+                  "iconColor": "blue",
+                  "title": "下载并补齐缺失 Python 依赖库 (pip)",
+                  "subtitle": "自动安装 requests / urllib3 / bs4 / lxml / pyquery / aiohttp / pycryptodome",
+                  "trailing": "补齐依赖"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "title": "通过 pip 下载安装 Python 依赖",
+                    "message": "可留空直接使用默认源，或填写国内镜像（如 PyPI 镜像站 URL）加速下载。",
+                    "submitLabel": "开始下载安装",
+                    "fields": [
+                      {
+                        "field": "indexUrl",
+                        "label": "PyPI 镜像地址（可选）",
+                        "placeholder": "留空使用默认 PyPI 源"
+                      }
+                    ],
+                    "onSubmit": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "installDeps",
+                        "params": {
+                          "runtimeId": "${route.runtimeId}",
+                          "indexUrl": "${form.indexUrl}"
+                        },
+                        "assignTo": "state.actionResult"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "${route.runtimeId}"
+                        },
+                        "assignTo": "state.probe"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "env_act_download_install",
+                "type": "ListRow",
+                "props": {
+                  "icon": "download",
+                  "iconColor": "rose",
+                  "title": "下载并安装",
+                  "subtitle": "按上方输入框中的下载地址拉取安装包，解压并关联至沙箱",
+                  "trailing": "下载"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "downloadAndInstall",
+                    "params": {
+                      "runtimeId": "${route.runtimeId}",
+                      "url": "${form.downloadUrl}",
+                      "fallbackUrl": "${state.downloadUrl}"
+                    },
+                    "assignTo": "state.actionResult"
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "probeRuntime",
+                    "params": {
+                      "runtimeId": "${route.runtimeId}"
+                    },
+                    "assignTo": "state.probe"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "${state.actionResult.message}"
+                  }
+                ]
+              },
+              {
+                "id": "env_act_select_preset",
+                "type": "ListRow",
+                "props": {
+                  "icon": "layers",
+                  "iconColor": "purple",
+                  "title": "选择预置安装包地址",
+                  "subtitle": "在 Android / Windows / 常见发行包之间一键切换上方下载地址",
+                  "trailing": "切换"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "mode": "select",
+                    "title": "选择预置下载地址",
+                    "message": "选择对应平台的外部开源包地址填入输入框，随后点击「下载并安装」。",
+                    "options": "${route.presets}",
+                    "onSelect": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "downloadUrl": "${event.value}"
+                        }
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已切换下载地址，请点击「下载并安装」"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "env_act_file_install",
+                "type": "ListRow",
+                "props": {
+                  "icon": "folder",
+                  "iconColor": "rose",
+                  "title": "从文件安装",
+                  "subtitle": "${route.fileHint}",
+                  "trailing": "选文件"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "installFromFile",
+                    "params": {
+                      "runtimeId": "${route.runtimeId}"
+                    },
+                    "assignTo": "state.actionResult"
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "probeRuntime",
+                    "params": {
+                      "runtimeId": "${route.runtimeId}"
+                    },
+                    "assignTo": "state.probe"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "${state.actionResult.message}"
+                  }
+                ]
+              },
+              {
+                "id": "env_act_custom_config",
+                "type": "ListRow",
+                "props": {
+                  "icon": "tune",
+                  "iconColor": "indigo",
+                  "title": "配置自定义路径 / 服务地址",
+                  "subtitle": "手动指定本机二进制、.so 路径或磁力 HTTP 守护进程地址",
+                  "trailing": "配置"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "title": "配置运行环境路径或服务地址",
+                    "message": "留空字段保持不变；磁力引擎可直接填写局域网或本机 HTTP 守护地址（如 http://127.0.0.1:3030）。",
+                    "submitLabel": "保存并检测",
+                    "fields": [
+                      {
+                        "field": "path",
+                        "label": "本地可执行文件 / 动态库路径",
+                        "placeholder": "留空保留当前配置"
+                      },
+                      {
+                        "field": "endpoint",
+                        "label": "HTTP 守护进程地址（磁力适用）",
+                        "placeholder": "http://127.0.0.1:3030"
+                      }
+                    ],
+                    "onSubmit": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "setConfig",
+                        "params": {
+                          "runtimeId": "${route.runtimeId}",
+                          "path": "${form.path}",
+                          "endpoint": "${form.endpoint}"
+                        },
+                        "assignTo": "state.actionResult"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "${route.runtimeId}"
+                        },
+                        "assignTo": "state.probe"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "env_act_copy_url",
+                "type": "ListRow",
+                "props": {
+                  "icon": "link",
+                  "iconColor": "blue",
+                  "title": "复制官方 / 当前下载地址",
+                  "subtitle": "复制当前下载地址到剪贴板，方便在外部工具或浏览器下载",
+                  "trailing": "复制"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "copyText",
+                    "params": {
+                      "text": "${form.downloadUrl}",
+                      "fallbackText": "${state.downloadUrl}"
+                    },
+                    "assignTo": "state.actionResult"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "${state.actionResult.message}"
+                  }
+                ]
+              },
+              {
+                "id": "env_act_reprobe",
+                "type": "ListRow",
+                "props": {
+                  "icon": "refresh",
+                  "iconColor": "emerald",
+                  "title": "重新检测当前环境",
+                  "subtitle": "重新执行探针并刷新版本、通道及服务连通性",
+                  "trailing": "检测"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "probeRuntime",
+                    "params": {
+                      "runtimeId": "${route.runtimeId}"
+                    },
+                    "assignTo": "state.probe"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "已完成环境重新检测"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "env_detail_footer",
+            "type": "Text",
+            "props": {
+              "text": "${route.footerNote}",
+              "size": "xs",
+              "tone": "muted"
+            }
           }
         ]
       }
