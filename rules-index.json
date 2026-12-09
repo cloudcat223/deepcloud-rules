@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 41,
-  "updatedAt": "2026-12-09T16:51:12.102Z",
+  "updatedAt": "2026-12-09T17:00:48.128Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -216,7 +216,7 @@
       "name": "磁力云播",
       "title": "磁力云播",
       "author": "DeepCloud Community",
-      "version": "1",
+      "version": "2",
       "category": "tool",
       "description": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
       "sourceType": "community",

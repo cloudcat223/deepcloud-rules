@@ -5,7 +5,7 @@
   "app": {
     "id": "toolkit-magnet-player",
     "name": "磁力云播",
-    "version": 1,
+    "version": 2,
     "entryPage": "home",
     "author": "DeepCloud Community",
     "description": "磁力与种子云播小程序 (magnet-provider)：支持解析磁力/种子中的全部视频文件、选集播放与底层 BT 引擎切换"
@@ -83,7 +83,8 @@
           "target": "toolkit",
           "toolkit": "magnet",
           "action": "listFiles",
-          "url": "${params.url}"
+          "url": "${params.url}",
+          "fallbackUrl": "${params.fallbackUrl}"
         }
       ]
     },
@@ -140,7 +141,8 @@
       "state": {
         "files": [],
         "playResult": {},
-        "driverInfo": {}
+        "driverInfo": {},
+        "currentUrl": "${route.url}"
       },
       "onLoad": [
         {
@@ -165,6 +167,16 @@
         },
         "children": [
           {
+            "id": "magnet-url-input",
+            "type": "Input",
+            "props": {
+              "field": "magnetUrl",
+              "label": "磁力 / 迅雷 / 电驴链接（可直接粘贴解析）",
+              "placeholder": "magnet:?xt=urn:btih:... 或 thunder://...",
+              "defaultValue": "${state.currentUrl}"
+            }
+          },
+          {
             "id": "magnet-toolbar",
             "type": "Row",
             "props": {
@@ -172,34 +184,27 @@
             },
             "children": [
               {
-                "id": "btn-magnet-input",
+                "id": "btn-magnet-parse",
                 "type": "ActionButton",
                 "props": {
-                  "label": "输入磁力链",
-                  "icon": "link"
+                  "label": "解析磁力",
+                  "icon": "search"
                 },
                 "onClick": [
                   {
-                    "type": "openModal",
-                    "title": "解析磁力 / 种子链接",
-                    "submitLabel": "开始解析",
-                    "fields": [
-                      {
-                        "field": "url",
-                        "label": "磁力或迅雷链接",
-                        "placeholder": "magnet:?xt=urn:btih:... 或 thunder://..."
-                      }
-                    ],
-                    "onSubmit": [
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "listTorrentFiles",
-                        "params": {
-                          "url": "${form.url}"
-                        },
-                        "assignTo": "state.files"
-                      }
-                    ]
+                    "type": "setState",
+                    "patch": {
+                      "currentUrl": "${form.magnetUrl}"
+                    }
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "listTorrentFiles",
+                    "params": {
+                      "url": "${form.magnetUrl}",
+                      "fallbackUrl": "${state.currentUrl}"
+                    },
+                    "assignTo": "state.files"
                   }
                 ]
               },
@@ -215,7 +220,8 @@
                     "type": "fetchPipeline",
                     "pipeline": "listTorrentFiles",
                     "params": {
-                      "url": "${route.url}"
+                      "url": "${state.currentUrl}",
+                      "fallbackUrl": "${route.url}"
                     },
                     "assignTo": "state.files"
                   }
@@ -252,7 +258,7 @@
             "variant": "compact",
             "bind": "${state.files}",
             "props": {
-              "emptyText": "暂未解析到种子文件；可点击上方「输入磁力链」粘贴链接或检查「配置磁力引擎」"
+              "emptyText": "请在上方输入框粘贴磁力 / 迅雷链接并点击「解析磁力」；若桌面端未安装引擎，请先点击「配置磁力引擎」"
             },
             "onClick": [
               {

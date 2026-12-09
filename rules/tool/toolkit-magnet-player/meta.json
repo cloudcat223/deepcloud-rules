@@ -3,7 +3,7 @@
   "name": "磁力云播",
   "title": "磁力云播",
   "author": "DeepCloud Community",
-  "version": 1,
+  "version": 2,
   "category": "tool",
   "engine": "deep-dsl-v1",
   "roles": [
