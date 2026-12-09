@@ -5,7 +5,7 @@
   "app": {
     "id": "biecuile-shell-template",
     "name": "影客",
-    "version": 13,
+    "version": 14,
     "entryPage": "home",
     "description": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
     "settingsSchema": [
@@ -927,6 +927,11 @@
                   "label": "资源",
                   "value": "sources",
                   "icon": "source"
+                },
+                {
+                  "label": "能力组件",
+                  "value": "capabilities",
+                  "icon": "layers"
                 }
               ]
             }
@@ -1605,9 +1610,18 @@
                     "props": {
                       "activeValue": "${state.mineTab}",
                       "options": [
-                        { "label": "收藏", "value": "favorites" },
-                        { "label": "追更", "value": "tracking" },
-                        { "label": "历史", "value": "history" }
+                        {
+                          "label": "收藏",
+                          "value": "favorites"
+                        },
+                        {
+                          "label": "追更",
+                          "value": "tracking"
+                        },
+                        {
+                          "label": "历史",
+                          "value": "history"
+                        }
                       ]
                     },
                     "onChange": [
@@ -1624,454 +1638,454 @@
                     "type": "ViewSwitch",
                     "bind": "${state.mineTab}",
                     "children": [
-              {
-                "id": "view_favorites",
-                "type": "Column",
-                "props": {
-                  "viewKey": "favorites",
-                  "gap": 16
-                },
-                "children": [
-                  {
-                    "id": "fav_header_row",
-                    "type": "Row",
-                    "props": {
-                      "justify": "between"
-                    },
-                    "children": [
                       {
-                        "id": "fav_title",
-                        "type": "Text",
+                        "id": "view_favorites",
+                        "type": "Column",
                         "props": {
-                          "text": "已收藏的影片",
-                          "size": "sm",
-                          "tone": "muted",
-                          "weight": "medium"
-                        }
-                      },
-                      {
-                        "id": "fav_header_actions",
-                        "type": "Row",
-                        "props": {
-                          "gap": 8
+                          "viewKey": "favorites",
+                          "gap": 16
                         },
                         "children": [
                           {
-                            "id": "fav_clear_btn",
-                            "type": "IconButton",
-                            "variant": "capsule",
+                            "id": "fav_header_row",
+                            "type": "Row",
                             "props": {
-                              "icon": "delete",
-                              "label": "清空"
+                              "justify": "between"
                             },
-                            "onClick": [
+                            "children": [
                               {
-                                "type": "openModal",
-                                "title": "清空收藏夹",
-                                "message": "确定要清空全部收藏记录吗？该操作将同步移除本地收藏且不可恢复。",
-                                "submitLabel": "确认清空",
-                                "fields": [],
-                                "onSubmit": [
+                                "id": "fav_title",
+                                "type": "Text",
+                                "props": {
+                                  "text": "已收藏的影片",
+                                  "size": "sm",
+                                  "tone": "muted",
+                                  "weight": "medium"
+                                }
+                              },
+                              {
+                                "id": "fav_header_actions",
+                                "type": "Row",
+                                "props": {
+                                  "gap": 8
+                                },
+                                "children": [
                                   {
-                                    "type": "fetchPipeline",
-                                    "pipeline": "clearFavorites",
-                                    "assignTo": "state.favorites"
+                                    "id": "fav_clear_btn",
+                                    "type": "IconButton",
+                                    "variant": "capsule",
+                                    "props": {
+                                      "icon": "delete",
+                                      "label": "清空"
+                                    },
+                                    "onClick": [
+                                      {
+                                        "type": "openModal",
+                                        "title": "清空收藏夹",
+                                        "message": "确定要清空全部收藏记录吗？该操作将同步移除本地收藏且不可恢复。",
+                                        "submitLabel": "确认清空",
+                                        "fields": [],
+                                        "onSubmit": [
+                                          {
+                                            "type": "fetchPipeline",
+                                            "pipeline": "clearFavorites",
+                                            "assignTo": "state.favorites"
+                                          },
+                                          {
+                                            "type": "toast",
+                                            "message": "已清空收藏记录"
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   },
                                   {
-                                    "type": "toast",
-                                    "message": "已清空收藏记录"
+                                    "id": "fav_refresh_btn",
+                                    "type": "IconButton",
+                                    "variant": "capsule",
+                                    "props": {
+                                      "icon": "refresh",
+                                      "label": "刷新",
+                                      "iconOnly": true
+                                    },
+                                    "onClick": [
+                                      {
+                                        "type": "fetchPipeline",
+                                        "pipeline": "loadFavorites",
+                                        "assignTo": "state.favorites"
+                                      }
+                                    ]
                                   }
                                 ]
                               }
                             ]
                           },
                           {
-                            "id": "fav_refresh_btn",
-                            "type": "IconButton",
-                            "variant": "capsule",
+                            "id": "fav_grid",
+                            "type": "Grid",
                             "props": {
-                              "icon": "refresh",
-                              "label": "刷新",
-                              "iconOnly": true
+                              "emptyText": "暂无收藏内容 · 在影片详情页点击收藏即可加入",
+                              "columns": {
+                                "desktop": 6,
+                                "tv": 6,
+                                "mobile": 3
+                              },
+                              "gap": 14
                             },
-                            "onClick": [
-                              {
-                                "type": "fetchPipeline",
-                                "pipeline": "loadFavorites",
-                                "assignTo": "state.favorites"
-                              }
-                            ]
+                            "bind": "${state.favorites}",
+                            "itemTemplate": {
+                              "id": "fav_card",
+                              "type": "MediaCard",
+                              "variant": "poster",
+                              "props": {
+                                "showCornerRibbon": false,
+                                "badgePosition": "bottom-right",
+                                "subtitle": ""
+                              },
+                              "onRemove": [
+                                {
+                                  "type": "fetchPipeline",
+                                  "pipeline": "removeFavorite",
+                                  "assignTo": "state.favorites",
+                                  "params": {
+                                    "favoriteId": "${item.favoriteId}",
+                                    "detailUrl": "${item.detailUri}",
+                                    "itemId": "${item.id}",
+                                    "sourceId": "${item.sourceId}",
+                                    "sourceType": "${item.sourceType}",
+                                    "apiBase": "${item.apiBase}",
+                                    "title": "${item.title}"
+                                  }
+                                },
+                                {
+                                  "type": "toast",
+                                  "message": "已移除收藏"
+                                }
+                              ],
+                              "onClick": [
+                                {
+                                  "type": "navigate",
+                                  "page": "detail",
+                                  "params": {
+                                    "id": "${item.id}",
+                                    "title": "${item.title}",
+                                    "cover": "${item.cover}",
+                                    "badge": "${item.badge}",
+                                    "subtitle": "${item.subtitle}",
+                                    "description": "${item.description}",
+                                    "year": "${item.year}",
+                                    "region": "${item.region}",
+                                    "rating": "${item.rating}",
+                                    "detailUrl": "${item.detailUrl}",
+                                    "sourceId": "${item.sourceId}",
+                                    "sourceType": "${item.sourceType}",
+                                    "apiBase": "${item.apiBase}",
+                                    "referer": "${item.referer}",
+                                    "backdrop": "${item.backdrop}",
+                                    "mediaType": "${item.mediaType}"
+                                  }
+                                }
+                              ]
+                            }
                           }
                         ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "fav_grid",
-                    "type": "Grid",
-                    "props": {
-                      "emptyText": "暂无收藏内容 · 在影片详情页点击收藏即可加入",
-                      "columns": {
-                        "desktop": 6,
-                        "tv": 6,
-                        "mobile": 3
-                      },
-                      "gap": 14
-                    },
-                    "bind": "${state.favorites}",
-                    "itemTemplate": {
-                      "id": "fav_card",
-                      "type": "MediaCard",
-                      "variant": "poster",
-                      "props": {
-                        "showCornerRibbon": false,
-                        "badgePosition": "bottom-right",
-                        "subtitle": ""
-                      },
-                      "onRemove": [
-                        {
-                          "type": "fetchPipeline",
-                          "pipeline": "removeFavorite",
-                          "assignTo": "state.favorites",
-                          "params": {
-                            "favoriteId": "${item.favoriteId}",
-                            "detailUrl": "${item.detailUri}",
-                            "itemId": "${item.id}",
-                            "sourceId": "${item.sourceId}",
-                            "sourceType": "${item.sourceType}",
-                            "apiBase": "${item.apiBase}",
-                            "title": "${item.title}"
-                          }
-                        },
-                        {
-                          "type": "toast",
-                          "message": "已移除收藏"
-                        }
-                      ],
-                      "onClick": [
-                        {
-                          "type": "navigate",
-                          "page": "detail",
-                          "params": {
-                            "id": "${item.id}",
-                            "title": "${item.title}",
-                            "cover": "${item.cover}",
-                            "badge": "${item.badge}",
-                            "subtitle": "${item.subtitle}",
-                            "description": "${item.description}",
-                            "year": "${item.year}",
-                            "region": "${item.region}",
-                            "rating": "${item.rating}",
-                            "detailUrl": "${item.detailUrl}",
-                            "sourceId": "${item.sourceId}",
-                            "sourceType": "${item.sourceType}",
-                            "apiBase": "${item.apiBase}",
-                            "referer": "${item.referer}",
-                            "backdrop": "${item.backdrop}",
-                            "mediaType": "${item.mediaType}"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "view_tracking",
-                "type": "Column",
-                "props": {
-                  "viewKey": "tracking",
-                  "gap": 16
-                },
-                "children": [
-                  {
-                    "id": "track_header_row",
-                    "type": "Row",
-                    "props": {
-                      "justify": "between"
-                    },
-                    "children": [
-                      {
-                        "id": "track_title",
-                        "type": "Text",
-                        "props": {
-                          "text": "正在追更的剧集",
-                          "size": "sm",
-                          "tone": "muted",
-                          "weight": "medium"
-                        }
                       },
                       {
-                        "id": "track_header_actions",
-                        "type": "Row",
+                        "id": "view_tracking",
+                        "type": "Column",
                         "props": {
-                          "gap": 8
+                          "viewKey": "tracking",
+                          "gap": 16
                         },
                         "children": [
                           {
-                            "id": "track_clear_btn",
-                            "type": "IconButton",
-                            "variant": "capsule",
+                            "id": "track_header_row",
+                            "type": "Row",
                             "props": {
-                              "icon": "delete",
-                              "label": "清空"
+                              "justify": "between"
                             },
-                            "onClick": [
+                            "children": [
                               {
-                                "type": "openModal",
-                                "title": "清空追更清单",
-                                "message": "确定要清空全部追更剧集吗？",
-                                "submitLabel": "确认清空",
-                                "fields": [],
-                                "onSubmit": [
+                                "id": "track_title",
+                                "type": "Text",
+                                "props": {
+                                  "text": "正在追更的剧集",
+                                  "size": "sm",
+                                  "tone": "muted",
+                                  "weight": "medium"
+                                }
+                              },
+                              {
+                                "id": "track_header_actions",
+                                "type": "Row",
+                                "props": {
+                                  "gap": 8
+                                },
+                                "children": [
                                   {
-                                    "type": "fetchPipeline",
-                                    "pipeline": "clearTracking",
-                                    "assignTo": "state.tracking"
+                                    "id": "track_clear_btn",
+                                    "type": "IconButton",
+                                    "variant": "capsule",
+                                    "props": {
+                                      "icon": "delete",
+                                      "label": "清空"
+                                    },
+                                    "onClick": [
+                                      {
+                                        "type": "openModal",
+                                        "title": "清空追更清单",
+                                        "message": "确定要清空全部追更剧集吗？",
+                                        "submitLabel": "确认清空",
+                                        "fields": [],
+                                        "onSubmit": [
+                                          {
+                                            "type": "fetchPipeline",
+                                            "pipeline": "clearTracking",
+                                            "assignTo": "state.tracking"
+                                          },
+                                          {
+                                            "type": "toast",
+                                            "message": "已清空追更清单"
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   },
                                   {
-                                    "type": "toast",
-                                    "message": "已清空追更清单"
+                                    "id": "track_refresh_btn",
+                                    "type": "IconButton",
+                                    "variant": "capsule",
+                                    "props": {
+                                      "icon": "refresh",
+                                      "label": "刷新",
+                                      "iconOnly": true
+                                    },
+                                    "onClick": [
+                                      {
+                                        "type": "fetchPipeline",
+                                        "pipeline": "loadTracking",
+                                        "assignTo": "state.tracking"
+                                      }
+                                    ]
                                   }
                                 ]
                               }
                             ]
                           },
                           {
-                            "id": "track_refresh_btn",
-                            "type": "IconButton",
-                            "variant": "capsule",
+                            "id": "track_grid",
+                            "type": "Grid",
                             "props": {
-                              "icon": "refresh",
-                              "label": "刷新",
-                              "iconOnly": true
+                              "emptyText": "暂无追更剧集 · 开启追更后会自动追踪更新",
+                              "columns": {
+                                "desktop": 6,
+                                "tv": 6,
+                                "mobile": 3
+                              },
+                              "gap": 14
                             },
-                            "onClick": [
-                              {
-                                "type": "fetchPipeline",
-                                "pipeline": "loadTracking",
-                                "assignTo": "state.tracking"
-                              }
-                            ]
+                            "bind": "${state.tracking}",
+                            "itemTemplate": {
+                              "id": "track_card",
+                              "type": "MediaCard",
+                              "variant": "poster",
+                              "props": {
+                                "showCornerRibbon": false,
+                                "badgePosition": "bottom-right",
+                                "subtitle": ""
+                              },
+                              "onRemove": [
+                                {
+                                  "type": "fetchPipeline",
+                                  "pipeline": "removeTracking",
+                                  "assignTo": "state.tracking",
+                                  "params": {
+                                    "entryId": "${item.entryId}",
+                                    "itemId": "${item.id}"
+                                  }
+                                },
+                                {
+                                  "type": "toast",
+                                  "message": "已取消追更"
+                                }
+                              ],
+                              "onClick": [
+                                {
+                                  "type": "navigate",
+                                  "page": "detail",
+                                  "params": {
+                                    "id": "${item.id}",
+                                    "title": "${item.title}",
+                                    "cover": "${item.cover}",
+                                    "badge": "${item.badge}",
+                                    "subtitle": "${item.subtitle}",
+                                    "description": "${item.description}",
+                                    "year": "${item.year}",
+                                    "region": "${item.region}",
+                                    "rating": "${item.rating}",
+                                    "detailUrl": "${item.detailUrl}",
+                                    "sourceId": "${item.sourceId}",
+                                    "sourceType": "${item.sourceType}",
+                                    "apiBase": "${item.apiBase}",
+                                    "referer": "${item.referer}",
+                                    "backdrop": "${item.backdrop}",
+                                    "mediaType": "${item.mediaType}"
+                                  }
+                                }
+                              ]
+                            }
                           }
                         ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "track_grid",
-                    "type": "Grid",
-                    "props": {
-                      "emptyText": "暂无追更剧集 · 开启追更后会自动追踪更新",
-                      "columns": {
-                        "desktop": 6,
-                        "tv": 6,
-                        "mobile": 3
-                      },
-                      "gap": 14
-                    },
-                    "bind": "${state.tracking}",
-                    "itemTemplate": {
-                      "id": "track_card",
-                      "type": "MediaCard",
-                      "variant": "poster",
-                      "props": {
-                        "showCornerRibbon": false,
-                        "badgePosition": "bottom-right",
-                        "subtitle": ""
-                      },
-                      "onRemove": [
-                        {
-                          "type": "fetchPipeline",
-                          "pipeline": "removeTracking",
-                          "assignTo": "state.tracking",
-                          "params": {
-                            "entryId": "${item.entryId}",
-                            "itemId": "${item.id}"
-                          }
-                        },
-                        {
-                          "type": "toast",
-                          "message": "已取消追更"
-                        }
-                      ],
-                      "onClick": [
-                        {
-                          "type": "navigate",
-                          "page": "detail",
-                          "params": {
-                            "id": "${item.id}",
-                            "title": "${item.title}",
-                            "cover": "${item.cover}",
-                            "badge": "${item.badge}",
-                            "subtitle": "${item.subtitle}",
-                            "description": "${item.description}",
-                            "year": "${item.year}",
-                            "region": "${item.region}",
-                            "rating": "${item.rating}",
-                            "detailUrl": "${item.detailUrl}",
-                            "sourceId": "${item.sourceId}",
-                            "sourceType": "${item.sourceType}",
-                            "apiBase": "${item.apiBase}",
-                            "referer": "${item.referer}",
-                            "backdrop": "${item.backdrop}",
-                            "mediaType": "${item.mediaType}"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "view_history",
-                "type": "Column",
-                "props": {
-                  "viewKey": "history",
-                  "gap": 16
-                },
-                "children": [
-                  {
-                    "id": "hist_header_row",
-                    "type": "Row",
-                    "props": {
-                      "justify": "between"
-                    },
-                    "children": [
-                      {
-                        "id": "hist_title",
-                        "type": "Text",
-                        "props": {
-                          "text": "最近播放记录",
-                          "size": "sm",
-                          "tone": "muted",
-                          "weight": "medium"
-                        }
                       },
                       {
-                        "id": "hist_header_actions",
-                        "type": "Row",
+                        "id": "view_history",
+                        "type": "Column",
                         "props": {
-                          "gap": 8
+                          "viewKey": "history",
+                          "gap": 16
                         },
                         "children": [
                           {
-                            "id": "hist_clear_btn",
-                            "type": "IconButton",
-                            "variant": "capsule",
+                            "id": "hist_header_row",
+                            "type": "Row",
                             "props": {
-                              "icon": "delete",
-                              "label": "清空"
+                              "justify": "between"
                             },
-                            "onClick": [
+                            "children": [
                               {
-                                "type": "openModal",
-                                "title": "清空播放历史",
-                                "message": "确定要清空全部观看历史记录吗？该操作将同步清理本地足迹且不可恢复。",
-                                "submitLabel": "确认清空",
-                                "fields": [],
-                                "onSubmit": [
+                                "id": "hist_title",
+                                "type": "Text",
+                                "props": {
+                                  "text": "最近播放记录",
+                                  "size": "sm",
+                                  "tone": "muted",
+                                  "weight": "medium"
+                                }
+                              },
+                              {
+                                "id": "hist_header_actions",
+                                "type": "Row",
+                                "props": {
+                                  "gap": 8
+                                },
+                                "children": [
                                   {
-                                    "type": "fetchPipeline",
-                                    "pipeline": "clearHistory",
-                                    "assignTo": "state.history"
+                                    "id": "hist_clear_btn",
+                                    "type": "IconButton",
+                                    "variant": "capsule",
+                                    "props": {
+                                      "icon": "delete",
+                                      "label": "清空"
+                                    },
+                                    "onClick": [
+                                      {
+                                        "type": "openModal",
+                                        "title": "清空播放历史",
+                                        "message": "确定要清空全部观看历史记录吗？该操作将同步清理本地足迹且不可恢复。",
+                                        "submitLabel": "确认清空",
+                                        "fields": [],
+                                        "onSubmit": [
+                                          {
+                                            "type": "fetchPipeline",
+                                            "pipeline": "clearHistory",
+                                            "assignTo": "state.history"
+                                          },
+                                          {
+                                            "type": "toast",
+                                            "message": "已清空历史记录"
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   },
                                   {
-                                    "type": "toast",
-                                    "message": "已清空历史记录"
+                                    "id": "hist_refresh_btn",
+                                    "type": "IconButton",
+                                    "variant": "capsule",
+                                    "props": {
+                                      "icon": "refresh",
+                                      "label": "刷新",
+                                      "iconOnly": true
+                                    },
+                                    "onClick": [
+                                      {
+                                        "type": "fetchPipeline",
+                                        "pipeline": "loadHistory",
+                                        "assignTo": "state.history"
+                                      }
+                                    ]
                                   }
                                 ]
                               }
                             ]
                           },
                           {
-                            "id": "hist_refresh_btn",
-                            "type": "IconButton",
-                            "variant": "capsule",
+                            "id": "hist_grid",
+                            "type": "Grid",
                             "props": {
-                              "icon": "refresh",
-                              "label": "刷新",
-                              "iconOnly": true
+                              "emptyText": "暂无观看历史 · 播放影片后会自动同步到这里",
+                              "columns": {
+                                "desktop": 6,
+                                "tv": 6,
+                                "mobile": 3
+                              },
+                              "gap": 14
                             },
-                            "onClick": [
-                              {
-                                "type": "fetchPipeline",
-                                "pipeline": "loadHistory",
-                                "assignTo": "state.history"
-                              }
-                            ]
+                            "bind": "${state.history}",
+                            "itemTemplate": {
+                              "id": "hist_card",
+                              "type": "MediaCard",
+                              "variant": "poster",
+                              "props": {
+                                "showCornerRibbon": false,
+                                "badgePosition": "bottom-right",
+                                "subtitle": ""
+                              },
+                              "onRemove": [
+                                {
+                                  "type": "fetchPipeline",
+                                  "pipeline": "removeHistory",
+                                  "assignTo": "state.history",
+                                  "params": {
+                                    "historyId": "${item.historyId}",
+                                    "detailUri": "${item.detailUri}",
+                                    "detailUrl": "${item.detailUrl}",
+                                    "title": "${item.title}"
+                                  }
+                                },
+                                {
+                                  "type": "toast",
+                                  "message": "已删除历史记录"
+                                }
+                              ],
+                              "onClick": [
+                                {
+                                  "type": "navigate",
+                                  "page": "detail",
+                                  "params": {
+                                    "id": "${item.id}",
+                                    "title": "${item.title}",
+                                    "cover": "${item.cover}",
+                                    "badge": "${item.badge}",
+                                    "subtitle": "${item.subtitle}",
+                                    "description": "${item.description}",
+                                    "year": "${item.year}",
+                                    "region": "${item.region}",
+                                    "rating": "${item.rating}",
+                                    "detailUrl": "${item.detailUrl}",
+                                    "sourceId": "${item.sourceId}",
+                                    "sourceType": "${item.sourceType}",
+                                    "apiBase": "${item.apiBase}",
+                                    "referer": "${item.referer}",
+                                    "backdrop": "${item.backdrop}",
+                                    "mediaType": "${item.mediaType}"
+                                  }
+                                }
+                              ]
+                            }
                           }
                         ]
                       }
-                    ]
-                  },
-                  {
-                    "id": "hist_grid",
-                    "type": "Grid",
-                    "props": {
-                      "emptyText": "暂无观看历史 · 播放影片后会自动同步到这里",
-                      "columns": {
-                        "desktop": 6,
-                        "tv": 6,
-                        "mobile": 3
-                      },
-                      "gap": 14
-                    },
-                    "bind": "${state.history}",
-                    "itemTemplate": {
-                      "id": "hist_card",
-                      "type": "MediaCard",
-                      "variant": "poster",
-                      "props": {
-                        "showCornerRibbon": false,
-                        "badgePosition": "bottom-right",
-                        "subtitle": ""
-                      },
-                      "onRemove": [
-                        {
-                          "type": "fetchPipeline",
-                          "pipeline": "removeHistory",
-                          "assignTo": "state.history",
-                          "params": {
-                            "historyId": "${item.historyId}",
-                            "detailUri": "${item.detailUri}",
-                            "detailUrl": "${item.detailUrl}",
-                            "title": "${item.title}"
-                          }
-                        },
-                        {
-                          "type": "toast",
-                          "message": "已删除历史记录"
-                        }
-                      ],
-                      "onClick": [
-                        {
-                          "type": "navigate",
-                          "page": "detail",
-                          "params": {
-                            "id": "${item.id}",
-                            "title": "${item.title}",
-                            "cover": "${item.cover}",
-                            "badge": "${item.badge}",
-                            "subtitle": "${item.subtitle}",
-                            "description": "${item.description}",
-                            "year": "${item.year}",
-                            "region": "${item.region}",
-                            "rating": "${item.rating}",
-                            "detailUrl": "${item.detailUrl}",
-                            "sourceId": "${item.sourceId}",
-                            "sourceType": "${item.sourceType}",
-                            "apiBase": "${item.apiBase}",
-                            "referer": "${item.referer}",
-                            "backdrop": "${item.backdrop}",
-                            "mediaType": "${item.mediaType}"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
                     ]
                   }
                 ]
@@ -2279,6 +2293,100 @@
                           "type": "fetchPipeline",
                           "pipeline": "fetchHome",
                           "assignTo": "state.items"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "view_capabilities",
+                "type": "Column",
+                "props": {
+                  "viewKey": "capabilities",
+                  "centered": true,
+                  "maxWidth": 820,
+                  "gap": 18
+                },
+                "children": [
+                  {
+                    "id": "capabilities_hub",
+                    "type": "CapabilityProviders",
+                    "props": {
+                      "title": "能力组件与提供方",
+                      "subtitle": "内置动态能力装载中心：展示当前小程序注册所需能力及本机提供方，支持启停、一键安装与快速导入。",
+                      "showUnregistered": true,
+                      "allowToggle": true,
+                      "allowQuickInstall": true,
+                      "registry": [
+                        {
+                          "role": "searchable-source",
+                          "title": "片源检索与跨源目录",
+                          "description": "提供猫源 / JS 等扩展片源检索与目录接入",
+                          "suggestedAppId": "toolkit-catvod-host",
+                          "keywords": [
+                            "catvod",
+                            "猫源",
+                            "检索"
+                          ],
+                          "required": true
+                        },
+                        {
+                          "role": "stream-resolver",
+                          "title": "网盘账号与直链解析",
+                          "description": "提供网盘扫码登录、账号状态与分享解析调度",
+                          "suggestedAppId": "toolkit-netdisk-accounts",
+                          "keywords": [
+                            "netdisk",
+                            "网盘账号",
+                            "解析"
+                          ],
+                          "required": true
+                        },
+                        {
+                          "role": "netdisk-provider",
+                          "title": "网盘分享直链提取",
+                          "description": "负责解析网盘分享链接直链及选集浏览",
+                          "suggestedAppId": "toolkit-netdisk-resolver",
+                          "keywords": [
+                            "netdisk-resolver",
+                            "网盘直链"
+                          ],
+                          "required": false
+                        },
+                        {
+                          "role": "tracker-provider",
+                          "title": "剧集追更服务",
+                          "description": "提供加入/移出追更清单与更新检测能力",
+                          "suggestedAppId": "toolkit-series-tracker",
+                          "keywords": [
+                            "tracker",
+                            "追更"
+                          ],
+                          "required": false
+                        },
+                        {
+                          "role": "metadata-provider",
+                          "title": "TMDB 元数据刮削",
+                          "description": "补充演职员表、分集剧照、评分与剧集简介",
+                          "suggestedAppId": "toolkit-tmdb-scraper",
+                          "keywords": [
+                            "tmdb",
+                            "刮削"
+                          ],
+                          "required": false
+                        },
+                        {
+                          "role": "system-utility",
+                          "title": "运行环境与扩展工具",
+                          "description": "提供环境检测、TVBox 订阅解析与画质调节能力",
+                          "suggestedAppId": "toolkit-env-detector",
+                          "keywords": [
+                            "env",
+                            "环境",
+                            "tvbox"
+                          ],
+                          "required": false
                         }
                       ]
                     }
@@ -2576,7 +2684,7 @@
                     "id": "settings_lbl_capabilities",
                     "type": "Text",
                     "props": {
-                      "text": "已装载能力提供方（Toolkit Providers）",
+                      "text": "能力与扩展",
                       "size": "xs",
                       "tone": "muted",
                       "weight": "semibold"
@@ -2585,25 +2693,27 @@
                   {
                     "id": "settings_group_capabilities",
                     "type": "ListGroup",
-                    "bind": "${state.capabilityProviders}",
-                    "itemTemplate": {
-                      "id": "set_row_cap_item",
-                      "type": "ListRow",
-                      "props": {
-                        "icon": "layers",
-                        "iconColor": "blue",
-                        "title": "${item.description}",
-                        "subtitle": "${item.role}",
-                        "trailing": "${item.providerId}"
-                      },
-                      "onClick": [
-                        {
-                          "type": "navigate",
-                          "app": "${item.providerId}",
-                          "page": "home"
-                        }
-                      ]
-                    }
+                    "children": [
+                      {
+                        "id": "set_row_capabilities",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "blue",
+                          "title": "能力组件与提供方",
+                          "subtitle": "查看当前应用注册需要的能力、启停提供方并一键安装或导入扩展组件",
+                          "trailing": "进入页面"
+                        },
+                        "onClick": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "activeView": "capabilities"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "id": "settings_lbl_netdisk_note",
@@ -2790,6 +2900,102 @@
                 "episodeTitle": "${item.name}"
               }
             ]
+          }
+        ]
+      }
+    },
+    "capabilities": {
+      "title": "能力组件与提供方",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {},
+      "root": {
+        "id": "capabilities_page_root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "capabilities_page_hub",
+            "type": "CapabilityProviders",
+            "props": {
+              "title": "能力组件与提供方",
+              "subtitle": "内置动态能力装载中心：展示当前小程序注册所需能力及本机提供方，支持启停、一键安装与快速导入。",
+              "showUnregistered": true,
+              "allowToggle": true,
+              "allowQuickInstall": true,
+              "registry": [
+                {
+                  "role": "searchable-source",
+                  "title": "片源检索与跨源目录",
+                  "description": "提供猫源 / JS 等扩展片源检索与目录接入",
+                  "suggestedAppId": "toolkit-catvod-host",
+                  "keywords": [
+                    "catvod",
+                    "猫源",
+                    "检索"
+                  ],
+                  "required": true
+                },
+                {
+                  "role": "stream-resolver",
+                  "title": "网盘账号与直链解析",
+                  "description": "提供网盘扫码登录、账号状态与分享解析调度",
+                  "suggestedAppId": "toolkit-netdisk-accounts",
+                  "keywords": [
+                    "netdisk",
+                    "网盘账号",
+                    "解析"
+                  ],
+                  "required": true
+                },
+                {
+                  "role": "netdisk-provider",
+                  "title": "网盘分享直链提取",
+                  "description": "负责解析网盘分享链接直链及选集浏览",
+                  "suggestedAppId": "toolkit-netdisk-resolver",
+                  "keywords": [
+                    "netdisk-resolver",
+                    "网盘直链"
+                  ],
+                  "required": false
+                },
+                {
+                  "role": "tracker-provider",
+                  "title": "剧集追更服务",
+                  "description": "提供加入/移出追更清单与更新检测能力",
+                  "suggestedAppId": "toolkit-series-tracker",
+                  "keywords": [
+                    "tracker",
+                    "追更"
+                  ],
+                  "required": false
+                },
+                {
+                  "role": "metadata-provider",
+                  "title": "TMDB 元数据刮削",
+                  "description": "补充演职员表、分集剧照、评分与剧集简介",
+                  "suggestedAppId": "toolkit-tmdb-scraper",
+                  "keywords": [
+                    "tmdb",
+                    "刮削"
+                  ],
+                  "required": false
+                },
+                {
+                  "role": "system-utility",
+                  "title": "运行环境与扩展工具",
+                  "description": "提供环境检测、TVBox 订阅解析与画质调节能力",
+                  "suggestedAppId": "toolkit-env-detector",
+                  "keywords": [
+                    "env",
+                    "环境",
+                    "tvbox"
+                  ],
+                  "required": false
+                }
+              ]
+            }
           }
         ]
       }
