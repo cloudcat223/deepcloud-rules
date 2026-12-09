@@ -351,6 +351,22 @@
                         ]
                       },
                       {
+                        "id": "cat_row_import_url",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "link",
+                          "iconColor": "cyan",
+                          "title": "从订阅链接导入",
+                          "trailing": "md5 / gz / js"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitImportCatVodUrl"
+                          }
+                        ]
+                      },
+                      {
                         "id": "cat_row_env",
                         "type": "ListRow",
                         "props": {
