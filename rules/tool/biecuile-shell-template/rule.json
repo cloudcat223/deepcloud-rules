@@ -5,7 +5,7 @@
   "app": {
     "id": "biecuile-shell-template",
     "name": "影客",
-    "version": 9,
+    "version": 10,
     "entryPage": "home",
     "description": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
     "settingsSchema": [
@@ -31,6 +31,11 @@
   "roles": [
     "searchable-source"
   ],
+  "functions": {
+    "collapseTvboxSubscriptions": {
+      "code": "var list = Array.isArray(input) ? input : []; var out = []; var buckets = {}; var order = []; for (var i = 0; i < list.length; i++) { var s = list[i]; if (!s || typeof s !== 'object') continue; var k = String(s.kind || '').toLowerCase(); if (k === 'tvbox_env_deps' || k === 'tvbox_repo_bookmarks' || k === 'tvbox_parses') continue; if (k.indexOf('tvbox_') === 0 || k === 'live_playlist') { var g = String(s.group || 'TVBox 订阅').trim() || 'TVBox 订阅'; if (!buckets[g]) { buckets[g] = { group: g, vodCount: 0, liveCount: 0, firstId: '', firstUrl: '', activeId: '', anyActive: false }; order.push(g); } var b = buckets[g]; if (!b.firstId) { b.firstId = String(s.id || ''); b.firstUrl = String(s.url || ''); } if (k === 'live_playlist') b.liveCount++; else b.vodCount++; if (s.active === true) { b.anyActive = true; b.activeId = String(s.id || ''); } } else { out.push(s); } } for (var j = 0; j < order.length; j++) { var b = buckets[order[j]]; var total = b.vodCount + b.liveCount; out.push({ id: b.activeId || b.firstId, value: b.activeId || b.firstId, title: b.group, label: b.group, group: 'TVBox 订阅', badge: 'TVBOX 订阅', statusText: b.anyActive ? ('当前使用 · ' + total + ' 源') : ('共 ' + total + ' 个站点'), active: b.anyActive, url: b.firstUrl, metricLeft: b.vodCount + ' 影视 · ' + b.liveCount + ' 直播', metricRight: '首页右上角切源' }); } return out;"
+    }
+  },
   "pipelines": {
     "fetchCategories": {
       "description": "通过宿主四段式统一目录契约拉取当前源分类（无缝支持多源矩阵、海阔小程序与 CMS 接口）",
@@ -352,6 +357,20 @@
         }
       ]
     },
+    "loadSourceCards": {
+      "description": "将同订阅的 TVBox 站点收拢为单张订阅卡片展示于资源页",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "installedRules",
+          "activeSourceId": "${state.activeSourceId}"
+        },
+        {
+          "op": "callFunction",
+          "fn": "collapseTvboxSubscriptions"
+        }
+      ]
+    },
     "loadPrefs": {
       "description": "读取当前应用持久化偏好",
       "steps": [
@@ -464,6 +483,7 @@
         "tracking": [],
         "history": [],
         "sources": [],
+        "sourceCards": [],
         "tmdbTrending": [],
         "netdiskAccounts": {
           "summaryText": "未登录",
@@ -806,6 +826,11 @@
             },
             {
               "type": "fetchPipeline",
+              "pipeline": "loadSourceCards",
+              "assignTo": "state.sourceCards"
+            },
+            {
+              "type": "fetchPipeline",
               "pipeline": "fetchCategories",
               "assignTo": "state.categoryOptions"
             },
@@ -933,6 +958,11 @@
             "type": "fetchPipeline",
             "pipeline": "loadSources",
             "assignTo": "state.sources"
+          },
+          {
+            "type": "fetchPipeline",
+            "pipeline": "loadSourceCards",
+            "assignTo": "state.sourceCards"
           },
           {
             "type": "fetchPipeline",
@@ -2086,6 +2116,11 @@
                               },
                               {
                                 "type": "fetchPipeline",
+                                "pipeline": "loadSourceCards",
+                                "assignTo": "state.sourceCards"
+                              },
+                              {
+                                "type": "fetchPipeline",
                                 "pipeline": "fetchCategories",
                                 "assignTo": "state.categoryOptions"
                               },
@@ -2132,6 +2167,11 @@
                                 "type": "fetchPipeline",
                                 "pipeline": "loadSources",
                                 "assignTo": "state.sources"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "loadSourceCards",
+                                "assignTo": "state.sourceCards"
                               },
                               {
                                 "type": "fetchPipeline",
@@ -2198,7 +2238,7 @@
                       },
                       "gap": 14
                     },
-                    "bind": "${state.sources}",
+                    "bind": "${state.sourceCards}",
                     "itemTemplate": {
                       "id": "source_card_tpl",
                       "type": "SourceCard",
