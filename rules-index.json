@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 40,
-  "updatedAt": "2026-12-09T15:35:11.241Z",
+  "total": 41,
+  "updatedAt": "2026-12-09T16:50:40.839Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -42,6 +42,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "searchable-source"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/zhenyin-music/rule.json",
       "updatedAt": "2026-12-07",
       "installStatus": "available"
@@ -127,6 +130,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "searchable-source"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-yunshen/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"
@@ -142,6 +148,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "searchable-source"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/biecuile-shell-template/rule.json",
       "updatedAt": "2026-12-09",
       "installStatus": "available"
@@ -157,6 +166,10 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "search-discovery",
+        "trending-provider"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/hot-trends-board/rule.json",
       "updatedAt": "2026-11-28",
       "installStatus": "available"
@@ -172,6 +185,10 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "searchable-source",
+        "stream-resolver"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-catvod-host/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"
@@ -187,8 +204,35 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "system-utility"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-env-detector/rule.json",
       "updatedAt": "2026-12-09",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-magnet-player",
+      "name": "磁力云播",
+      "title": "磁力云播",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "roles": [
+        "magnet-provider",
+        "stream-resolver"
+      ],
+      "protocols": [
+        "magnet",
+        "thunder",
+        "ed2k"
+      ],
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-magnet-player/rule.json",
+      "updatedAt": "2026-12-10",
       "installStatus": "available"
     },
     {
@@ -202,6 +246,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "searchable-source"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-media-server/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"
@@ -217,6 +264,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "stream-resolver"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-accounts/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"
@@ -232,6 +282,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "stream-resolver"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-resolver/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"
@@ -247,6 +300,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "searchable-source"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-python-spider/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"
@@ -262,6 +318,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "tracker-provider"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-series-tracker/rule.json",
       "updatedAt": "2026-12-09",
       "installStatus": "available"
@@ -277,6 +336,10 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "metadata-provider",
+        "searchable-source"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tmdb-scraper/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"
@@ -292,6 +355,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "searchable-source"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tvbox-live-hub/rule.json",
       "updatedAt": "2026-12-09",
       "installStatus": "available"
@@ -307,6 +373,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "widget-provider"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-ui-kit/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"
@@ -322,6 +391,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "system-utility"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-video-enhancer/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"
@@ -337,6 +409,10 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "widget-provider",
+        "searchable-source"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-widget-hub/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"
@@ -493,6 +569,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "pan-search-source"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/pan-source-wogg/rule.json",
       "updatedAt": "2026-12-05",
       "installStatus": "available"
@@ -508,6 +587,14 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "netdisk-provider",
+        "stream-resolver"
+      ],
+      "protocols": [
+        "quark",
+        "uc"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/quark-admin/rule.json",
       "updatedAt": "2026-12-05",
       "installStatus": "available"
@@ -566,6 +653,9 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "roles": [
+        "searchable-source"
+      ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"

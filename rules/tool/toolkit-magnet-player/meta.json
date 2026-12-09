@@ -1,0 +1,26 @@
+{
+  "id": "toolkit-magnet-player",
+  "name": "磁力云播",
+  "title": "磁力云播",
+  "author": "DeepCloud Community",
+  "version": 1,
+  "category": "tool",
+  "engine": "deep-dsl-v1",
+  "roles": [
+    "magnet-provider",
+    "stream-resolver"
+  ],
+  "protocols": [
+    "magnet",
+    "thunder",
+    "ed2k"
+  ],
+  "tags": [
+    "工具包",
+    "磁力",
+    "种子",
+    "DeepDSL"
+  ],
+  "description": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
+  "updatedAt": "2026-12-10"
+}

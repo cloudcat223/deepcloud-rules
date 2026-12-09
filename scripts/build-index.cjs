@@ -74,6 +74,8 @@ function buildIndex() {
         sourceType: 'community',
         assetKind: isDeepApp ? 'deep_app' : (cat.name === 'crawler' ? 'scraper_spec' : 'hiker_rule'),
         engine: isDeepApp ? 'deep-dsl-v1' : undefined,
+        roles: isDeepApp && Array.isArray(ruleData.roles) && ruleData.roles.length ? ruleData.roles : undefined,
+        protocols: isDeepApp && Array.isArray(ruleData.protocols) && ruleData.protocols.length ? ruleData.protocols : undefined,
         ruleUrl: `${REPO_RAW_BASE}/rules/${cat.name}/${slug}/rule.json`,
         updatedAt: metaData.updatedAt || new Date().toISOString().split('T')[0],
         installStatus: 'available',

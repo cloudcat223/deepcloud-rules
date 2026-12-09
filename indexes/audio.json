@@ -1,0 +1,21 @@
+{
+  "category": "audio",
+  "total": 1,
+  "rules": [
+    {
+      "id": "audio:rule-author",
+      "name": "生活需要音乐",
+      "title": "生活需要音乐",
+      "author": "社区作者",
+      "version": "0",
+      "category": "audio",
+      "description": "初次提交通用",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-author/rule.json",
+      "contentHash": "114253365d83",
+      "updatedAt": "2026-11-14",
+      "installStatus": "available"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "category": "comic",
+  "total": 5,
+  "rules": [
+    {
+      "id": "comic:4k-author",
+      "name": "飞鱼4k",
+      "title": "飞鱼4k",
+      "author": "狗浩啊",
+      "version": "2",
+      "category": "comic",
+      "description": "初次提交",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/4k-author/rule.json",
+      "contentHash": "c768d658461e",
+      "updatedAt": "2026-11-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "comic:rule-0-ai",
+      "name": "全看网",
+      "title": "全看网",
+      "author": "0℃AI",
+      "version": "0",
+      "category": "comic",
+      "description": "初次提交",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-0-ai/rule.json",
+      "contentHash": "a1d63aa55759",
+      "updatedAt": "2026-11-13",
+      "installStatus": "available"
+    },
+    {
+      "id": "comic:rule-author",
+      "name": "聚阅",
+      "title": "聚阅",
+      "author": "社区作者",
+      "version": "10",
+      "category": "comic",
+      "description": "初次提交",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-author/rule.json",
+      "contentHash": "b19a19508ef6",
+      "updatedAt": "2026-11-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "comic:rule-loydgik",
+      "name": "云盘君.简",
+      "title": "云盘君.简",
+      "author": "小棉袄🌞&@LoyDgIk",
+      "version": "183",
+      "category": "comic",
+      "description": "1",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-loydgik/rule.json",
+      "contentHash": "e1f272b16482",
+      "updatedAt": "2026-11-13",
+      "installStatus": "available"
+    },
+    {
+      "id": "comic:rule-xiao",
+      "name": "毒舌电影",
+      "title": "毒舌电影",
+      "author": "xiao",
+      "version": "1",
+      "category": "comic",
+      "description": "修复 cdndefend 动态求解与网络自愈管道",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-xiao/rule.json",
+      "contentHash": "42fc6019d060",
+      "updatedAt": "2026-11-17",
+      "installStatus": "available"
+    }
+  ]
+}

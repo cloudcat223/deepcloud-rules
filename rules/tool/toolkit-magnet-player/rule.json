@@ -1,0 +1,294 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-magnet-player",
+    "name": "磁力云播",
+    "version": 1,
+    "entryPage": "home",
+    "author": "DeepCloud Community",
+    "description": "磁力与种子云播小程序 (magnet-provider)：支持解析磁力/种子中的全部视频文件、选集播放与底层 BT 引擎切换"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "magnet-provider",
+    "stream-resolver"
+  ],
+  "protocols": [
+    "magnet",
+    "thunder",
+    "ed2k"
+  ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "magnet-torrent-browser",
+        "role": "magnet-provider",
+        "pipeline": "listTorrentFiles",
+        "protocols": [
+          "magnet",
+          "thunder",
+          "ed2k"
+        ],
+        "description": "解析磁力与种子内的全部文件列表",
+        "priority": 85
+      },
+      {
+        "id": "magnet-stream-resolver",
+        "role": "stream-resolver",
+        "pipeline": "resolveSharePlay",
+        "protocols": [
+          "magnet",
+          "thunder",
+          "ed2k"
+        ],
+        "description": "将磁力链接解析为本地 HTTP 边下边播地址",
+        "priority": 85
+      }
+    ]
+  },
+  "exports": {
+    "pipelines": {
+      "listTorrentFiles": {
+        "description": "解析磁力或种子内的全部文件列表"
+      },
+      "resolveTorrentPlay": {
+        "description": "开启指定 fileIndex 的磁力边下边播流"
+      },
+      "resolveSharePlay": {
+        "description": "自动选取磁力内最大视频文件并开启边下边播"
+      },
+      "listDrivers": {
+        "description": "列举本机可用磁力引擎驱动"
+      },
+      "switchDriver": {
+        "description": "切换活跃磁力流媒体驱动"
+      }
+    },
+    "pages": [
+      "home"
+    ]
+  },
+  "pipelines": {
+    "listTorrentFiles": {
+      "description": "通过宿主中立 magnet 原语解析种子文件树",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "magnet",
+          "action": "listFiles",
+          "url": "${params.url}"
+        }
+      ]
+    },
+    "resolveTorrentPlay": {
+      "description": "开启指定文件索引的边下边播 HTTP 流",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "magnet",
+          "action": "resolveFilePlay",
+          "torrentPath": "${params.torrentPath}",
+          "fileIndex": "${params.fileIndex}"
+        }
+      ]
+    },
+    "resolveSharePlay": {
+      "description": "自动选取磁力中主视频并开启边下边播",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "magnet",
+          "action": "resolveShare",
+          "url": "${params.url}"
+        }
+      ]
+    },
+    "listDrivers": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "magnet",
+          "action": "listDrivers"
+        }
+      ]
+    },
+    "switchDriver": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "magnet",
+          "action": "switchDriver",
+          "driverId": "${params.driverId}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "${route.title}",
+      "state": {
+        "files": [],
+        "playResult": {},
+        "driverInfo": {}
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "listDrivers",
+          "assignTo": "state.driverInfo"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "listTorrentFiles",
+          "params": {
+            "url": "${route.url}"
+          },
+          "assignTo": "state.files"
+        }
+      ],
+      "root": {
+        "id": "magnet-browser-page",
+        "type": "Page",
+        "props": {
+          "title": "磁力云播"
+        },
+        "children": [
+          {
+            "id": "magnet-toolbar",
+            "type": "Row",
+            "props": {
+              "gap": 10
+            },
+            "children": [
+              {
+                "id": "btn-magnet-input",
+                "type": "ActionButton",
+                "props": {
+                  "label": "输入磁力链",
+                  "icon": "link"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "title": "解析磁力 / 种子链接",
+                    "submitLabel": "开始解析",
+                    "fields": [
+                      {
+                        "field": "url",
+                        "label": "磁力或迅雷链接",
+                        "placeholder": "magnet:?xt=urn:btih:... 或 thunder://..."
+                      }
+                    ],
+                    "onSubmit": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "listTorrentFiles",
+                        "params": {
+                          "url": "${form.url}"
+                        },
+                        "assignTo": "state.files"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "btn-magnet-refresh",
+                "type": "ActionButton",
+                "props": {
+                  "label": "刷新解析",
+                  "icon": "refresh"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "listTorrentFiles",
+                    "params": {
+                      "url": "${route.url}"
+                    },
+                    "assignTo": "state.files"
+                  }
+                ]
+              },
+              {
+                "id": "btn-magnet-env",
+                "type": "ActionButton",
+                "props": {
+                  "label": "配置磁力引擎",
+                  "icon": "tune"
+                },
+                "onClick": [
+                  {
+                    "type": "openHost",
+                    "target": "toolkitEnvDetector"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "magnet-url-note",
+            "type": "Text",
+            "props": {
+              "text": "支持单个视频或多集资源包选集播放；若桌面端提示未就绪，请点「配置磁力引擎」安装 Torrest 或 rqbit。",
+              "size": "xs",
+              "tone": "muted"
+            }
+          },
+          {
+            "id": "magnet-file-list",
+            "type": "DataList",
+            "variant": "compact",
+            "bind": "${state.files}",
+            "props": {
+              "emptyText": "暂未解析到种子文件；可点击上方「输入磁力链」粘贴链接或检查「配置磁力引擎」"
+            },
+            "onClick": [
+              {
+                "type": "openHost",
+                "when": {
+                  "value": "${item.id}",
+                  "eq": "engine-hint"
+                },
+                "target": "toolkitEnvDetector"
+              },
+              {
+                "type": "fetchPipeline",
+                "when": {
+                  "value": "${item.torrentPath}",
+                  "neq": ""
+                },
+                "pipeline": "resolveTorrentPlay",
+                "params": {
+                  "torrentPath": "${item.torrentPath}",
+                  "fileIndex": "${item.fileIndex}"
+                },
+                "assignTo": "state.playResult"
+              },
+              {
+                "type": "playMedia",
+                "when": {
+                  "value": "${item.torrentPath}",
+                  "neq": ""
+                },
+                "url": "${state.playResult.url}",
+                "title": "${item.name}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

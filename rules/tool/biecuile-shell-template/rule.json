@@ -2355,7 +2355,7 @@
                         },
                         {
                           "appId": "toolkit-netdisk-resolver",
-                          "role": "netdisk-provider",
+                          "role": "stream-resolver",
                           "title": "网盘分享直链提取",
                           "description": "负责解析网盘分享链接直链及多集文件夹浏览",
                           "keywords": [
@@ -3014,7 +3014,7 @@
                 },
                 {
                   "appId": "toolkit-netdisk-resolver",
-                  "role": "netdisk-provider",
+                  "role": "stream-resolver",
                   "title": "网盘分享直链提取",
                   "description": "负责解析网盘分享链接直链及多集文件夹浏览",
                   "keywords": [

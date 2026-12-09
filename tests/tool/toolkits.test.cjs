@@ -17,6 +17,7 @@ const TOOL_SLUGS = [
   'toolkit-series-tracker',
   'toolkit-video-enhancer',
   'toolkit-env-detector',
+  'toolkit-magnet-player',
   'toolkit-netdisk-accounts',
   'biecuile-shell-template',
   'utility-toolbox-hub',
