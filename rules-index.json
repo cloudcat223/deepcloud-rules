@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 40,
-  "updatedAt": "2026-12-09T07:05:10.679Z",
+  "updatedAt": "2026-12-09T07:33:19.907Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -136,14 +136,14 @@
       "name": "影客",
       "title": "影客",
       "author": "DeepCloud Community",
-      "version": "4",
+      "version": "8",
       "category": "tool",
-      "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影仓）、存量海阔小程序与自定义 VOD 接口。",
+      "description": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/biecuile-shell-template/rule.json",
-      "updatedAt": "2026-12-02",
+      "updatedAt": "2026-12-07",
       "installStatus": "available"
     },
     {

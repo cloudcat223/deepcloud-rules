@@ -5,9 +5,9 @@
   "app": {
     "id": "biecuile-shell-template",
     "name": "影客",
-    "version": 4,
+    "version": 8,
     "entryPage": "home",
-    "description": "基于 DeepPage DSL v1 与四段式统一媒体契约 (`categories -> list -> detail -> play`) 构建的纯白盒自由外壳模板，无缝驱动已安装的 DeepApp（如影仓）、存量海阔小程序与自定义 VOD 接口。",
+    "description": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
     "settingsSchema": [
       {
         "key": "baseUrl",
@@ -102,37 +102,43 @@
           "detailUrl": "${route.detailUrl}"
         },
         {
-          "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "tmdb",
-          "action": "enrichDetail",
-          "detail": "${response.data}",
-          "unifyPlaylists": true,
-          "id": "${route.id}",
-          "title": "${route.title}",
-          "cover": "${route.cover}",
-          "backdrop": "${route.backdrop}",
-          "referer": "${route.referer}",
-          "year": "${route.year}",
-          "rating": "${route.rating}",
-          "description": "${route.description}",
-          "sourceId": "${route.sourceId}",
-          "sourceType": "${route.sourceType}",
-          "detailUrl": "${route.detailUrl}",
-          "badge": "${route.badge}"
+          "op": "callRole",
+          "role": "metadata-provider",
+          "pipeline": "enrichDetail",
+          "mode": "first-success",
+          "params": {
+            "detail": "${response.data}",
+            "unifyPlaylists": true,
+            "id": "${route.id}",
+            "title": "${route.title}",
+            "cover": "${route.cover}",
+            "backdrop": "${route.backdrop}",
+            "referer": "${route.referer}",
+            "year": "${route.year}",
+            "rating": "${route.rating}",
+            "description": "${route.description}",
+            "sourceId": "${route.sourceId}",
+            "sourceType": "${route.sourceType}",
+            "detailUrl": "${route.detailUrl}",
+            "badge": "${route.badge}"
+          },
+          "fallback": "${response.data}"
         }
       ]
     },
     "loadTmdbTrending": {
-      "description": "当本机已配置 TMDB API Key 时拉取今日影视趋势榜单用于首页推荐",
+      "description": "按 metadata-provider 角色拉取今日影视趋势榜单（未装刮削工具包时返回空列表）",
       "steps": [
         {
-          "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "tmdb",
-          "action": "trending",
-          "category": "trending_all",
-          "page": 1
+          "op": "callRole",
+          "role": "metadata-provider",
+          "pipeline": "trending",
+          "mode": "first-success",
+          "params": {
+            "category": "trending_all",
+            "page": 1
+          },
+          "fallback": []
         }
       ]
     },
@@ -179,45 +185,55 @@
       ]
     },
     "loadTracking": {
-      "description": "读取追更中剧集清单",
+      "description": "按 tracker-provider 角色读取追更中剧集清单",
       "steps": [
         {
-          "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "tracker",
-          "action": "list"
+          "op": "callRole",
+          "role": "tracker-provider",
+          "pipeline": "loadTracking",
+          "mode": "first-success",
+          "fallback": []
         }
       ]
     },
     "checkTrack": {
-      "description": "检测当前影视是否处于追更状态",
+      "description": "按 tracker-provider 角色检测当前影视是否处于追更状态",
       "steps": [
         {
-          "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "tracker",
-          "action": "isTracked",
-          "sourceId": "${route.sourceId}",
-          "itemId": "${route.id}"
+          "op": "callRole",
+          "role": "tracker-provider",
+          "pipeline": "isTracked",
+          "mode": "first-success",
+          "params": {
+            "sourceId": "${route.sourceId}",
+            "itemId": "${route.id}"
+          },
+          "fallback": {
+            "tracked": false,
+            "label": "加入追更"
+          }
         }
       ]
     },
     "toggleTrack": {
-      "description": "加入或取消追更",
+      "description": "按 tracker-provider 角色加入或取消追更",
       "steps": [
         {
-          "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "tracker",
-          "action": "toggle",
-          "sourceId": "${params.sourceId}",
-          "sourceType": "${params.sourceType}",
-          "apiBase": "${params.apiBase}",
-          "detailUrl": "${params.detailUrl}",
-          "itemId": "${params.itemId}",
-          "title": "${params.title}",
-          "cover": "${params.cover}",
-          "badge": "${params.badge}"
+          "op": "callRole",
+          "role": "tracker-provider",
+          "pipeline": "toggleTrack",
+          "mode": "first-success",
+          "params": {
+            "sourceId": "${params.sourceId}",
+            "itemId": "${params.itemId}",
+            "title": "${params.title}",
+            "cover": "${params.cover}",
+            "badge": "${params.badge}"
+          },
+          "fallback": {
+            "tracked": false,
+            "label": "加入追更"
+          }
         }
       ]
     },
@@ -259,27 +275,31 @@
       ]
     },
     "removeTracking": {
-      "description": "移除单条追更并返回最新追更列表",
+      "description": "按 tracker-provider 角色移除单条追更并返回最新追更列表",
       "steps": [
         {
-          "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "tracker",
-          "action": "remove",
-          "returnList": true,
-          "entryId": "${params.entryId}",
-          "itemId": "${params.itemId}"
+          "op": "callRole",
+          "role": "tracker-provider",
+          "pipeline": "removeTracked",
+          "mode": "first-success",
+          "params": {
+            "returnList": true,
+            "entryId": "${params.entryId}",
+            "itemId": "${params.itemId}"
+          },
+          "fallback": []
         }
       ]
     },
     "clearTracking": {
-      "description": "清空追更清单",
+      "description": "按 tracker-provider 角色清空追更清单",
       "steps": [
         {
-          "op": "hostQuery",
-          "target": "toolkit",
-          "toolkit": "tracker",
-          "action": "clear"
+          "op": "callRole",
+          "role": "tracker-provider",
+          "pipeline": "clearTracked",
+          "mode": "first-success",
+          "fallback": []
         }
       ]
     },
@@ -327,41 +347,27 @@
       ]
     },
     "loadNetdiskAccounts": {
-      "description": "通过 callProvider 引入网盘账号小程序读取夸克/UC/百度/阿里云盘本机登录状态",
+      "description": "按 stream-resolver 角色动态查询本机网盘账号登录状态",
       "steps": [
         {
-          "op": "callProvider",
-          "app": "toolkit-netdisk-accounts",
+          "op": "callRole",
+          "role": "stream-resolver",
           "pipeline": "getAccountStatuses",
+          "mode": "first-success",
           "fallback": {
-            "quark": {
-              "loggedIn": false,
-              "statusText": "未登录"
-            },
-            "uc": {
-              "loggedIn": false,
-              "statusText": "未登录"
-            },
-            "baidu": {
-              "loggedIn": false,
-              "statusText": "未登录"
-            },
-            "alipan": {
-              "loggedIn": false,
-              "statusText": "未登录"
-            },
             "summaryText": "未登录"
           }
         }
       ]
     },
     "resolveNetdiskShare": {
-      "description": "通过 callProvider 引入网盘账号小程序解析网盘分享播放地址",
+      "description": "按 stream-resolver 角色动态解析网盘分享播放地址",
       "steps": [
         {
-          "op": "callProvider",
-          "app": "toolkit-netdisk-accounts",
+          "op": "callRole",
+          "role": "stream-resolver",
           "pipeline": "resolveSharePlay",
+          "mode": "first-success",
           "params": {
             "url": "${params.url}",
             "passcode": "${params.passcode}"
@@ -397,6 +403,27 @@
           "url": "${item.url}"
         }
       ]
+    },
+    "loadNetdiskRows": {
+      "description": "按 stream-resolver 角色动态拉取网盘账号条目列表",
+      "steps": [
+        {
+          "op": "callRole",
+          "role": "stream-resolver",
+          "pipeline": "listAccounts",
+          "mode": "first-success",
+          "fallback": []
+        }
+      ]
+    },
+    "loadCapabilityProviders": {
+      "description": "查询宿主已注册且启用的全部能力工具包提供方",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "listProviders"
+        }
+      ]
     }
   },
   "pages": {
@@ -408,6 +435,7 @@
       ],
       "state": {
         "activeView": "home",
+        "mineTab": "favorites",
         "page": 1,
         "category": "",
         "keyword": "",
@@ -423,6 +451,7 @@
         "sources": [],
         "tmdbTrending": [],
         "netdiskAccounts": {
+          "summaryText": "未登录",
           "quark": {
             "loggedIn": false,
             "statusText": "未登录"
@@ -439,7 +468,22 @@
             "loggedIn": false,
             "statusText": "未登录"
           },
-          "summaryText": "未登录"
+          "thunder": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "pan115": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "tianyi": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          "pan123": {
+            "loggedIn": false,
+            "statusText": "未登录"
+          }
         },
         "categoryOptions": [
           {
@@ -462,53 +506,335 @@
             "label": "动漫",
             "value": "4"
           }
-        ]
+        ],
+        "netdiskRows": [
+          {
+            "key": "quark",
+            "provider": "quark",
+            "title": "夸克网盘",
+            "iconColor": "blue",
+            "authMode": "qr",
+            "loginHost": "pan.quark.cn",
+            "referer": "pan.quark.cn",
+            "tokenOnly": false,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "pan.quark.cn",
+              "drive.quark.cn",
+              "drive-pc.quark.cn",
+              "quark.cn"
+            ],
+            "streamDomains": [
+              "quark.cn"
+            ],
+            "matchCookieKeys": [
+              "__puus",
+              "Video-Auth"
+            ],
+            "extendKeys": [
+              "quark_cookie",
+              "quarkCookie"
+            ],
+            "hikerVarKeys": [
+              "quark_cookie",
+              "quarkCookie"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "uc",
+            "provider": "uc",
+            "title": "UC 网盘",
+            "iconColor": "amber",
+            "authMode": "qr",
+            "loginHost": "drive.uc.cn",
+            "referer": "drive.uc.cn",
+            "tokenOnly": false,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "drive.uc.cn",
+              "uc.cn",
+              "www.uc.cn"
+            ],
+            "streamDomains": [
+              "uc.cn"
+            ],
+            "matchCookieKeys": [
+              "__puus",
+              "Video-Auth"
+            ],
+            "extendKeys": [
+              "uc_cookie",
+              "ucCookie"
+            ],
+            "hikerVarKeys": [
+              "uc_cookie",
+              "ucCookie"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "baidu",
+            "provider": "baidu",
+            "title": "百度网盘",
+            "iconColor": "purple",
+            "authMode": "qr",
+            "loginHost": "pan.baidu.com",
+            "referer": "pan.baidu.com",
+            "tokenOnly": false,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "pan.baidu.com",
+              "baidu.com"
+            ],
+            "streamDomains": [
+              "baidupcs.com"
+            ],
+            "matchCookieKeys": [
+              "BDUSS",
+              "STOKEN"
+            ],
+            "extendKeys": [
+              "baidu_cookie",
+              "baiduCookie"
+            ],
+            "hikerVarKeys": [
+              "baidu_cookie",
+              "baiduCookie"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "alipan",
+            "provider": "alipan",
+            "title": "阿里云盘",
+            "iconColor": "indigo",
+            "authMode": "qr",
+            "loginHost": "www.alipan.com",
+            "referer": "www.alipan.com",
+            "tokenOnly": true,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "www.alipan.com",
+              "aliyundrive.com",
+              "alipan.com"
+            ],
+            "streamDomains": [
+              "alicloudccp.com",
+              "aliyundrive.net"
+            ],
+            "matchCookieKeys": [
+              "refresh_token",
+              "token"
+            ],
+            "extendKeys": [
+              "ali_token",
+              "aliyundrive_token"
+            ],
+            "hikerVarKeys": [
+              "ali_token",
+              "aliyundrive_token"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "thunder",
+            "provider": "thunder",
+            "title": "迅雷云盘",
+            "iconColor": "cyan",
+            "authMode": "web",
+            "loginHost": "pan.xunlei.com",
+            "referer": "pan.xunlei.com",
+            "tokenOnly": true,
+            "bearerTokenHeader": true,
+            "cookieDomains": [
+              "pan.xunlei.com",
+              "xunlei.com"
+            ],
+            "streamDomains": [
+              "xunlei.com",
+              "sandai.net"
+            ],
+            "matchCookieKeys": [
+              "sessionid",
+              "userid"
+            ],
+            "extendKeys": [
+              "thunder_token",
+              "xunlei_token"
+            ],
+            "hikerVarKeys": [
+              "thunder_token",
+              "xunlei_token"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "pan115",
+            "provider": "pan115",
+            "title": "115 网盘",
+            "iconColor": "rose",
+            "authMode": "web",
+            "loginHost": "115.com",
+            "referer": "115.com",
+            "tokenOnly": false,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "115.com",
+              "webapi.115.com"
+            ],
+            "streamDomains": [
+              "115.com"
+            ],
+            "matchCookieKeys": [
+              "UID",
+              "CID",
+              "SEID"
+            ],
+            "extendKeys": [
+              "pan115_cookie",
+              "115_cookie"
+            ],
+            "hikerVarKeys": [
+              "pan115_cookie",
+              "115_cookie"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "tianyi",
+            "provider": "tianyi",
+            "title": "天翼云盘",
+            "iconColor": "emerald",
+            "authMode": "web",
+            "loginHost": "cloud.189.cn",
+            "referer": "cloud.189.cn",
+            "tokenOnly": false,
+            "bearerTokenHeader": false,
+            "cookieDomains": [
+              "cloud.189.cn",
+              "e.189.cn"
+            ],
+            "streamDomains": [
+              "ctyunxs.cn"
+            ],
+            "matchCookieKeys": [
+              "COOKIE_LOGIN_USER",
+              "JSESSIONID"
+            ],
+            "extendKeys": [
+              "tianyi_cookie",
+              "cloud189_cookie"
+            ],
+            "hikerVarKeys": [
+              "tianyi_cookie",
+              "cloud189_cookie"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          },
+          {
+            "key": "pan123",
+            "provider": "pan123",
+            "title": "123 云盘",
+            "iconColor": "teal",
+            "authMode": "web",
+            "loginHost": "www.123pan.com",
+            "referer": "www.123pan.com",
+            "tokenOnly": true,
+            "bearerTokenHeader": true,
+            "cookieDomains": [
+              "www.123pan.com",
+              "123pan.com",
+              "123684.com"
+            ],
+            "streamDomains": [
+              "123pan.com"
+            ],
+            "matchCookieKeys": [
+              "authorToken",
+              "token"
+            ],
+            "extendKeys": [
+              "pan123_token",
+              "123_token"
+            ],
+            "hikerVarKeys": [
+              "pan123_token",
+              "123_token"
+            ],
+            "loggedIn": false,
+            "statusText": "未登录"
+          }
+        ],
+        "capabilityProviders": []
       },
       "onLoad": [
         {
-          "type": "fetchPipeline",
-          "pipeline": "loadPrefs",
-          "assignTo": "state.prefs"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "loadSources",
-          "assignTo": "state.sources"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "fetchCategories",
-          "assignTo": "state.categoryOptions"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "loadFavorites",
-          "assignTo": "state.favorites"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "loadTracking",
-          "assignTo": "state.tracking"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "loadHistory",
-          "assignTo": "state.history"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "loadNetdiskAccounts",
-          "assignTo": "state.netdiskAccounts"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "fetchHome",
-          "assignTo": "state.items"
-        },
-        {
-          "type": "fetchPipeline",
-          "pipeline": "loadTmdbTrending",
-          "assignTo": "state.tmdbTrending"
+          "type": "parallel",
+          "actions": [
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadPrefs",
+              "assignTo": "state.prefs"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadSources",
+              "assignTo": "state.sources"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "fetchCategories",
+              "assignTo": "state.categoryOptions"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadFavorites",
+              "assignTo": "state.favorites"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadTracking",
+              "assignTo": "state.tracking"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadHistory",
+              "assignTo": "state.history"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadNetdiskAccounts",
+              "assignTo": "state.netdiskAccounts"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "fetchHome",
+              "assignTo": "state.items"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadTmdbTrending",
+              "assignTo": "state.tmdbTrending"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadNetdiskRows",
+              "assignTo": "state.netdiskRows"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadCapabilityProviders",
+              "assignTo": "state.capabilityProviders"
+            }
+          ]
         }
       ],
       "root": {
@@ -541,19 +867,9 @@
               "title": "我的",
               "items": [
                 {
-                  "label": "收藏",
-                  "value": "favorites",
+                  "label": "我的",
+                  "value": "mine",
                   "icon": "favorite"
-                },
-                {
-                  "label": "追更",
-                  "value": "tracking",
-                  "icon": "tracking"
-                },
-                {
-                  "label": "历史",
-                  "value": "history",
-                  "icon": "history"
                 }
               ]
             },
@@ -607,6 +923,16 @@
             "type": "fetchPipeline",
             "pipeline": "loadNetdiskAccounts",
             "assignTo": "state.netdiskAccounts"
+          },
+          {
+            "type": "fetchPipeline",
+            "pipeline": "loadNetdiskRows",
+            "assignTo": "state.netdiskRows"
+          },
+          {
+            "type": "fetchPipeline",
+            "pipeline": "loadCapabilityProviders",
+            "assignTo": "state.capabilityProviders"
           }
         ],
         "children": [
@@ -804,7 +1130,8 @@
                       {
                         "type": "setState",
                         "patch": {
-                          "activeView": "history"
+                          "activeView": "mine",
+                          "mineTab": "history"
                         }
                       }
                     ],
@@ -869,7 +1196,8 @@
                       {
                         "type": "setState",
                         "patch": {
-                          "activeView": "tracking"
+                          "activeView": "mine",
+                          "mineTab": "tracking"
                         }
                       }
                     ],
@@ -1089,6 +1417,8 @@
                                 "detailUrl": "${item.url}",
                                 "sourceId": "${item.sourceId}",
                                 "sourceType": "${item.sourceType}",
+                                "apiBase": "${state.apiBaseUrl}",
+                                "referer": "${item.referer}",
                                 "backdrop": "${item.backdrop}",
                                 "mediaType": "${item.mediaType}"
                               }
@@ -1187,6 +1517,60 @@
                   }
                 ]
               },
+              {
+                "id": "view_mine",
+                "type": "Column",
+                "props": {
+                  "viewKey": "mine",
+                  "gap": 18
+                },
+                "children": [
+                  {
+                    "id": "mine_header_row",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between",
+                      "gap": 12
+                    },
+                    "children": [
+                      {
+                        "id": "mine_title",
+                        "type": "Text",
+                        "props": {
+                          "text": "我的",
+                          "size": "2xl",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "mine_tab_pill",
+                        "type": "SelectPill",
+                        "props": {
+                          "icon": "layers",
+                          "label": "切换栏目",
+                          "value": "${state.mineTab}",
+                          "options": [
+                            { "label": "收藏", "value": "favorites" },
+                            { "label": "追更", "value": "tracking" },
+                            { "label": "历史", "value": "history" }
+                          ]
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "mineTab": "${event.value}"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "mine_views",
+                    "type": "ViewSwitch",
+                    "bind": "${state.mineTab}",
+                    "children": [
               {
                 "id": "view_favorites",
                 "type": "Column",
@@ -1628,6 +2012,10 @@
                     }
                   }
                 ]
+              }
+                    ]
+                  }
+                ]
               },
               {
                 "id": "view_sources",
@@ -1913,38 +2301,6 @@
                         ]
                       },
                       {
-                        "id": "set_row_tmdb_config",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "sparkles",
-                          "iconColor": "amber",
-                          "title": "TMDB 刮削设置",
-                          "subtitle": "配置 API Key 与反代，自动增强影片剧照、简介与高分评分"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitConfigTmdb"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "set_row_downloads",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "download",
-                          "iconColor": "emerald",
-                          "title": "离线缓存管理",
-                          "subtitle": "查看剧集离线缓存队列与本地已下载媒体"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "downloads"
-                          }
-                        ]
-                      },
-                      {
                         "id": "set_row_search",
                         "type": "ListRow",
                         "props": {
@@ -2133,8 +2489,8 @@
                         "props": {
                           "icon": "cloud",
                           "iconColor": "indigo",
-                          "title": "网盘账号小程序",
-                          "subtitle": "打开独立「网盘账号」小程序扫码管理夸克 / UC / 百度 / 阿里云盘",
+                          "title": "网盘服务",
+                          "subtitle": "提供网盘扫码登录网页登录能力",
                           "trailing": "${state.netdiskAccounts.summaryText}"
                         },
                         "onClick": [
@@ -2148,114 +2504,43 @@
                     ]
                   },
                   {
-                    "id": "settings_lbl_netdisk",
+                    "id": "settings_lbl_capabilities",
                     "type": "Text",
                     "props": {
-                      "text": "网盘账号",
+                      "text": "已装载能力提供方（Toolkit Providers）",
                       "size": "xs",
                       "tone": "muted",
                       "weight": "semibold"
                     }
                   },
                   {
-                    "id": "settings_group_netdisk",
+                    "id": "settings_group_capabilities",
                     "type": "ListGroup",
-                    "children": [
-                      {
-                        "id": "set_row_netdisk_quark",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "cloud",
-                          "iconColor": "blue",
-                          "title": "夸克网盘",
-                          "trailing": "${state.netdiskAccounts.quark.statusText}"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitNetdiskAccount",
-                            "provider": "quark"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadNetdiskAccounts",
-                            "assignTo": "state.netdiskAccounts"
-                          }
-                        ]
+                    "bind": "${state.capabilityProviders}",
+                    "itemTemplate": {
+                      "id": "set_row_cap_item",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "layers",
+                        "iconColor": "blue",
+                        "title": "${item.description}",
+                        "subtitle": "${item.role}",
+                        "trailing": "${item.providerId}"
                       },
-                      {
-                        "id": "set_row_netdisk_uc",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "cloud",
-                          "iconColor": "amber",
-                          "title": "UC 网盘",
-                          "trailing": "${state.netdiskAccounts.uc.statusText}"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitNetdiskAccount",
-                            "provider": "uc"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadNetdiskAccounts",
-                            "assignTo": "state.netdiskAccounts"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "set_row_netdisk_baidu",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "cloud",
-                          "iconColor": "purple",
-                          "title": "百度网盘",
-                          "trailing": "${state.netdiskAccounts.baidu.statusText}"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitNetdiskAccount",
-                            "provider": "baidu"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadNetdiskAccounts",
-                            "assignTo": "state.netdiskAccounts"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "set_row_netdisk_alipan",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "cloud",
-                          "iconColor": "indigo",
-                          "title": "阿里云盘",
-                          "trailing": "${state.netdiskAccounts.alipan.statusText}"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitNetdiskAccount",
-                            "provider": "alipan"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "loadNetdiskAccounts",
-                            "assignTo": "state.netdiskAccounts"
-                          }
-                        ]
-                      }
-                    ]
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "app": "${item.providerId}",
+                          "page": "home"
+                        }
+                      ]
+                    }
                   },
                   {
                     "id": "settings_lbl_netdisk_note",
                     "type": "Text",
                     "props": {
-                      "text": "支持夸克、UC、百度、阿里云盘扫码登录；部分 TVBox 分享线路和网盘浏览依赖本机登录凭据，绝不上云。",
+                      "text": "网盘登录、猫源、TVBox、追更与刮削能力均由对应服务小程序提供，凭据仅保存在本机。",
                       "size": "xs",
                       "tone": "muted"
                     }
@@ -2273,6 +2558,11 @@
         "desktop",
         "mobile"
       ],
+      "paramsSchema": {
+        "required": [
+          "id"
+        ]
+      },
       "state": {
         "detail": {},
         "playlists": [],
