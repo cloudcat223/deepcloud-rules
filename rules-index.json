@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 40,
-  "updatedAt": "2026-12-09T08:53:16.144Z",
+  "updatedAt": "2026-12-09T09:13:46.864Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -136,7 +136,7 @@
       "name": "影客",
       "title": "影客",
       "author": "DeepCloud Community",
-      "version": "11",
+      "version": "12",
       "category": "tool",
       "description": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
       "sourceType": "community",

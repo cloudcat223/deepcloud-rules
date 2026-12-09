@@ -5,7 +5,7 @@
   "app": {
     "id": "biecuile-shell-template",
     "name": "影客",
-    "version": 11,
+    "version": 12,
     "entryPage": "home",
     "description": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
     "settingsSchema": [
@@ -1008,6 +1008,7 @@
                         "props": {
                           "icon": "code",
                           "label": "数据源",
+                          "sheetTitle": "切换平台",
                           "value": "${state.activeSourceId}",
                           "options": "${state.sources}"
                         },
@@ -1039,6 +1040,7 @@
                         "props": {
                           "icon": "layers",
                           "label": "频道筛选",
+                          "sheetTitle": "选择频道",
                           "value": "${state.category}",
                           "options": "${state.categoryOptions}"
                         },
