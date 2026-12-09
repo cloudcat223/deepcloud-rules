@@ -5,7 +5,7 @@
   "app": {
     "id": "toolkit-env-detector",
     "name": "运行环境检测",
-    "version": 4,
+    "version": 5,
     "entryPage": "home",
     "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、依赖下载、按需安装与路径配置能力"
   },
@@ -322,6 +322,11 @@
                                   "label": "Python 3.12.8 Windows x64 嵌入式绿包 (.zip)",
                                   "subtitle": "python.org 官方绿色压缩包（桌面便携用）",
                                   "value": "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip"
+                                },
+                                {
+                                  "label": "PyPI 清华镜像源（提示：在 pip 补齐依赖弹窗中使用）",
+                                  "subtitle": "https://pypi.tuna.tsinghua.edu.cn/simple",
+                                  "value": "https://pypi.tuna.tsinghua.edu.cn/simple"
                                 }
                               ],
                               "footerNote": "已安装 Python 时可直接点击「下载并补齐 Python 爬虫依赖库」安装缺少的三方库；若需便携运行时，可直接修改上方地址后点击下载并安装。"
@@ -354,9 +359,14 @@
                               "supportsDeps": false,
                               "presets": [
                                 {
-                                  "label": "Android 版 nodejs-mobile v18.20.4 (.zip)",
-                                  "subtitle": "含 arm64-v8a / armeabi-v7a（CatVod 猫源 Android 用）",
+                                  "label": "Android 版 nodejs-mobile v18.20.4（GitHub 官方）",
+                                  "subtitle": "含 arm64-v8a / armeabi-v7a（CatVod 与 drpy-node 用）",
                                   "value": "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
+                                },
+                                {
+                                  "label": "Android 版 nodejs-mobile v18.20.4（国内加速镜像）",
+                                  "subtitle": "ghfast.top 加速节点（无需代理直接拉取）",
+                                  "value": "https://ghfast.top/https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
                                 },
                                 {
                                   "label": "Windows x64 版 Node.js v20.18.1 (.zip)",
@@ -394,13 +404,18 @@
                               "supportsDeps": false,
                               "presets": [
                                 {
-                                  "label": "Eclipse Temurin JRE 21 Windows x64 (.zip)",
+                                  "label": "Eclipse Temurin JRE 21 Windows x64（官方）",
                                   "subtitle": "开源绿色运行时包（含 bin/java.exe）",
                                   "value": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip"
                                 },
                                 {
-                                  "label": "Eclipse Temurin JDK 21 Windows x64 (.zip)",
-                                  "subtitle": "含 javac 编译器，用于桌面调试",
+                                  "label": "Eclipse Temurin JRE 21 Windows x64（加速镜像）",
+                                  "subtitle": "ghfast.top 加速节点",
+                                  "value": "https://ghfast.top/https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip"
+                                },
+                                {
+                                  "label": "Eclipse Temurin JDK 21 Windows x64（含 javac）",
+                                  "subtitle": "桌面 Java 编译调试完整包",
                                   "value": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip"
                                 }
                               ],
@@ -434,17 +449,27 @@
                               "supportsDeps": false,
                               "presets": [
                                 {
-                                  "label": "Torrest v0.0.8 Windows x64 (.zip)",
+                                  "label": "Torrest v0.0.8 Windows x64（GitHub 官方）",
                                   "subtitle": "开源跨平台 HTTP 磁力引擎包",
                                   "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
                                 },
                                 {
-                                  "label": "Torrest v0.0.8 Android arm64 (.zip)",
+                                  "label": "Torrest v0.0.8 Windows x64（国内加速镜像）",
+                                  "subtitle": "ghfast.top 加速节点",
+                                  "value": "https://ghfast.top/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
+                                },
+                                {
+                                  "label": "Torrest v0.0.8 Android arm64（GitHub 官方）",
                                   "subtitle": "Android arm64 原生磁力守护二进制",
                                   "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.android_arm64.zip"
                                 },
                                 {
-                                  "label": "rqbit v9.1.0 Windows (.exe)",
+                                  "label": "Torrest v0.0.8 Android arm64（国内加速镜像）",
+                                  "subtitle": "ghfast.top 加速节点",
+                                  "value": "https://ghfast.top/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.android_arm64.zip"
+                                },
+                                {
+                                  "label": "rqbit v9.1.0 Windows (.exe 单文件)",
                                   "subtitle": "Rust 现代 BT/磁力单文件引擎",
                                   "value": "https://github.com/ikatson/rqbit/releases/download/v9.1.0/rqbit.exe"
                                 }
@@ -520,10 +545,17 @@
           "id": "",
           "name": "",
           "available": false,
+          "platform": "",
+          "platformLabel": "检测中",
           "binaryPath": "",
           "version": "",
           "statusBadge": "检测中",
           "statusLabel": "检测中",
+          "installedItems": [],
+          "installedText": "检测中...",
+          "missingItems": [],
+          "missingText": "检测中...",
+          "capabilitySummary": "正在识别当前平台与运行环境能力...",
           "note": "正在探测运行环境状态..."
         },
         "actionResult": {
@@ -648,10 +680,36 @@
                 ]
               },
               {
-                "id": "env_detail_probe_note",
+                "id": "env_detail_probe_platform",
                 "type": "Text",
                 "props": {
-                  "text": "${state.probe.note}",
+                  "text": "当前端与平台：${state.probe.platformLabel}",
+                  "size": "xs",
+                  "tone": "muted"
+                }
+              },
+              {
+                "id": "env_detail_probe_caps",
+                "type": "Text",
+                "props": {
+                  "text": "已具备能力：${state.probe.installedText}",
+                  "size": "xs"
+                }
+              },
+              {
+                "id": "env_detail_probe_missing",
+                "type": "Text",
+                "props": {
+                  "text": "待补齐项目：${state.probe.missingText}",
+                  "size": "xs",
+                  "tone": "muted"
+                }
+              },
+              {
+                "id": "env_detail_probe_summary",
+                "type": "Text",
+                "props": {
+                  "text": "${state.probe.capabilitySummary}",
                   "size": "sm"
                 }
               },

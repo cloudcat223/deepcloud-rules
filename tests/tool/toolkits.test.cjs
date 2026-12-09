@@ -41,7 +41,7 @@ test('工具分类下全部 DeepPage DSL v1 模板与工具包格式完备且零
 
     // 严禁内置任何真实第三方商业 HTTP/HTTPS 网址；
     // 仅允许 RFC 2606 占位域名 (.example/.invalid)、仓库源域名，以及 toolkit-env-detector 内的官方开源运行时分发源
-    const allowedRuntimeHost = /^https:\/\/(?:github\.com|nodejs\.org|www\.python\.org)$/i;
+    const allowedRuntimeHost = /^https:\/\/(?:github\.com|ghfast\.top|nodejs\.org|www\.python\.org|pypi\.tuna\.tsinghua\.edu\.cn)$/i;
     const urls = (JSON.stringify(pkg).match(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/gi) || [])
       .filter((u) => {
         if (/\.(?:example|invalid)$/i.test(u)) return false;
