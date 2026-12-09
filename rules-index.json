@@ -181,7 +181,7 @@
       "name": "运行环境检测",
       "title": "运行环境检测",
       "author": "DeepCloud Community",
-      "version": "6",
+      "version": "7",
       "category": "tool",
       "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",
       "sourceType": "community",

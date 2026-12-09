@@ -5,7 +5,7 @@
   "app": {
     "id": "toolkit-env-detector",
     "name": "运行环境检测",
-    "version": 6,
+    "version": 7,
     "entryPage": "home",
     "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、依赖下载、按需安装与路径配置能力"
   },
@@ -56,6 +56,9 @@
       },
       "installDeps": {
         "description": "通过 pip 下载安装 Python 缺失爬虫依赖库"
+      },
+      "seedTrackers": {
+        "description": "首次写入外部规则携带的默认 BT Tracker 列表"
       },
       "updateTrackers": {
         "description": "从订阅链接更新开源 BT Tracker 列表"
@@ -164,6 +167,17 @@
           "action": "installDeps",
           "runtimeId": "${params.runtimeId}",
           "indexUrl": "${params.indexUrl}"
+        }
+      ]
+    },
+    "seedTrackers": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "seedTrackers",
+          "trackers": "${params.trackers}"
         }
       ]
     },
@@ -955,12 +969,13 @@
         "probe": {
           "id": "magnet",
           "available": false,
+          "isAndroid": false,
           "platformLabel": "检测中",
           "archLabel": "64 位",
           "btArchLabel": "64 位",
           "thunderStatusText": "检测中...",
           "openBtStatusText": "检测中...",
-          "trackerCount": 0,
+          "trackerCount": 71,
           "trackerNote": "检测中..."
         },
         "actionResult": {
@@ -970,9 +985,88 @@
       },
       "onLoad": [
         {
+          "type": "fetchPipeline",
+          "pipeline": "seedTrackers",
+          "params": {
+            "trackers": [
+              "http://1337.abcvg.info:80/announce",
+              "http://bt1.archive.org:6969/announce",
+              "http://bt2.archive.org:6969/announce",
+              "http://ipv4announce.sktorrent.eu:6969/announce",
+              "http://nyaa.tracker.wf:7777/announce",
+              "http://torrentsmd.com:8080/announce",
+              "http://tracker.dhitechnical.com:6969/announce",
+              "http://tracker.dler.com:6969/announce",
+              "http://tracker.internetwarriors.net:1337/announce",
+              "http://tracker.mywaifu.best:6969/announce",
+              "http://tracker.renfei.net:8080/announce",
+              "http://tracker.waaa.moe:6969/announce",
+              "http://www.wareztorrent.com:80/announce",
+              "https://1.tracker.eu.org:443/announce",
+              "https://1337.abcvg.info:443/announce",
+              "https://t.213891.xyz:443/announce",
+              "https://tr.abiir.top:443/announce",
+              "https://tr.abir.ga:443/announce",
+              "https://tr.burnabyhighstar.com:443/announce",
+              "https://tracker.7471.top:443/announce",
+              "https://tracker.foreverpirates.co:443/announce",
+              "https://tracker.kuroy.me:443/announce",
+              "https://tracker.midnightprogrammer.net:443/announce",
+              "https://tracker.nekomi.cn:443/announce",
+              "https://tracker.pmman.tech:443/announce",
+              "https://tracker.qingwapt.org:443/announce",
+              "https://tracker1.520.jp:443/announce",
+              "udp://bittorrent-tracker.e-n-c-r-y-p-t.net:1337/announce",
+              "udp://evan.im:6969/announce",
+              "udp://exodus.desync.com:6969/announce",
+              "udp://explodie.org:6969/announce",
+              "udp://kolankoalastree.newtrackon.co.nz:1337/announce",
+              "udp://mail.segso.net:6969/announce",
+              "udp://martin-gebhardt.eu:25/announce",
+              "udp://open.demonii.com:1337/announce",
+              "udp://open.ftorrent.com:443/announce",
+              "udp://open.stealth.si:80/announce",
+              "udp://open.tracker.ink:6969/announce",
+              "udp://opentor.org:2710/announce",
+              "udp://opentracker.lain.moscow:6969/announce",
+              "udp://p4p.arenabg.com:1337/announce",
+              "udp://retracker.hotplug.ru:2710/announce",
+              "udp://retracker01-msk-virt.corbina.net:80/announce",
+              "udp://t.overflow.biz:6969/announce",
+              "udp://torrent.tracker.durukanbal.com:6969/announce",
+              "udp://tr4ck3r.duckdns.org:6969/announce",
+              "udp://tracker-udp.gbitt.info:80/announce",
+              "udp://tracker.aruku.ovh:8081/announce",
+              "udp://tracker.bittor.pw:1337/announce",
+              "udp://tracker.cn.nyaa.net:6969/announce",
+              "udp://tracker.corpscorp.online:80/announce",
+              "udp://tracker.dler.com:6969/announce",
+              "udp://tracker.dler.org:6969/announce",
+              "udp://tracker.ducks.party:1984/announce",
+              "udp://tracker.farted.net:6969/announce",
+              "udp://tracker.gmi.gd:6969/announce",
+              "udp://tracker.ilibr.org:6969/announce",
+              "udp://tracker.nyaa.net:6969/announce",
+              "udp://tracker.nyaa.vc:6969/announce",
+              "udp://tracker.opentrackr.com:6969/announce",
+              "udp://tracker.opentrackr.org:1337/announce",
+              "udp://tracker.peerfect.org:6969/announce",
+              "udp://tracker.qu.ax:6969/announce",
+              "udp://tracker.skynetcloud.site:6969/announce",
+              "udp://tracker.skyts.net:6969/announce",
+              "udp://tracker.torrent.eu.org:451/announce",
+              "udp://tracker.wildkat.net:6969/announce",
+              "udp://tracker.willy.pro:6969/announce",
+              "udp://tracker.yume-hatsuyuki.moe:6969/announce",
+              "udp://tracker2.dler.org:80/announce",
+              "udp://v2.iperson.xyz:6969/announce"
+            ]
+          }
+        },
+        {
           "type": "setState",
           "patch": {
-            "downloadUrl": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
+            "downloadUrl": "https://ghfast.top/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
           }
         },
         {
@@ -996,6 +1090,7 @@
           {
             "id": "mag_grp_thunder",
             "type": "ListGroup",
+            "visibleWhen": "${state.probe.isAndroid}",
             "children": [
               {
                 "id": "mag_row_thunder_status",
@@ -1095,6 +1190,7 @@
           {
             "id": "mag_lbl_thunder_note",
             "type": "Text",
+            "visibleWhen": "${state.probe.isAndroid}",
             "props": {
               "text": "优先建议用迅雷（Android）：速度快，国内磁力资源兼容性好，支持电驴和迅雷链接；桌面端请用下方开源 BT 引擎。",
               "size": "xs",
@@ -1142,7 +1238,7 @@
                     "params": {
                       "runtimeId": "magnet",
                       "url": "${state.downloadUrl}",
-                      "fallbackUrl": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
+                      "fallbackUrl": "https://ghfast.top/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
                     },
                     "assignTo": "state.actionResult"
                   },
@@ -1177,19 +1273,14 @@
                     "message": "选择后将替换上方下载地址，再点击「下载并安装」。",
                     "options": [
                       {
-                        "label": "Torrest v0.0.8 Windows x64（GitHub 官方）",
-                        "subtitle": "开源跨平台 HTTP 磁力引擎包",
-                        "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
-                      },
-                      {
                         "label": "Torrest v0.0.8 Windows x64（国内加速镜像）",
-                        "subtitle": "ghfast.top 加速节点",
+                        "subtitle": "ghfast.top 加速节点（无需代理直接拉取）",
                         "value": "https://ghfast.top/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
                       },
                       {
-                        "label": "Torrest v0.0.8 Android arm64（GitHub 官方）",
-                        "subtitle": "Android arm64 原生磁力守护二进制",
-                        "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.android_arm64.zip"
+                        "label": "Torrest v0.0.8 Windows x64（GitHub 官方）",
+                        "subtitle": "开源跨平台 HTTP 磁力引擎包",
+                        "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
                       },
                       {
                         "label": "Torrest v0.0.8 Android arm64（国内加速镜像）",
@@ -1197,9 +1288,14 @@
                         "value": "https://ghfast.top/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.android_arm64.zip"
                       },
                       {
-                        "label": "rqbit v9.1.0 Windows (.exe 单文件)",
+                        "label": "Torrest v0.0.8 Android arm64（GitHub 官方）",
+                        "subtitle": "Android arm64 原生磁力守护二进制",
+                        "value": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.android_arm64.zip"
+                      },
+                      {
+                        "label": "rqbit v9.1.0 Windows (.exe 单文件·加速镜像)",
                         "subtitle": "Rust 现代 BT/磁力单文件引擎",
-                        "value": "https://github.com/ikatson/rqbit/releases/download/v9.1.0/rqbit.exe"
+                        "value": "https://ghfast.top/https://github.com/ikatson/rqbit/releases/download/v9.1.0/rqbit.exe"
                       }
                     ],
                     "onSelect": [
@@ -1263,7 +1359,7 @@
                     "pipeline": "copyText",
                     "params": {
                       "text": "${state.downloadUrl}",
-                      "fallbackText": "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
+                      "fallbackText": "https://ghfast.top/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
                     },
                     "assignTo": "state.actionResult"
                   },
@@ -1394,7 +1490,7 @@
                       {
                         "field": "url",
                         "label": "Tracker 订阅地址",
-                        "defaultValue": "https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_best.txt",
+                        "defaultValue": "https://cf.trackerslist.com/best.txt",
                         "placeholder": "https://mirror.example/trackers_best.txt"
                       }
                     ],
@@ -1404,7 +1500,7 @@
                         "pipeline": "updateTrackers",
                         "params": {
                           "url": "${form.url}",
-                          "fallbackUrl": "https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_best.txt"
+                          "fallbackUrl": "https://cf.trackerslist.com/best.txt"
                         },
                         "assignTo": "state.actionResult"
                       },
