@@ -4,7 +4,7 @@
   "title": "剧集追更服务",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 2,
+  "version": 3,
   "author": "DeepCloud Community",
   "description": "提供剧集追更记录管理与更新检查能力",
   "tags": [
@@ -14,5 +14,5 @@
     "工具包",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-04"
+  "updatedAt": "2026-12-09"
 }

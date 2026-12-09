@@ -6,7 +6,7 @@
   "app": {
     "id": "toolkit-tvbox-live-hub",
     "name": "TVBox 与直播服务",
-    "version": 4,
+    "version": 5,
     "entryPage": "home",
     "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
     "author": "DeepCloud Community"

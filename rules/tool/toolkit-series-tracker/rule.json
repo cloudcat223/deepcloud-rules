@@ -5,7 +5,7 @@
   "app": {
     "id": "toolkit-series-tracker",
     "name": "剧集追更服务",
-    "version": 2,
+    "version": 3,
     "entryPage": "home",
     "description": "提供剧集追更记录管理与更新检查能力"
   },
