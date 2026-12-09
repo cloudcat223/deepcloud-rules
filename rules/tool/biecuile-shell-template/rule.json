@@ -5,7 +5,7 @@
   "app": {
     "id": "biecuile-shell-template",
     "name": "影客",
-    "version": 15,
+    "version": 16,
     "entryPage": "home",
     "description": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
     "settingsSchema": [
@@ -2335,7 +2335,6 @@
                     "type": "CapabilityProviders",
                     "props": {
                       "title": "能力组件与依赖插件",
-                      "subtitle": "上区展示当前小程序向外提供的能力，下区管理所需外部 DSL 插件；关闭或未安装的依赖组件不会在设置等界面显示。",
                       "backView": "settings",
                       "showOtherPlugins": false,
                       "allowToggle": true,
@@ -2985,7 +2984,6 @@
             "type": "CapabilityProviders",
             "props": {
               "title": "能力组件与依赖插件",
-              "subtitle": "上区展示当前小程序向外提供的能力，下区管理所需外部 DSL 插件；关闭或未安装的依赖组件不会在设置等界面显示。",
               "showOtherPlugins": false,
               "allowToggle": true,
               "allowQuickInstall": true,
