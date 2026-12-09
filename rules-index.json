@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 40,
-  "updatedAt": "2026-12-08T02:58:38.776Z",
+  "updatedAt": "2026-12-09T07:04:49.559Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -286,14 +286,14 @@
       "name": "TVBox 与直播服务",
       "title": "TVBox 与直播服务",
       "author": "DeepCloud Community",
-      "version": "2",
+      "version": "4",
       "category": "tool",
-      "description": "提供 TVBox 点播源与 M3U/TXT 直播频道解析能力",
+      "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tvbox-live-hub/rule.json",
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-07",
       "installStatus": "available"
     },
     {

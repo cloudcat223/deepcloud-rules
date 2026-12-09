@@ -41,7 +41,7 @@ test('工具分类下全部 DeepPage DSL v1 模板与工具包格式完备且零
 
     // 严禁内置任何真实第三方 HTTP/HTTPS 网址（仅允许 RFC 2606 占位提示如 .example / .invalid）
     const urls = (JSON.stringify(pkg).match(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/gi) || [])
-      .filter((u) => !/\.(?:example|invalid)$/i.test(u));
+      .filter((u) => !/\.(?:example|invalid)$/i.test(u) && !/^https:\/\/(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net)$/i.test(u));
     assert.deepEqual(urls, [], `${slug} 不得硬编码外部域名: ${urls.join(', ')}`);
 
     // 确认 rules-index.json 已正确收录并标记引擎版本

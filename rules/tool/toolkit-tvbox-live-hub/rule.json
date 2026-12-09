@@ -2,12 +2,13 @@
   "kind": "DeepApp",
   "schemaVersion": "1.0",
   "engine": "deep-dsl-v1",
+  "dslContract": "v2",
   "app": {
     "id": "toolkit-tvbox-live-hub",
     "name": "TVBox 与直播服务",
-    "version": 2,
+    "version": 4,
     "entryPage": "home",
-    "description": "提供 TVBox 点播源与 M3U/TXT 直播频道解析能力",
+    "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
     "author": "DeepCloud Community"
   },
   "styleRecipe": {
@@ -24,13 +25,25 @@
         "id": "tvbox-live-search",
         "role": "searchable-source",
         "pipeline": "search",
-        "description": "TVBox (CMS / Python) 与 M3U/TXT 直播频道检索",
+        "description": "TVBox (CMS / JS / Python / Jar / LAN协同) 与 M3U/TXT 直播频道检索",
         "priority": 80
       }
     ]
   },
   "exports": {
     "pipelines": {
+      "importSubscription": {
+        "description": "支持加密(2423/**)与带注释 TVBox 单/多仓全要素(sites/lives/urls/parses/flags/headers)拆解与入库"
+      },
+      "resolveCatalogStage": {
+        "description": "统一分派 tvbox_jar / tvbox_js / tvbox_py / lanRpc 阶段执行"
+      },
+      "resolveJarStage": {
+        "description": "加载外部依赖后通过 bytecodeReflect（失败自动 lanRpc 局域网代跑）执行 Jar Spider"
+      },
+      "resolveJsStage": {
+        "description": "通过宿主 NeutralJsEvalBridge 执行 drpy / TVBox JS Spider"
+      },
       "fetchCategories": {
         "description": "读取 TVBox 或直播分组"
       },
@@ -56,11 +69,245 @@
         "description": "通过 pythonSpider 解析播放链并按需转交 stream-resolver 角色"
       },
       "checkJarRuntime": {
-        "description": "通过 androidJarBridge 查询 Android Dalvik .jar 运行时能力"
+        "description": "探测当前平台 bytecodeReflect（DexClassLoader / JVM）运行能力"
+      },
+      "detectRuntime": {
+        "description": "聚合字节码沙箱、外部依赖缓存、脚本引擎与 lanRpc 四维运行能力诊断报告"
+      },
+      "probeSources": {
+        "description": "按能力标签筛选数据源并评估当前设备可执行性与受限提示"
+      },
+      "checkLanRpc": {
+        "description": "探测局域网 lanRpc 协同节点连接与服务端状态"
       }
     }
   },
+  "functions": {
+    "extractTvBoxEnvelope": {
+      "code": "var raw = String(input == null ? '' : input).replace(/^\\uFEFF/, '').trim(); var t = raw.trimLeft ? raw.trimLeft() : raw.replace(/^\\s+/, ''); function plainLike(s) { var x = s.replace(/^\\s+/, ''); return x.indexOf('{') === 0 || x.indexOf('//') === 0 || x.indexOf('/*') === 0 || x.indexOf('#EXTM3U') === 0; } if (plainLike(t)) return { encrypted: false, plainText: raw }; var hexIdx = raw.indexOf('2423'); if (hexIdx >= 0) { var h = raw.slice(hexIdx); var sep = h.indexOf('2324', 4); if (sep > 4 && h.length >= sep + 36) { function h2s(hx) { var out = ''; for (var i = 0; i + 1 < hx.length; i += 2) out += String.fromCharCode(parseInt(hx.substr(i, 2), 16)); return out; } return { encrypted: true, cipher: h.slice(sep + 4, h.length - 32), key: h2s(h.slice(4, sep)), iv: h2s(h.slice(h.length - 32)) }; } } var starIdx = raw.indexOf('**'); if (starIdx >= 0) { var b64 = raw.slice(starIdx + 2).replace(/[^A-Za-z0-9+/=]/g, ''); var tbl = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'; var bytes = []; for (var i = 0; i < b64.length; i += 4) { var e1 = tbl.indexOf(b64[i]), e2 = tbl.indexOf(b64[i+1]), e3 = tbl.indexOf(b64[i+2]), e4 = tbl.indexOf(b64[i+3]); bytes.push((e1 << 2) | (e2 >> 4)); if (e3 >= 0) bytes.push(((e2 & 15) << 4) | (e3 >> 2)); if (e4 >= 0) bytes.push(((e3 & 3) << 6) | e4); } var utf8 = decodeURIComponent(bytes.map(function(b){ return '%' + ('00' + b.toString(16)).slice(-2); }).join('')); return { encrypted: false, plainText: utf8 }; } var bIdx = raw.indexOf('{'); return { encrypted: false, plainText: bIdx > 0 ? raw.slice(bIdx) : raw };"
+    },
+    "unpackTvBoxConfig": {
+      "code": "var text = typeof input === 'string' ? input : String((input && input.plainText) || ''); var sourceUrl = String((params && params.url) || ''); var label = String((params && params.customName) || '').trim() || (sourceUrl.replace(/^https?:\\/\\/([^\\/]+).*$/, '$1') || 'TVBox配置'); var isLiveOnly = params && (params.isLiveOnly === true || params.isLiveOnly === 'true'); function sid(kind, raw) { var h = 2166136261; var s = kind + '|' + raw; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0; } return kind + '_' + h.toString(16); } function rel(u) { if (!u || /^https?:\\/\\//i.test(u)) return u; if (!/^https?:\\/\\//i.test(sourceUrl)) return u; var base = sourceUrl.replace(/[#?].*$/, ''); if (u.indexOf('/') === 0) return base.replace(/^(https?:\\/\\/[^\\/]+).*$/, '$1') + u; return base.replace(/[^\\/]*$/, '') + u.replace(/^\\.\\//, ''); } if (isLiveOnly) { return { mode: 'live_single', multiRepos: [], bookmarkItems: [], parses: [], flags: [], items: [{ id: sid('live_playlist', sourceUrl), kind: 'live_playlist', capabilityTag: 'live', title: label, baseUrl: sourceUrl, group: '直播频道', statusLabel: '直播 · LIVE' }], persist: true }; } var out = '', inStr = false, esc = false; for (var i = 0; i < text.length; i++) { var c = text[i], n = text[i+1]; if (inStr) { out += c; if (esc) esc = false; else if (c === '\\\\') esc = true; else if (c === '\"') inStr = false; } else if (c === '\"') { inStr = true; out += c; } else if (c === '/' && n === '/') { while (i < text.length && text[i] !== '\\n') i++; out += '\\n'; } else if (c === '/' && n === '*') { i += 2; while (i < text.length && !(text[i] === '*' && text[i+1] === '/')) i++; i++; } else { out += c; } } var cleaned = out.replace(/,\\s*([}\\]])/g, '$1').trim(); var j = null; try { j = JSON.parse(cleaned); } catch (e) { j = null; } if (j && Array.isArray(j.urls)) { var repos = j.urls.filter(function(u){ return u && u.url; }).map(function(u){ return { id: sid('repo', String(u.url)), name: String(u.name || u.url), url: rel(String(u.url).trim()) }; }); var bmItems = repos.length > 0 ? [{ id: 'tvbox_multi_repos', kind: 'tvbox_repo_bookmarks', title: label + '（多仓书签）', baseUrl: sourceUrl, ext: JSON.stringify(repos), group: '多仓书签' }] : []; return { mode: 'multi_repo', multiRepos: repos, bookmarkItems: bmItems, parses: [], flags: [], items: [], persist: false }; } if (j && (Array.isArray(j.sites) || Array.isArray(j.lives) || Array.isArray(j.parses))) { var gSpider = j.spider ? rel(String(j.spider).trim()) : ''; var gHeaders = (j.headers && typeof j.headers === 'object') ? j.headers : ((j.header && typeof j.header === 'object') ? j.header : {}); var gFlags = Array.isArray(j.flags) ? j.flags.map(function(f){ return String(f); }) : []; var parses = Array.isArray(j.parses) ? j.parses.filter(function(p){ return p && p.url; }).map(function(p, idx){ return { id: sid('parse', String(p.name || idx) + '|' + String(p.url)), name: String(p.name || ('解析' + (idx + 1))), type: Number(p.type || 0), url: String(p.url).trim(), ext: p.ext || {}, header: (p.header && typeof p.header === 'object') ? p.header : gHeaders }; }) : []; var items = []; if (Array.isArray(j.sites)) { for (var k = 0; k < j.sites.length; k++) { var s = j.sites[k]; if (!s || !s.name || !s.api) continue; var api = String(s.api).trim(); var typeInt = Number(s.type || 0); var ext = typeof s.ext === 'string' ? s.ext : (s.ext != null ? JSON.stringify(s.ext) : ''); var jar = s.jar ? rel(String(s.jar).trim()) : gSpider; var sHdr = (s.header && typeof s.header === 'object') ? s.header : gHeaders; var hdrStr = Object.keys(sHdr).length > 0 ? JSON.stringify(sHdr) : ''; if (/\\.py(\\?|$)/i.test(api)) { items.push({ id: sid('tvbox_py', label + '|' + api), kind: 'tvbox_py', capabilityTag: 'py', title: String(s.name), baseUrl: rel(api), ext: ext, group: label, headers: hdrStr, flags: gFlags }); } else if (/\\.js(\\?|$)/i.test(api)) { items.push({ id: sid('tvbox_js', label + '|' + api), kind: 'tvbox_js', capabilityTag: 'js', title: String(s.name), baseUrl: rel(api), ext: ext, group: label, headers: hdrStr, flags: gFlags }); } else if ((typeInt === 0 || typeInt === 1) && /^https?:\\/\\//i.test(api)) { items.push({ id: sid('tvbox_cms', api), kind: 'tvbox_cms', capabilityTag: 'cms', title: String(s.name), baseUrl: api, ext: ext, group: label, headers: hdrStr, flags: gFlags }); } else if (typeInt === 3 || api.indexOf('csp_') === 0) { var needsSo = /\\.so($|\\s|;)/i.test(jar) || /\\.so($|\\s|;)/i.test(ext); items.push({ id: sid('tvbox_jar', label + '|' + s.name + '|' + api), kind: 'tvbox_jar', capabilityTag: needsSo ? 'lan_only' : 'jar', title: String(s.name), baseUrl: api, ext: ext, group: label, spiderUrl: jar, headers: hdrStr, flags: gFlags }); } } } if (Array.isArray(j.lives)) { for (var l = 0; l < j.lives.length; l++) { var lv = j.lives[l]; if (!lv || !lv.url) continue; items.push({ id: sid('live_playlist', String(lv.url)), kind: 'live_playlist', capabilityTag: 'live', title: String(lv.name || 'TVBox直播'), baseUrl: rel(String(lv.url).trim()), group: label, headers: Object.keys(gHeaders).length > 0 ? JSON.stringify(gHeaders) : '' }); } } if (parses.length > 0) { items.push({ id: sid('tvbox_parses', sourceUrl || label), kind: 'tvbox_parses', title: label + ' 解析与Flags', baseUrl: sourceUrl, ext: JSON.stringify({ parses: parses, flags: gFlags }), group: '嗅探解析' }); } return { mode: 'single_repo', multiRepos: [], bookmarkItems: [], parses: parses, flags: gFlags, items: items, persist: items.length > 0 }; } return { mode: 'cms_single', multiRepos: [], bookmarkItems: [], parses: [], flags: [], items: [{ id: sid('tvbox_cms', sourceUrl), kind: 'tvbox_cms', capabilityTag: 'cms', title: label, baseUrl: sourceUrl, group: 'TVBox / 爬虫' }], persist: true };"
+    },
+    "buildCatalogDispatch": {
+      "code": "var entry = (params && params.entry) || {}; var stage = String((params && params.stage) || 'list'); var step = (params && params.step) || {}; var depJars = []; try { var rawDeps = (input && (input.ext || input.baseUrl)) || ''; if (typeof rawDeps === 'string' && rawDeps.trim()) { var parsed = JSON.parse(rawDeps); if (Array.isArray(parsed)) depJars = parsed.filter(function(x){ return typeof x === 'string' && x.trim(); }); } } catch (e) {} depJars = depJars.map(function(u){ return u.replace('https://cdn.jsdelivr.net/gh/Mowen559/lib@main/tvbox/', 'https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/'); }); if (depJars.length === 0) depJars = ['https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/tvbox-runtime-deps-android.jar;md5;e951e0970a0b5ad48beddaa46039a600']; var cat = String(step.category || '').trim(); var kw = String(step.keyword || '').trim(); var pg = String(step.page || 1); var itemId = String(step.id || step.detailUrl || '').trim(); var api = String(entry.baseUrl || '').trim(); var clean = api.indexOf('csp_') === 0 ? api.slice(4) : api; var cands = ['com.github.catvod.spider.' + clean, 'com.github.catvod.spider.' + api, api]; var method = 'homeContent', jsMethod = 'home', args = [false]; if (stage === 'list' || stage === 'browse') { if (cat) { method = 'categoryContent'; jsMethod = 'category'; args = [cat, pg, false, {}]; } else { method = 'homeContent'; jsMethod = 'home'; args = [true]; } } else if (stage === 'search') { method = 'searchContent'; jsMethod = 'search'; args = [kw, false, pg]; } else if (stage === 'detail') { method = 'detailContent'; jsMethod = 'detail'; args = [[itemId]]; } else if (stage === 'play') { method = 'playerContent'; jsMethod = 'play'; args = [String(step.flag || step.line || ''), String(step.url || itemId), []]; } return { kind: String(entry.kind || ''), jarPath: String(entry.spiderUrl || ''), depJars: depJars, className: api, classCandidates: cands, method: method, jsMethod: jsMethod, args: args, ext: String(entry.ext || ''), sourceId: String(entry.id || ''), codeOrUrl: api, entry: entry, stage: stage, step: step };"
+    },
+    "normalizeCatalogResult": {
+      "code": "var entry = (params && params.entry) || {}; var stage = String((params && params.stage) || 'list'); var step = (params && params.step) || {}; var raw = input; if (raw && raw.ok === true && raw.data !== undefined) raw = raw.data; if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (e) { raw = {}; } } if (!raw || typeof raw !== 'object') raw = {}; if (stage === 'categories') { if (Array.isArray(input)) return input; var out = [{ label: '推荐', value: '' }]; var cls = Array.isArray(raw['class']) ? raw['class'] : []; for (var i = 0; i < cls.length; i++) { var c = cls[i]; if (c && c.type_id != null) out.push({ label: String(c.type_name || c.type_id), value: String(c.type_id) }); } if (out.length === 1 && (raw.supported === false || raw.ok === false)) return [{ label: String(raw.reason || raw.error || '当前设备缺少本地沙箱或未配置 lanRpc 协同节点，请前往「环境协同」检查'), value: '' }]; return out; } if (stage === 'play') { return { url: String(raw.url || ''), headers: raw.header || raw.headers || {} }; } var list = Array.isArray(raw.list) ? raw.list : (Array.isArray(input) ? input : []); if (stage === 'detail') { if (!Array.isArray(input) && Array.isArray(raw.playlists)) return raw; var first = list[0] || {}; var froms = String(first.vod_play_from || '').split('$$$'); var urls = String(first.vod_play_url || '').split('$$$'); var pls = []; for (var p = 0; p < urls.length; p++) { var lname = (froms[p] && froms[p].trim()) ? froms[p].trim() : ('线路' + (p + 1)); var eps = []; var segs = urls[p].split('#'); for (var e = 0; e < segs.length; e++) { var idx = segs[e].indexOf('$'); if (idx > 0) eps.push({ title: segs[e].slice(0, idx).trim(), url: segs[e].slice(idx + 1).trim(), flag: lname, sourceId: entry.id || '', sourceType: entry.kind || '' }); } if (eps.length > 0) pls.push({ name: lname, episodes: eps }); } return { id: String(first.vod_id || step.id || ''), title: String(first.vod_name || step.title || ''), cover: String(first.vod_pic || step.cover || ''), year: String(first.vod_year || ''), region: String(first.vod_area || ''), description: String(first.vod_content || raw.reason || ''), sourceId: entry.id || '', sourceType: entry.kind || '', playlists: pls }; } return list.filter(function(m){ return m && (m.vod_name || m.title); }).map(function(m){ return { id: String(m.vod_id || m.id || ''), title: String(m.vod_name || m.title || '').trim(), cover: String(m.vod_pic || m.cover || '').trim(), badge: String(m.vod_remarks || m.badge || '').trim(), sourceId: entry.id || '', sourceType: entry.kind || '' }; });"
+    },
+    "normalizeDepUrlsInput": {
+      "code": "var urls = []; if (params && typeof params.urlsText === 'string' && params.urlsText.trim()) { urls = params.urlsText.split(/[\\r\\n,;]+/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; }); return { item: [{ id: 'tvbox_env_deps', kind: 'tvbox_env_deps', title: 'TVBox 外部依赖 JAR', baseUrl: JSON.stringify(urls), ext: JSON.stringify(urls), group: '运行环境' }], depJars: urls }; } try { var raw = (input && (input.ext || input.baseUrl)) || ''; if (typeof raw === 'string' && raw.trim()) { var p = JSON.parse(raw); if (Array.isArray(p)) urls = p; } } catch (e) {} if (params && Array.isArray(params.depJars)) urls = params.depJars; return { depJars: urls.filter(function(x){ return typeof x === 'string' && x.trim(); }) };"
+    },
+    "selectStandardDepsForMirror": {
+      "code": "var rt = (params && params.jarRuntime) || {}; if (!rt.platform && input && typeof input === 'object' && input.platform) rt = input; var plat = String(rt.platform || '').toLowerCase(); var sup = Boolean(rt.supported); var mirror = String((params && params.mirror) || 'ghraw').toLowerCase(); var customBase = String((params && params.customMirror) || '').trim().replace(/\\/+$/, ''); var base = mirror === 'jsdelivr' ? 'https://cdn.jsdelivr.net/gh/Mowen559/lib@main/tvbox' : (mirror === 'custom' && /^https?:\\/\\//i.test(customBase) ? customBase : 'https://raw.githubusercontent.com/Mowen559/lib/main/tvbox'); var manifest = (params && params.manifest && typeof params.manifest === 'object' && params.manifest.version) ? params.manifest : ((input && input.version) ? input : null); if (!sup && plat !== 'android') { return { skipInstall: true, ok: false, items: [{ title: '当前平台不支持本地字节码沙箱', subtitle: '纯血鸿蒙或精简环境请前往「LAN 协同」配置 Android/TV 节点代跑', url: base, ready: false, sizeText: '--', badge: '需 lanRpc 协同' }], depJars: [] }; } var targetFile = plat === 'android' ? 'tvbox-runtime-deps-android.jar' : 'tvbox-runtime-deps-jvm.jar'; var note = plat === 'android' ? 'Android / TV 标准依赖（DEX + QuickJS）' : 'PC JVM 标准依赖（.class）'; var verSuffix = manifest && manifest.version ? (' v' + manifest.version) : ''; var finalUrl = base + '/' + targetFile; var mPlat = manifest && (plat === 'android' ? manifest.android : manifest.pc); if (mPlat && typeof mPlat === 'object') { var picked = mirror === 'jsdelivr' ? (mPlat.cdnUrl || mPlat.rawUrl) : (mPlat.rawUrl || mPlat.cdnUrl); if (picked) finalUrl = picked + (mPlat.md5 ? (';md5;' + mPlat.md5) : ''); } else if (manifest && manifest.files && manifest.files[targetFile] && manifest.files[targetFile].url) { finalUrl = manifest.files[targetFile].url; } return { skipInstall: false, mirror: mirror, baseUrl: base, manifestVersion: manifest ? String(manifest.version || '') : '', item: [{ id: 'tvbox_env_deps', kind: 'tvbox_env_deps', title: note + verSuffix, baseUrl: JSON.stringify([finalUrl]), ext: JSON.stringify([finalUrl]), group: '运行环境' }], depJars: [finalUrl] };"
+    },
+    "resolveMirrorUrls": {
+      "code": "var mirror = String((params && params.mirror) || 'ghraw').toLowerCase(); var customBase = String((params && params.customMirror) || '').trim().replace(/\\/+$/, ''); var base = mirror === 'jsdelivr' ? 'https://cdn.jsdelivr.net/gh/Mowen559/lib@main/tvbox' : (mirror === 'custom' && /^https?:\\/\\//i.test(customBase) ? customBase : 'https://raw.githubusercontent.com/Mowen559/lib/main/tvbox'); return { mirror: mirror, baseUrl: base, manifestUrl: base + '/manifest.json' };"
+    },
+    "formatManifestSummary": {
+      "code": "var j = input; if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { j = {}; } } if (!j || typeof j !== 'object') j = {}; var ver = String(j.version || j.tag || '未知'); var files = j.files && typeof j.files === 'object' ? Object.keys(j.files).length : 0; return { ok: Boolean(j.version || files > 0), version: ver, files: j.files || {}, summary: j.version ? ('Manifest v' + ver + '（' + files + ' 项依赖包）') : '离线或未返回 manifest.json（将使用默认文件名直连）' };"
+    },
+    "composeRuntimeReport": {
+      "code": "var rt = (input && input.supported !== undefined) ? input : ((params && params.jarRuntime) || {}); var deps = (params && params.envProbe) || {}; var lan = (params && params.lanStatus) || {}; var srcs = Array.isArray(params && params.sources) ? params.sources : []; var depItems = Array.isArray(deps.items) ? deps.items : []; var readyDeps = depItems.filter(function(d){ return d && d.ready === true; }).length; var plat = String(rt.platform || 'unknown'); var jarReady = Boolean(rt.supported); var lanReady = Boolean(lan.endpoint || lan.running); var dims = [ { title: '1. 字节码沙箱', subtitle: jarReady ? ('平台 ' + plat + ' · Dex/JVM 原生运行') : ('平台 ' + plat + ' · 不支持本地 Jar 反射'), url: plat, ready: jarReady, sizeText: jarReady ? '原生可用' : '不可用', badge: jarReady ? '已就绪' : '需协同' }, { title: '2. 外部依赖包缓存', subtitle: depItems.length > 0 ? ('已配置 ' + depItems.length + ' 项（' + readyDeps + ' 项已缓存）') : '尚未下载 tvbox-runtime-deps 依赖包', url: 'tvbox_env_deps', ready: readyDeps > 0, sizeText: readyDeps > 0 ? (readyDeps + '/' + depItems.length) : '0 缓存', badge: readyDeps > 0 ? '已缓存' : '待安装' }, { title: '3. 脚本引擎 (JS / Python)', subtitle: '宿主 QuickJS / NeutralJsEvalBridge 与 Python 运行时协同通道', url: 'script://runtime', ready: true, sizeText: 'JS+PY', badge: '已就绪' }, { title: '4. lanRpc 局域网协同节点', subtitle: lan.endpoint ? ('远端代跑节点：' + lan.endpoint) : (lan.running ? ('本机监听端口 ' + lan.port) : '未绑定局域网协同节点'), url: String(lan.endpoint || ''), ready: lanReady, sizeText: lan.running ? (':' + lan.port) : '未连接', badge: lanReady ? '已连接' : '未配置' } ]; return { overallStatus: (jarReady && readyDeps > 0) ? '全能本地模式' : (lanReady ? 'LAN 混合协同模式' : '轻量 CMS / JS 模式'), sourceCount: srcs.length, summaryBadge: jarReady ? (readyDeps > 0 ? '全维就绪' : '缺依赖包') : (lanReady ? '协同就绪' : '需环境配置'), items: dims };"
+    },
+    "filterAndProbeSources": {
+      "code": "var list = Array.isArray(input) ? input : ((input && Array.isArray(input.items)) ? input.items : []); var filterTag = String((params && params.capabilityFilter) || 'all'); var rt = (params && params.jarRuntime) || {}; var lan = (params && params.lanStatus) || {}; var jarReady = Boolean(rt.supported); var lanReady = Boolean(lan.endpoint || lan.running); var out = []; for (var i = 0; i < list.length; i++) { var s = list[i]; if (!s || typeof s !== 'object') continue; var k = String(s.kind || ''); if (k === 'tvbox_env_deps' || k === 'tvbox_repo_bookmarks' || k === 'tvbox_parses') continue; var tag = String(s.capabilityTag || (k === 'live_playlist' ? 'live' : (k === 'tvbox_js' ? 'js' : (k === 'tvbox_py' ? 'py' : (k === 'tvbox_jar' ? 'jar' : 'cms'))))); if (filterTag !== 'all' && tag !== filterTag) continue; var statusText = '可执行'; if (tag === 'lan_only') statusText = lanReady ? 'LAN 协同可执行' : '需 lanRpc 协同'; else if (tag === 'jar') statusText = jarReady ? '本地可执行' : (lanReady ? 'LAN 代跑' : '需外部依赖/协同'); out.push({ id: s.id || '', title: s.title || s.name || s.id || '未命名源', subtitle: (s.group ? ('[' + s.group + '] ') : '') + String(s.baseUrl || ''), badge: tag.toUpperCase(), trailing: statusText, capabilityTag: tag, kind: k, baseUrl: s.baseUrl || '' }); } return out;"
+    },
+    "extractMultiRepoBookmarks": {
+      "code": "var ext = input && input.ext ? input.ext : ''; var arr = []; if (typeof ext === 'string' && ext.trim()) { try { var parsed = JSON.parse(ext); if (Array.isArray(parsed)) arr = parsed; } catch (e) {} } return arr.map(function(r){ return { title: String(r.name || r.url || '未命名仓'), subtitle: String(r.url || ''), url: String(r.url || ''), badge: '多仓书签', trailing: '点击切换导入' }; });"
+    }
+  },
   "pipelines": {
+    "importSubscription": {
+      "steps": [
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${params.url}",
+          "headers": {
+            "User-Agent": "okhttp/4.12.0"
+          }
+        },
+        {
+          "op": "callFunction",
+          "fn": "extractTvBoxEnvelope",
+          "params": {
+            "url": "${params.url}",
+            "customName": "${params.customName}",
+            "isLiveOnly": "${params.isLiveOnly}"
+          }
+        },
+        {
+          "op": "aesDecrypt",
+          "when": {
+            "value": "${response.data.encrypted}",
+            "eq": "true"
+          },
+          "inputField": "cipher",
+          "inputEncoding": "hex",
+          "mode": "CBC",
+          "keyBits": 128,
+          "key": "${response.data.key}",
+          "iv": "${response.data.iv}"
+        },
+        {
+          "op": "callFunction",
+          "fn": "unpackTvBoxConfig",
+          "params": {
+            "url": "${params.url}",
+            "customName": "${params.customName}",
+            "isLiveOnly": "${params.isLiveOnly}"
+          }
+        },
+        {
+          "op": "hostQuery",
+          "target": "resourceStore",
+          "action": "upsertBatch",
+          "when": {
+            "value": "${response.data.mode}",
+            "eq": "multi_repo"
+          },
+          "items": "${response.data.bookmarkItems}"
+        },
+        {
+          "op": "hostQuery",
+          "target": "resourceStore",
+          "action": "upsertBatch",
+          "when": {
+            "value": "${response.data.persist}",
+            "eq": "true"
+          },
+          "items": "${response.data.items}"
+        }
+      ]
+    },
+    "resolveJarStage": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "resourceStore",
+          "action": "find",
+          "id": "tvbox_env_deps"
+        },
+        {
+          "op": "callFunction",
+          "fn": "buildCatalogDispatch",
+          "params": {
+            "entry": "${params.entry}",
+            "stage": "${params.stage}",
+            "step": "${params.step}"
+          }
+        },
+        {
+          "op": "hostQuery",
+          "target": "bytecodeReflect",
+          "action": "invoke",
+          "jarPath": "${response.data.jarPath}",
+          "depJars": "${response.data.depJars}",
+          "className": "${response.data.className}",
+          "classCandidates": "${response.data.classCandidates}",
+          "bootstrapClasses": [
+            "com.github.catvod.spider.Init"
+          ],
+          "bootstrapMethod": "init",
+          "method": "${response.data.method}",
+          "ext": "${response.data.ext}",
+          "args": "${response.data.args}"
+        },
+        {
+          "op": "hostQuery",
+          "target": "lanRpc",
+          "when": {
+            "value": "${response.data.ok}",
+            "neq": "true"
+          },
+          "action": "invoke",
+          "payload": {
+            "appId": "toolkit-tvbox-live-hub",
+            "pipeline": "resolveJarStage",
+            "params": {
+              "entry": "${params.entry}",
+              "stage": "${params.stage}",
+              "step": "${params.step}"
+            }
+          },
+          "fallback": "${response.data}"
+        },
+        {
+          "op": "callFunction",
+          "fn": "normalizeCatalogResult",
+          "params": {
+            "entry": "${params.entry}",
+            "stage": "${params.stage}",
+            "step": "${params.step}"
+          }
+        }
+      ]
+    },
+    "resolveJsStage": {
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "buildCatalogDispatch",
+          "params": {
+            "entry": "${params.entry}",
+            "stage": "${params.stage}",
+            "step": "${params.step}"
+          }
+        },
+        {
+          "op": "hostQuery",
+          "target": "jsEval",
+          "action": "invoke",
+          "sourceId": "${response.data.sourceId}",
+          "url": "${response.data.codeOrUrl}",
+          "method": "${response.data.jsMethod}",
+          "ext": "${response.data.ext}",
+          "args": "${response.data.args}"
+        },
+        {
+          "op": "callFunction",
+          "fn": "normalizeCatalogResult",
+          "params": {
+            "entry": "${params.entry}",
+            "stage": "${params.stage}",
+            "step": "${params.step}"
+          }
+        }
+      ]
+    },
+    "resolveCatalogStage": {
+      "steps": [
+        {
+          "op": "callProvider",
+          "when": {
+            "value": "${params.entry.kind}",
+            "eq": "tvbox_jar"
+          },
+          "app": "toolkit-tvbox-live-hub",
+          "pipeline": "resolveJarStage",
+          "params": {
+            "entry": "${params.entry}",
+            "stage": "${params.stage}",
+            "step": "${params.step}"
+          }
+        },
+        {
+          "op": "callProvider",
+          "when": {
+            "value": "${params.entry.kind}",
+            "eq": "tvbox_js"
+          },
+          "app": "toolkit-tvbox-live-hub",
+          "pipeline": "resolveJsStage",
+          "params": {
+            "entry": "${params.entry}",
+            "stage": "${params.stage}",
+            "step": "${params.step}"
+          }
+        }
+      ]
+    },
     "loadSources": {
       "steps": [
         {
@@ -68,6 +315,39 @@
           "target": "toolkit",
           "toolkit": "tvboxLive",
           "action": "listSources"
+        }
+      ]
+    },
+    "probeSources": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tvboxLive",
+          "action": "listSources"
+        },
+        {
+          "op": "callFunction",
+          "fn": "filterAndProbeSources",
+          "params": {
+            "capabilityFilter": "${params.capabilityFilter}",
+            "jarRuntime": "${params.jarRuntime}",
+            "lanStatus": "${params.lanStatus}"
+          }
+        }
+      ]
+    },
+    "loadRepoBookmarks": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "resourceStore",
+          "action": "find",
+          "id": "tvbox_multi_repos"
+        },
+        {
+          "op": "callFunction",
+          "fn": "extractMultiRepoBookmarks"
         }
       ]
     },
@@ -207,8 +487,164 @@
       "steps": [
         {
           "op": "hostQuery",
-          "target": "androidJarBridge",
+          "target": "bytecodeReflect",
           "action": "checkSupport"
+        }
+      ]
+    },
+    "checkLanRpc": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "lanRpc",
+          "action": "status",
+          "fallback": {
+            "running": false,
+            "endpoint": "",
+            "port": 0,
+            "hasToken": false
+          }
+        }
+      ]
+    },
+    "saveLanRpcConfig": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "lanRpc",
+          "action": "saveConfig",
+          "endpoint": "${params.endpoint}",
+          "token": "${params.token}",
+          "fallback": {
+            "saved": false
+          }
+        }
+      ]
+    },
+    "fetchDepsManifest": {
+      "cachePolicy": "network-only",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "resolveMirrorUrls",
+          "params": {
+            "mirror": "${params.mirror}",
+            "customMirror": "${params.customMirror}"
+          }
+        },
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${response.data.manifestUrl}"
+        },
+        {
+          "op": "callFunction",
+          "fn": "formatManifestSummary"
+        }
+      ]
+    },
+    "detectRuntime": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "bytecodeReflect",
+          "action": "checkSupport"
+        },
+        {
+          "op": "callFunction",
+          "fn": "composeRuntimeReport",
+          "params": {
+            "envProbe": "${params.envProbe}",
+            "lanStatus": "${params.lanStatus}",
+            "sources": "${params.sources}"
+          }
+        }
+      ]
+    },
+    "probeEnvDeps": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "resourceStore",
+          "action": "find",
+          "id": "tvbox_env_deps"
+        },
+        {
+          "op": "callFunction",
+          "fn": "normalizeDepUrlsInput",
+          "params": {
+            "depJars": "${params.depJars}"
+          }
+        },
+        {
+          "op": "hostQuery",
+          "target": "bytecodeReflect",
+          "action": "probeDeps",
+          "depJars": "${response.data.depJars}",
+          "download": "${params.download}"
+        }
+      ]
+    },
+    "saveEnvDeps": {
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "normalizeDepUrlsInput",
+          "params": {
+            "urlsText": "${params.urlsText}"
+          }
+        },
+        {
+          "op": "hostQuery",
+          "target": "resourceStore",
+          "action": "upsertBatch",
+          "items": "${response.data.item}"
+        },
+        {
+          "op": "hostQuery",
+          "target": "bytecodeReflect",
+          "action": "probeDeps",
+          "depJars": "${response.data.depJars}",
+          "download": true
+        }
+      ]
+    },
+    "installStandardDeps": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "bytecodeReflect",
+          "action": "checkSupport"
+        },
+        {
+          "op": "callFunction",
+          "fn": "selectStandardDepsForMirror",
+          "params": {
+            "mirror": "${params.mirror}",
+            "customMirror": "${params.customMirror}",
+            "manifest": "${params.manifest}"
+          }
+        },
+        {
+          "op": "hostQuery",
+          "when": {
+            "value": "${response.data.skipInstall}",
+            "neq": "true"
+          },
+          "target": "resourceStore",
+          "action": "upsertBatch",
+          "items": "${response.data.item}"
+        },
+        {
+          "op": "hostQuery",
+          "when": {
+            "value": "${response.data.skipInstall}",
+            "neq": "true"
+          },
+          "target": "bytecodeReflect",
+          "action": "probeDeps",
+          "depJars": "${response.data.depJars}",
+          "download": true
         }
       ]
     }
@@ -224,8 +660,83 @@
         "activeView": "home",
         "page": 1,
         "category": "",
-        "activeSourceId": "auto"
+        "activeSourceId": "auto",
+        "sourceFilter": "all",
+        "mirror": "ghraw",
+        "customMirror": "",
+        "manifestInfo": {},
+        "jarRuntime": {},
+        "lanStatus": {
+          "running": false,
+          "endpoint": "",
+          "port": 0
+        },
+        "envProbe": {
+          "items": []
+        },
+        "sources": [],
+        "filteredSources": [],
+        "repoBookmarks": [],
+        "runtimeReport": {
+          "overallStatus": "待检测",
+          "summaryBadge": "初始化中",
+          "items": []
+        },
+        "errorBanner": null
       },
+      "onLoad": [
+        {
+          "type": "parallel",
+          "actions": [
+            {
+              "type": "fetchPipeline",
+              "pipeline": "checkJarRuntime",
+              "assignTo": "state.jarRuntime",
+              "errorTo": "state.errorBanner"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "probeEnvDeps",
+              "assignTo": "state.envProbe"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "checkLanRpc",
+              "assignTo": "state.lanStatus"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadSources",
+              "assignTo": "state.sources"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadRepoBookmarks",
+              "assignTo": "state.repoBookmarks"
+            }
+          ]
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "detectRuntime",
+          "params": {
+            "envProbe": "${state.envProbe}",
+            "lanStatus": "${state.lanStatus}",
+            "sources": "${state.sources}"
+          },
+          "assignTo": "state.runtimeReport"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "probeSources",
+          "params": {
+            "capabilityFilter": "${state.sourceFilter}",
+            "jarRuntime": "${state.jarRuntime}",
+            "lanStatus": "${state.lanStatus}"
+          },
+          "assignTo": "state.filteredSources"
+        }
+      ],
       "root": {
         "id": "tv_shell",
         "type": "SidebarShell",
@@ -236,15 +747,38 @@
             {
               "items": [
                 {
-                  "label": "TVBox 与直播",
+                  "label": "接入概览",
                   "value": "home",
                   "icon": "source"
+                },
+                {
+                  "label": "源诊断与书签",
+                  "value": "sources",
+                  "icon": "layers"
+                },
+                {
+                  "label": "环境与镜像",
+                  "value": "env",
+                  "icon": "settings"
+                },
+                {
+                  "label": "LAN 协同",
+                  "value": "lan",
+                  "icon": "network"
                 }
               ]
             }
           ],
           "footerItems": []
         },
+        "onChange": [
+          {
+            "type": "setState",
+            "patch": {
+              "activeView": "${event.value}"
+            }
+          }
+        ],
         "children": [
           {
             "id": "tv_views",
@@ -257,19 +791,110 @@
                 "props": {
                   "viewKey": "home",
                   "centered": true,
-                  "maxWidth": 680,
+                  "maxWidth": 720,
                   "gap": 14
                 },
                 "children": [
                   {
-                    "id": "tv_lbl_sources",
-                    "type": "Text",
+                    "id": "tv_home_status_sec",
+                    "type": "Section",
+                    "variant": "capsule-pill",
                     "props": {
-                      "text": "数据源接入",
-                      "size": "xs",
-                      "tone": "muted",
-                      "weight": "semibold"
+                      "title": "运行模式与生态总览",
+                      "subtitle": "零宿主内置设计：规则订阅、JAR/SO 依赖与节点均由本地声明式调度"
+                    },
+                    "children": [
+                      {
+                        "id": "tv_home_status_split",
+                        "type": "SplitRow",
+                        "props": {
+                          "title": "${state.runtimeReport.overallStatus}",
+                          "subtitle": "本地字节码平台：${state.jarRuntime.platform} · 已接入来源：${state.sources.length} 条"
+                        },
+                        "children": [
+                          {
+                            "id": "tv_home_status_badge",
+                            "type": "Badge",
+                            "props": {
+                              "text": "${state.runtimeReport.summaryBadge}",
+                              "tone": "info"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tv_home_err_banner",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "visibleWhen": {
+                      "value": "${state.errorBanner.message}",
+                      "neq": ""
+                    },
+                    "props": {
+                      "title": "诊断提示",
+                      "subtitle": "${state.errorBanner.message}"
                     }
+                  },
+                  {
+                    "id": "tv_home_import_form",
+                    "type": "Form",
+                    "props": {
+                      "submitLabel": "订阅导入"
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "submitForm",
+                        "pipeline": "importSubscription",
+                        "assignTo": "state.lastImport",
+                        "errorTo": "state.errorBanner"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "loadSources",
+                        "assignTo": "state.sources"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeSources",
+                        "params": {
+                          "capabilityFilter": "${state.sourceFilter}",
+                          "jarRuntime": "${state.jarRuntime}",
+                          "lanStatus": "${state.lanStatus}"
+                        },
+                        "assignTo": "state.filteredSources"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "loadRepoBookmarks",
+                        "assignTo": "state.repoBookmarks"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已完成 TVBox / 直播配置解压入库"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "tv_input_sub_url",
+                        "type": "Input",
+                        "props": {
+                          "field": "url",
+                          "label": "单仓 / 多仓 / 直播订阅 URL（兼容 ** Base64 与 2423 AES 加密）",
+                          "placeholder": "https://your-repo.example/tvbox/config.json"
+                        }
+                      },
+                      {
+                        "id": "tv_input_sub_name",
+                        "type": "Input",
+                        "props": {
+                          "field": "customName",
+                          "label": "仓库别名（可选）",
+                          "placeholder": "例如：主力多仓 / 家庭直播"
+                        }
+                      }
+                    ]
                   },
                   {
                     "id": "tv_grp_sources",
@@ -324,13 +949,127 @@
                         ]
                       },
                       {
-                        "id": "tv_row_manage",
+                        "id": "tv_row_probe_view",
                         "type": "ListRow",
                         "props": {
                           "icon": "layers",
                           "iconColor": "purple",
-                          "title": "已配置数据源管理",
-                          "trailing": "管理"
+                          "title": "能力分级与多仓书签管理",
+                          "trailing": "查看"
+                        },
+                        "onClick": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "activeView": "sources"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "tv_row_env",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "settings",
+                          "iconColor": "emerald",
+                          "title": "四维体检与 Mowen559/lib 镜像",
+                          "trailing": "检测 / 安装"
+                        },
+                        "onClick": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "activeView": "env"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "tv_view_sources",
+                "type": "Column",
+                "props": {
+                  "viewKey": "sources",
+                  "centered": true,
+                  "maxWidth": 720,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "tv_src_filter_bar",
+                    "type": "FilterBar",
+                    "variant": "pill",
+                    "props": {
+                      "activeValue": "${state.sourceFilter}",
+                      "options": [
+                        { "label": "全部", "value": "all" },
+                        { "label": "CMS", "value": "cms" },
+                        { "label": "JS", "value": "js" },
+                        { "label": "Python", "value": "py" },
+                        { "label": "JAR", "value": "jar" },
+                        { "label": "直播", "value": "live" },
+                        { "label": "仅LAN协同", "value": "lan_only" }
+                      ]
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "sourceFilter": "${event.value}"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeSources",
+                        "params": {
+                          "capabilityFilter": "${event.value}",
+                          "jarRuntime": "${state.jarRuntime}",
+                          "lanStatus": "${state.lanStatus}"
+                        },
+                        "assignTo": "state.filteredSources"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tv_src_actions_row",
+                    "type": "Row",
+                    "props": {
+                      "gap": 10
+                    },
+                    "children": [
+                      {
+                        "id": "tv_btn_probe_sources",
+                        "type": "ActionButton",
+                        "props": {
+                          "label": "批量测活评估",
+                          "variant": "primary"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeSources",
+                            "params": {
+                              "capabilityFilter": "${state.sourceFilter}",
+                              "jarRuntime": "${state.jarRuntime}",
+                              "lanStatus": "${state.lanStatus}"
+                            },
+                            "assignTo": "state.filteredSources"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已完成数据源能力评估"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "tv_btn_open_host_mgr",
+                        "type": "ActionButton",
+                        "props": {
+                          "label": "宿主完整管理",
+                          "variant": "outline"
                         },
                         "onClick": [
                           {
@@ -342,13 +1081,406 @@
                     ]
                   },
                   {
-                    "id": "tv_lbl_footer",
-                    "type": "Text",
+                    "id": "tv_src_list",
+                    "type": "DataList",
                     "props": {
-                      "text": "支持接入 TVBox 配置、M3U / TXT 直播链接及本地规则包，供影客等壳调用。配置只保存在本机。",
-                      "size": "xs",
-                      "tone": "muted"
-                    }
+                      "variant": "compact",
+                      "title": "${item.title}",
+                      "subtitle": "${item.subtitle}",
+                      "badge": "${item.badge}",
+                      "trailing": "${item.trailing}",
+                      "emptyText": "当前分类暂无已导入源，可先在概览页填入订阅导入"
+                    },
+                    "bind": "${state.filteredSources}"
+                  },
+                  {
+                    "id": "tv_bookmarks_sec",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "多仓书签（urls）",
+                      "subtitle": "点击任意子仓书签可快速切换并展开导入该仓"
+                    },
+                    "children": [
+                      {
+                        "id": "tv_bookmarks_list",
+                        "type": "DataList",
+                        "props": {
+                          "variant": "compact",
+                          "title": "${item.title}",
+                          "subtitle": "${item.subtitle}",
+                          "badge": "${item.badge}",
+                          "trailing": "${item.trailing}",
+                          "emptyText": "暂未缓存多仓 urls 书签，导入含 urls 数组的多仓配置后自动保存"
+                        },
+                        "bind": "${state.repoBookmarks}",
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "importSubscription",
+                            "params": {
+                              "url": "${item.url}",
+                              "customName": "${item.title}",
+                              "isLiveOnly": false
+                            },
+                            "assignTo": "state.lastImport",
+                            "errorTo": "state.errorBanner"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeSources",
+                            "params": {
+                              "capabilityFilter": "${state.sourceFilter}",
+                              "jarRuntime": "${state.jarRuntime}",
+                              "lanStatus": "${state.lanStatus}"
+                            },
+                            "assignTo": "state.filteredSources"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已切换导入子仓：${item.title}"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "tv_view_env",
+                "type": "Column",
+                "props": {
+                  "viewKey": "env",
+                  "centered": true,
+                  "maxWidth": 720,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "tv_env_diag_sec",
+                    "type": "Section",
+                    "variant": "capsule-pill",
+                    "props": {
+                      "title": "四维运行时体检与镜像源",
+                      "subtitle": "${state.runtimeReport.overallStatus} · 平台：${state.jarRuntime.platform}"
+                    },
+                    "children": [
+                      {
+                        "id": "tv_env_diag_list",
+                        "type": "DataList",
+                        "props": {
+                          "variant": "compact",
+                          "title": "${item.title}",
+                          "subtitle": "${item.subtitle}",
+                          "badge": "${item.badge}",
+                          "trailing": "${item.sizeText}",
+                          "emptyText": "点击下方按钮执行四维环境诊断"
+                        },
+                        "bind": "${state.runtimeReport.items}"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tv_env_mirror_pills",
+                    "type": "SelectPill",
+                    "props": {
+                      "label": "依赖下载镜像",
+                      "activeValue": "${state.mirror}",
+                      "options": [
+                        { "label": "jsDelivr CDN", "value": "jsdelivr" },
+                        { "label": "GitHub Raw", "value": "ghraw" },
+                        { "label": "自定义镜像", "value": "custom" }
+                      ]
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "mirror": "${event.value}"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tv_env_mirror_form",
+                    "type": "Form",
+                    "visibleWhen": {
+                      "value": "${state.mirror}",
+                      "eq": "custom"
+                    },
+                    "props": {
+                      "submitLabel": "应用自定义镜像基址"
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "customMirror": "${form.customMirror}"
+                        }
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已设置自定义镜像基址：${form.customMirror}"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "tv_env_input_custom_mirror",
+                        "type": "Input",
+                        "props": {
+                          "field": "customMirror",
+                          "label": "自定义依赖仓库基址（含 manifest.json 的目录 URL）",
+                          "placeholder": "https://mirror.example/tvbox"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tv_env_btn_row",
+                    "type": "Row",
+                    "props": {
+                      "gap": 10
+                    },
+                    "children": [
+                      {
+                        "id": "tv_env_btn_install_std",
+                        "type": "ActionButton",
+                        "props": {
+                          "label": "校验 Manifest 并安装标准依赖",
+                          "variant": "primary"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "fetchDepsManifest",
+                            "params": {
+                              "mirror": "${state.mirror}",
+                              "customMirror": "${state.customMirror}"
+                            },
+                            "assignTo": "state.manifestInfo",
+                            "errorTo": "state.errorBanner"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "installStandardDeps",
+                            "params": {
+                              "mirror": "${state.mirror}",
+                              "customMirror": "${state.customMirror}",
+                              "manifest": "${state.manifestInfo}"
+                            },
+                            "assignTo": "state.envProbe",
+                            "errorTo": "state.errorBanner"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "detectRuntime",
+                            "params": {
+                              "envProbe": "${state.envProbe}",
+                              "lanStatus": "${state.lanStatus}",
+                              "sources": "${state.sources}"
+                            },
+                            "assignTo": "state.runtimeReport"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已执行标准开源依赖校验与安装"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "tv_env_btn_probe",
+                        "type": "ActionButton",
+                        "props": {
+                          "label": "刷新四维诊断",
+                          "variant": "outline"
+                        },
+                        "onClick": [
+                          {
+                            "type": "parallel",
+                            "actions": [
+                              { "type": "fetchPipeline", "pipeline": "checkJarRuntime", "assignTo": "state.jarRuntime" },
+                              { "type": "fetchPipeline", "pipeline": "probeEnvDeps", "assignTo": "state.envProbe" },
+                              { "type": "fetchPipeline", "pipeline": "checkLanRpc", "assignTo": "state.lanStatus" }
+                            ]
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "detectRuntime",
+                            "params": {
+                              "envProbe": "${state.envProbe}",
+                              "lanStatus": "${state.lanStatus}",
+                              "sources": "${state.sources}"
+                            },
+                            "assignTo": "state.runtimeReport"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "四维运行时诊断已更新"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tv_env_form_deps",
+                    "type": "Form",
+                    "props": {
+                      "submitLabel": "保存自定义依赖 URL 并下载"
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "submitForm",
+                        "pipeline": "saveEnvDeps",
+                        "assignTo": "state.envProbe",
+                        "errorTo": "state.errorBanner"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "外部依赖已保存并触发校验下载"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "tv_env_input_urls",
+                        "type": "Input",
+                        "props": {
+                          "field": "urlsText",
+                          "label": "自定义外部依赖 JAR / DEX 下载地址（多行或逗号分隔）",
+                          "placeholder": "https://cdn.jsdelivr.net/gh/Mowen559/lib@main/tvbox/tvbox-runtime-deps-android.jar",
+                          "multiline": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tv_env_deps_list",
+                    "type": "DataList",
+                    "props": {
+                      "variant": "compact",
+                      "title": "${item.title}",
+                      "subtitle": "${item.url}",
+                      "badge": "${item.badge}",
+                      "trailing": "${item.sizeText}",
+                      "emptyText": "暂未配置外部依赖 JAR，可选择上方镜像一键安装或手动填写地址"
+                    },
+                    "bind": "${state.envProbe.items}"
+                  }
+                ]
+              },
+              {
+                "id": "tv_view_lan",
+                "type": "Column",
+                "props": {
+                  "viewKey": "lan",
+                  "centered": true,
+                  "maxWidth": 720,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "tv_lan_guide_sec",
+                    "type": "Section",
+                    "variant": "capsule-pill",
+                    "props": {
+                      "title": "纯血鸿蒙 / PC .so 异构节点协同 (lanRpc)",
+                      "subtitle": "当本机无 Dalvik/DEX 或遇到 ARM .so 加壳 JAR 源时，自动透明转发至同局域网安卓/TV 节点执行"
+                    },
+                    "children": [
+                      {
+                        "id": "tv_lan_split_status",
+                        "type": "SplitRow",
+                        "props": {
+                          "title": "当前协同节点：${state.lanStatus.endpoint}",
+                          "subtitle": "本机协同服务端口：${state.lanStatus.port}"
+                        },
+                        "children": [
+                          {
+                            "id": "tv_lan_badge_state",
+                            "type": "Badge",
+                            "props": {
+                              "text": "${state.runtimeReport.summaryBadge}",
+                              "tone": "info"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tv_lan_cfg_form",
+                    "type": "Form",
+                    "props": {
+                      "submitLabel": "保存协同节点地址"
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "submitForm",
+                        "pipeline": "saveLanRpcConfig",
+                        "assignTo": "state.lanSaveRes",
+                        "errorTo": "state.errorBanner"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "checkLanRpc",
+                        "assignTo": "state.lanStatus"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "detectRuntime",
+                        "params": {
+                          "envProbe": "${state.envProbe}",
+                          "lanStatus": "${state.lanStatus}",
+                          "sources": "${state.sources}"
+                        },
+                        "assignTo": "state.runtimeReport"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已更新 lanRpc 局域网协同节点"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "tv_lan_input_ep",
+                        "type": "Input",
+                        "props": {
+                          "field": "endpoint",
+                          "label": "安卓 / TV 节点局域网 RPC 地址",
+                          "placeholder": "http://lan-peer.example:19896"
+                        }
+                      },
+                      {
+                        "id": "tv_lan_input_tok",
+                        "type": "Input",
+                        "props": {
+                          "field": "token",
+                          "label": "配对密钥 Token（可选）",
+                          "placeholder": "保持与对端设置一致"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tv_lan_row_host",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "tv_lan_row_remote_spider",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "network",
+                          "iconColor": "teal",
+                          "title": "打开宿主 RemoteSpider 发现与一键配对面板",
+                          "trailing": "打开"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitConfigRemoteSpider"
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -363,6 +1495,11 @@
         "desktop",
         "mobile"
       ],
+      "paramsSchema": {
+        "required": [
+          "id"
+        ]
+      },
       "state": {
         "detail": {},
         "playlists": []

@@ -4,9 +4,9 @@
   "title": "TVBox 与直播服务",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 2,
+  "version": 4,
   "author": "DeepCloud Community",
-  "description": "提供 TVBox 点播源与 M3U/TXT 直播频道解析能力",
+  "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
   "tags": [
     "工具包",
     "TVBox",
@@ -14,5 +14,5 @@
     "本地导入",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-04"
+  "updatedAt": "2026-12-07"
 }
