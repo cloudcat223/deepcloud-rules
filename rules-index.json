@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 42,
-  "updatedAt": "2026-12-11T17:22:47.042Z",
+  "updatedAt": "2026-12-11T17:23:02.456Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -124,7 +124,7 @@
       "name": "云深",
       "title": "云深",
       "author": "小棉袄🌞&@LoyDgIk",
-      "version": "200",
+      "version": "199",
       "category": "comic",
       "description": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + Quark.简协议接力 + openHikerPage兼容老规则兜底",
       "sourceType": "community",
@@ -330,9 +330,9 @@
       "name": "影视元数据刮削",
       "title": "影视元数据刮削",
       "author": "DeepCloud Community",
-      "version": "4",
+      "version": "2",
       "category": "tool",
-      "description": "提供 TMDB 海报简介自动刮削、词条检索测试与热门榜单能力",
+      "description": "提供 TMDB 海报简介自动刮削和热门榜单能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
@@ -341,7 +341,7 @@
         "searchable-source"
       ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tmdb-scraper/rule.json",
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-04",
       "installStatus": "available"
     },
     {
@@ -592,12 +592,12 @@
     },
     {
       "id": "video:quark-admin",
-      "name": "QuarkPRO",
-      "title": "QuarkPRO",
+      "name": "Quark.简",
+      "title": "Quark.简",
       "author": "@LoyDgIk & DeepCloud",
-      "version": "36",
+      "version": "33",
       "category": "video",
-      "description": "QuarkPRO（夸克/UC 网盘生态子程序 netdisk-provider）：保留原版 Quark.简 核心解析与转码逻辑，提供分享目录无限下钻 (shareBrowser) 与后台自动清洗剧集 (flattenEpisodes) 现代界面",
+      "description": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser) 与后台自动清洗剧集 (flattenEpisodes)",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
@@ -610,7 +610,7 @@
         "uc"
       ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/quark-admin/rule.json",
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-05",
       "installStatus": "available"
     },
     {
