@@ -6,7 +6,7 @@
   "app": {
     "id": "toolkit-tvbox-live-hub",
     "name": "TVBox 与直播服务",
-    "version": 12,
+    "version": 13,
     "entryPage": "home",
     "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
     "author": "DeepCloud Community"
@@ -144,8 +144,11 @@
     "inspectJsVideoResult": {
       "code": "var d = input; var firstTid = String((params && params.firstTid) || '').trim(); if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = {}; } } if (d && typeof d === 'object' && Array.isArray(d.list) && d.list.length > 0) return input; if (firstTid) return { needCatFallback: true }; return input || {};"
     },
+    "emptyCatalogFallback": {
+      "code": "var stage = String((params && params.stage) || 'list'); var step = (params && params.step) || {}; if (stage === 'categories') return [{ label: '推荐', value: '' }]; if (stage === 'detail') return { id: String(step.id || ''), title: String(step.title || ''), playlists: [] }; if (stage === 'play') return { url: '', headers: {}, error: '当前源类型暂不支持协同解析' }; return [];"
+    },
     "normalizeCatalogResult": {
-      "code": "var entry = (params && params.entry) || {}; var stage = String((params && params.stage) || 'list'); var step = (params && params.step) || {}; var raw = input; if (raw && raw.ok === true && raw.data !== undefined) raw = raw.data; if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (e) { raw = {}; } } if (!raw || typeof raw !== 'object') raw = {}; if (stage === 'categories') { if (Array.isArray(input)) return input; var out = [{ label: '推荐', value: '' }]; var cls = Array.isArray(raw['class']) ? raw['class'] : []; for (var i = 0; i < cls.length; i++) { var c = cls[i]; if (c && c.type_id != null) out.push({ label: String(c.type_name || c.type_id), value: String(c.type_id) }); } if (out.length === 1 && (raw.supported === false || raw.ok === false)) return [{ label: String(raw.reason || raw.error || '当前设备缺少本地沙箱或未配置 lanRpc 协同节点，请前往「环境协同」检查'), value: '' }]; return out; } if (stage === 'play') { var playUrl = ''; var playUrls = []; if (Array.isArray(raw.url)) { for (var uIdx = 0; uIdx < raw.url.length; uIdx++) { var candU = String(raw.url[uIdx] || '').trim(); if (/^(https?|rtmp|rtsp):\\/\\//i.test(candU)) { if (!playUrl) playUrl = candU; playUrls.push(candU); } } if (!playUrl && raw.url.length >= 2) playUrl = String(raw.url[1] || raw.url[0] || '').trim(); } else { playUrl = String(raw.url || '').trim(); } var hdrs = raw.header !== undefined ? raw.header : raw.headers; if (typeof hdrs === 'string') { try { hdrs = JSON.parse(hdrs); } catch (e) { hdrs = {}; } } if (!hdrs || typeof hdrs !== 'object' || Array.isArray(hdrs)) hdrs = {}; var playOut = { url: playUrl, headers: hdrs }; if (playUrls.length > 0) playOut.urls = playUrls; var playErr = String(raw.msg || raw.error || '').trim(); if (!playUrl && playErr) playOut.error = playErr; return playOut; } var list = Array.isArray(raw.list) ? raw.list : (Array.isArray(input) ? input : []); if (stage === 'detail') { if (!Array.isArray(input) && Array.isArray(raw.playlists)) return raw; var first = list[0] || {}; var froms = String(first.vod_play_from || '').split('$$$'); var urls = String(first.vod_play_url || '').split('$$$'); var pls = []; for (var p = 0; p < urls.length; p++) { var lname = (froms[p] && froms[p].trim()) ? froms[p].trim() : ('线路' + (p + 1)); var eps = []; var segs = urls[p].split('#'); for (var e = 0; e < segs.length; e++) { var seg = segs[e].trim(); if (!seg) continue; var idx = seg.indexOf('$'); if (idx > 0) { eps.push({ title: seg.slice(0, idx).trim(), url: seg.slice(idx + 1).trim(), flag: lname, sourceId: entry.id || '', sourceType: entry.kind || '' }); } else if (idx < 0) { eps.push({ title: '第' + (e + 1) + '集', url: seg, flag: lname, sourceId: entry.id || '', sourceType: entry.kind || '' }); } } if (eps.length > 0) pls.push({ name: lname, episodes: eps }); } return { id: String(first.vod_id || step.id || ''), title: String(first.vod_name || step.title || ''), cover: String(first.vod_pic || step.cover || ''), year: String(first.vod_year || ''), region: String(first.vod_area || ''), description: String(first.vod_content || raw.reason || raw.msg || ''), sourceId: entry.id || '', sourceType: entry.kind || '', playlists: pls }; } var mapped = list.filter(function(m){ return m && (m.vod_name || m.title || m.vod_id); }).map(function(m){ return { id: String(m.vod_id || m.id || ''), title: String(m.vod_name || m.title || m.vod_id || '').trim(), cover: String(m.vod_pic || m.cover || '').trim(), badge: String(m.vod_remarks || m.badge || '').trim(), sourceId: entry.id || '', sourceType: entry.kind || '' }; });\nif (mapped.length === 0 && (raw.ok === false || raw.supported === false || raw.error || raw.reason)) {\n  var diag = String(raw.error || raw.reason || raw.message || '当前源在当前设备暂不可用');\n  return [{ id: 'err_diag', title: '运行诊断：' + diag, badge: '诊断', cover: '', sourceId: entry.id || '', sourceType: entry.kind || '' }];\n}\nreturn mapped;"
+      "code": "var entry = (params && params.entry) || {}; var stage = String((params && params.stage) || 'list'); var step = (params && params.step) || {}; var raw = input; if (raw && raw.ok === true && raw.data !== undefined) raw = raw.data; if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (e) { raw = {}; } } if (!raw || typeof raw !== 'object') raw = {}; if (stage === 'categories') { if (Array.isArray(input)) return input; var out = [{ label: '推荐', value: '' }]; var cls = Array.isArray(raw['class']) ? raw['class'] : []; for (var i = 0; i < cls.length; i++) { var c = cls[i]; if (c && c.type_id != null) out.push({ label: String(c.type_name || c.type_id), value: String(c.type_id) }); } if (out.length === 1 && (raw.supported === false || raw.ok === false)) return [{ label: String(raw.reason || raw.error || '当前设备缺少本地沙箱或未配置 lanRpc 协同节点，请前往「环境协同」检查'), value: '' }]; return out; } if (stage === 'play') { var playUrl = ''; var playUrls = []; if (Array.isArray(raw.url)) { for (var uIdx = 0; uIdx < raw.url.length; uIdx++) { var candU = String(raw.url[uIdx] || '').trim(); if (/^(https?|rtmp|rtsp):\\/\\//i.test(candU)) { if (!playUrl) playUrl = candU; playUrls.push(candU); } } if (!playUrl && raw.url.length >= 2) playUrl = String(raw.url[1] || raw.url[0] || '').trim(); } else { playUrl = String(raw.url || '').trim(); } var hdrs = raw.header !== undefined ? raw.header : raw.headers; if (typeof hdrs === 'string') { try { hdrs = JSON.parse(hdrs); } catch (e) { hdrs = {}; } } if (!hdrs || typeof hdrs !== 'object' || Array.isArray(hdrs)) hdrs = {}; var playOut = { url: playUrl, headers: hdrs }; if (playUrls.length > 0) playOut.urls = playUrls; var playErr = String(raw.msg || raw.error || raw.reason || '').trim(); if (!playUrl && playErr) playOut.error = playErr; return playOut; } var list = Array.isArray(raw.list) ? raw.list : (Array.isArray(input) ? input : []); if (stage === 'detail') { if (!Array.isArray(input) && Array.isArray(raw.playlists)) { if (typeof raw.title !== 'string') raw.title = String(raw.title || step.title || ''); return raw; } var first = list[0] || {}; var froms = String(first.vod_play_from || '').split('$$$'); var urls = String(first.vod_play_url || '').split('$$$'); var pls = []; for (var p = 0; p < urls.length; p++) { var lname = (froms[p] && froms[p].trim()) ? froms[p].trim() : ('线路' + (p + 1)); var eps = []; var segs = urls[p].split('#'); for (var e = 0; e < segs.length; e++) { var seg = segs[e].trim(); if (!seg) continue; var idx = seg.indexOf('$'); if (idx > 0) { eps.push({ title: seg.slice(0, idx).trim(), url: seg.slice(idx + 1).trim(), flag: lname, sourceId: entry.id || '', sourceType: entry.kind || '' }); } else if (idx < 0) { eps.push({ title: '第' + (e + 1) + '集', url: seg, flag: lname, sourceId: entry.id || '', sourceType: entry.kind || '' }); } } if (eps.length > 0) pls.push({ name: lname, episodes: eps }); } return { id: String(first.vod_id || step.id || ''), title: String(first.vod_name || step.title || ''), cover: String(first.vod_pic || step.cover || ''), year: String(first.vod_year || ''), region: String(first.vod_area || ''), description: String(first.vod_content || raw.reason || raw.msg || ''), sourceId: entry.id || '', sourceType: entry.kind || '', playlists: pls }; } var mapped = list.filter(function(m){ return m && (m.vod_name || m.title || m.vod_id); }).map(function(m){ return { id: String(m.vod_id || m.id || ''), title: String(m.vod_name || m.title || m.vod_id || '').trim(), cover: String(m.vod_pic || m.cover || '').trim(), badge: String(m.vod_remarks || m.badge || '').trim(), sourceId: entry.id || '', sourceType: entry.kind || '' }; });\nif (mapped.length === 0 && (raw.ok === false || raw.supported === false || raw.error || raw.reason)) {\n  var diag = String(raw.error || raw.reason || raw.message || '当前源在当前设备暂不可用');\n  return [{ id: 'err_diag', title: '运行诊断：' + diag, badge: '诊断', cover: '', sourceId: entry.id || '', sourceType: entry.kind || '' }];\n}\nreturn mapped;"
     },
     "normalizeDepUrlsInput": {
       "code": "var urls = []; if (params && typeof params.urlsText === 'string' && params.urlsText.trim()) { urls = params.urlsText.split(/[\\r\\n,;]+/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; }); return { item: [{ id: 'tvbox_env_deps', kind: 'tvbox_env_deps', title: 'TVBox 外部依赖 JAR', baseUrl: JSON.stringify(urls), ext: JSON.stringify(urls), group: '运行环境' }], depJars: urls }; } try { var raw = (input && (input.ext || input.baseUrl)) || ''; if (typeof raw === 'string' && raw.trim()) { var p = JSON.parse(raw); if (Array.isArray(p)) urls = p; } } catch (e) {} if (params && Array.isArray(params.depJars)) urls = params.depJars; return { depJars: urls.filter(function(x){ return typeof x === 'string' && x.trim(); }) };"
@@ -614,8 +617,21 @@
                 ],
                 "properties": {
                   "url": {
-                    "type": "string",
-                    "minLength": 1
+                    "type": "string"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "error"
+                ],
+                "properties": {
+                  "error": {
+                    "type": "string"
                   }
                 }
               }
@@ -853,8 +869,21 @@
                 ],
                 "properties": {
                   "url": {
-                    "type": "string",
-                    "minLength": 1
+                    "type": "string"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "error"
+                ],
+                "properties": {
+                  "error": {
+                    "type": "string"
                   }
                 }
               }
@@ -865,6 +894,14 @@
     },
     "resolveCatalogStage": {
       "steps": [
+        {
+          "op": "callFunction",
+          "fn": "emptyCatalogFallback",
+          "params": {
+            "stage": "${params.stage}",
+            "step": "${params.step}"
+          }
+        },
         {
           "op": "callProvider",
           "when": {
@@ -995,8 +1032,21 @@
                 ],
                 "properties": {
                   "url": {
-                    "type": "string",
-                    "minLength": 1
+                    "type": "string"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "error"
+                ],
+                "properties": {
+                  "error": {
+                    "type": "string"
                   }
                 }
               }
@@ -1640,6 +1690,49 @@
         }
       ]
     },
+    "pairLanPeer": {
+      "cachePolicy": "network-only",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "lanRpc",
+          "action": "pairPeer",
+          "endpoint": "${params.endpoint}",
+          "title": "${params.title}",
+          "fallback": {
+            "ok": false,
+            "saved": false,
+            "error": "配对请求未完成，请确认手机端处于同一局域网并打开墨海"
+          }
+        }
+      ]
+    },
+    "unpairLanPeer": {
+      "cachePolicy": "network-only",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "lanRpc",
+          "action": "clearConfig",
+          "fallback": {
+            "saved": true
+          }
+        }
+      ]
+    },
+    "resetLanToken": {
+      "cachePolicy": "network-only",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "lanRpc",
+          "action": "resetToken",
+          "fallback": {
+            "ok": false
+          }
+        }
+      ]
+    },
     "discoverLanPeers": {
       "cachePolicy": "network-only",
       "steps": [
@@ -1828,10 +1921,18 @@
         "lanStatus": {
           "running": false,
           "endpoint": "",
-          "endpointLabel": "未配置",
+          "endpointLabel": "暂未配对（仅接收局域网 Android 协同）",
+          "pairedBadge": "未配对",
+          "configured": false,
           "peerCount": 0,
           "port": 0,
-          "isAndroid": false
+          "localIp": "",
+          "isAndroid": false,
+          "keepaliveActive": false,
+          "serverStatusTitle": "Android 后台协同服务",
+          "serverSubtitle": "正在准备局域网协同服务...",
+          "tokenStatusLabel": "需手机端点击确认配对后方可调用",
+          "lanPairRes": {}
         },
         "lanPeers": [],
         "envProbe": {
@@ -1908,6 +2009,11 @@
           "type": "fetchPipeline",
           "pipeline": "startLanRpcServer",
           "assignTo": "state.lanSrvRes"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "checkLanRpc",
+          "assignTo": "state.lanStatus"
         }
       ],
       "root": {
@@ -1986,7 +2092,7 @@
                           "iconColor": "teal",
                           "title": "局域网 Android 协同",
                           "subtitle": "${state.lanStatus.endpointLabel}",
-                          "trailing": "发现 ${state.lanStatus.peerCount} 台"
+                          "trailing": "${state.lanStatus.pairedBadge}"
                         },
                         "onClick": [
                           {
@@ -2312,48 +2418,135 @@
                 },
                 "children": [
                   {
-                    "id": "tv_lan_status_group",
-                    "type": "ListGroup",
+                    "id": "tv_lan_hero_sec",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "局域网协同概览",
+                      "subtitle": "由局域网 Android 设备提供原生 JAR / .so 解析算力，切至后台不断连，配对需手机端确认授权"
+                    },
                     "children": [
                       {
-                        "id": "tv_lan_cur_peer_row",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "network",
-                          "iconColor": "teal",
-                          "title": "当前协同节点",
-                          "subtitle": "${state.lanStatus.endpointLabel}",
-                          "trailing": "发现 ${state.lanStatus.peerCount} 台"
-                        }
-                      },
-                      {
-                        "id": "tv_lan_start_srv_row",
-                        "type": "ListRow",
-                        "visibleWhen": {
-                          "value": "${state.lanStatus.isAndroid}",
-                          "eq": true
-                        },
-                        "props": {
-                          "icon": "sensors",
-                          "iconColor": "emerald",
-                          "title": "本机 Android 算力节点",
-                          "subtitle": "已为局域网电脑/TV 提供 JAR/.so 代跑服务（端口 ${state.lanStatus.port}）",
-                          "trailing": "刷新服务"
-                        },
-                        "onClick": [
+                        "id": "tv_lan_status_group",
+                        "type": "ListGroup",
+                        "children": [
                           {
-                            "type": "fetchPipeline",
-                            "pipeline": "startLanRpcServer",
-                            "assignTo": "state.lanSrvRes"
+                            "id": "tv_lan_start_srv_row",
+                            "type": "ListRow",
+                            "visibleWhen": {
+                              "value": "${state.lanStatus.isAndroid}",
+                              "eq": true
+                            },
+                            "props": {
+                              "icon": "live",
+                              "iconColor": "emerald",
+                              "title": "${state.lanStatus.serverStatusTitle}",
+                              "subtitle": "${state.lanStatus.serverSubtitle}",
+                              "trailing": "后台保活中"
+                            },
+                            "onClick": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "startLanRpcServer",
+                                "assignTo": "state.lanSrvRes"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "checkLanRpc",
+                                "assignTo": "state.lanStatus"
+                              },
+                              {
+                                "type": "toast",
+                                "message": "Android 后台保活与协同服务已就绪（端口 ${state.lanStatus.port}）"
+                              }
+                            ]
                           },
                           {
-                            "type": "fetchPipeline",
-                            "pipeline": "checkLanRpc",
-                            "assignTo": "state.lanStatus"
+                            "id": "tv_lan_token_row",
+                            "type": "ListRow",
+                            "visibleWhen": {
+                              "value": "${state.lanStatus.isAndroid}",
+                              "eq": true
+                            },
+                            "props": {
+                              "icon": "badge",
+                              "iconColor": "purple",
+                              "title": "配对授权保护",
+                              "subtitle": "${state.lanStatus.tokenStatusLabel}",
+                              "trailing": "重置授权"
+                            },
+                            "onClick": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "resetLanToken",
+                                "assignTo": "state.lanResetRes"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "checkLanRpc",
+                                "assignTo": "state.lanStatus"
+                              },
+                              {
+                                "type": "toast",
+                                "message": "已重置本机配对令牌，已连接电脑需重新确认配对"
+                              }
+                            ]
                           },
                           {
-                            "type": "toast",
-                            "message": "Android 协同服务已就绪（端口 ${state.lanStatus.port}）"
+                            "id": "tv_lan_cur_peer_row",
+                            "type": "ListRow",
+                            "visibleWhen": {
+                              "value": "${state.lanStatus.isAndroid}",
+                              "neq": true
+                            },
+                            "props": {
+                              "icon": "server",
+                              "iconColor": "teal",
+                              "title": "当前协同节点",
+                              "subtitle": "${state.lanStatus.endpointLabel}",
+                              "trailing": "${state.lanStatus.pairedBadge}"
+                            }
+                          },
+                          {
+                            "id": "tv_lan_unpair_row",
+                            "type": "ListRow",
+                            "visibleWhen": {
+                              "value": "${state.lanStatus.configured}",
+                              "eq": true
+                            },
+                            "props": {
+                              "icon": "swap",
+                              "iconColor": "rose",
+                              "title": "断开当前协同配对",
+                              "subtitle": "解除与远端 Android 设备的算力绑定",
+                              "trailing": "断开"
+                            },
+                            "onClick": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "unpairLanPeer",
+                                "assignTo": "state.lanSaveRes"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "checkLanRpc",
+                                "assignTo": "state.lanStatus"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "detectRuntime",
+                                "params": {
+                                  "envProbe": "${state.envProbe}",
+                                  "lanStatus": "${state.lanStatus}",
+                                  "sources": "${state.sources}"
+                                },
+                                "assignTo": "state.runtimeReport"
+                              },
+                              {
+                                "type": "toast",
+                                "message": "已断开当前协同配对"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -2363,9 +2556,13 @@
                     "id": "tv_lan_peers_sec",
                     "type": "Section",
                     "variant": "minimal-clean",
+                    "visibleWhen": {
+                      "value": "${state.lanStatus.isAndroid}",
+                      "neq": true
+                    },
                     "props": {
                       "title": "局域网 Android 协同设备",
-                      "subtitle": "自动发现同局域网 Android 设备，点击即可配对（仅接收端使用）"
+                      "subtitle": "点击设备发起配对申请，需在手机端弹窗点击确认后方可使用"
                     },
                     "children": [
                       {
@@ -2373,17 +2570,22 @@
                         "type": "DataList",
                         "bind": "${state.lanPeers}",
                         "props": {
-                          "emptyText": "暂未发现局域网 Android 设备，请确保手机与电脑在同一 Wi-Fi 并已打开应用"
+                          "variant": "compact",
+                          "title": "${item.title}",
+                          "subtitle": "${item.subtitle}",
+                          "badge": "${item.badge}",
+                          "trailing": "${item.trailing}",
+                          "emptyText": "暂未发现局域网 Android 设备，请确保手机与电脑在同一 Wi-Fi 并已开启墨海"
                         },
                         "onClick": [
                           {
                             "type": "fetchPipeline",
-                            "pipeline": "saveLanRpcConfig",
+                            "pipeline": "pairLanPeer",
                             "params": {
                               "endpoint": "${item.endpoint}",
-                              "token": ""
+                              "title": "${item.title}"
                             },
-                            "assignTo": "state.lanSaveRes"
+                            "assignTo": "state.lanPairRes"
                           },
                           {
                             "type": "fetchPipeline",
@@ -2402,7 +2604,19 @@
                           },
                           {
                             "type": "toast",
-                            "message": "已配对协同设备：${item.title}"
+                            "when": {
+                              "value": "${state.lanPairRes.ok}",
+                              "eq": true
+                            },
+                            "message": "手机端已确认配对：${item.title}"
+                          },
+                          {
+                            "type": "toast",
+                            "when": {
+                              "value": "${state.lanPairRes.ok}",
+                              "neq": true
+                            },
+                            "message": "${state.lanPairRes.error}"
                           }
                         ]
                       }
@@ -2411,15 +2625,20 @@
                   {
                     "id": "tv_lan_scan_grp",
                     "type": "ListGroup",
+                    "visibleWhen": {
+                      "value": "${state.lanStatus.isAndroid}",
+                      "neq": true
+                    },
                     "children": [
                       {
                         "id": "tv_lan_row_scan",
                         "type": "ListRow",
                         "props": {
-                          "icon": "refresh",
+                          "icon": "radar",
                           "iconColor": "blue",
                           "title": "重新扫描局域网 Android / TV 设备",
-                          "trailing": "扫描"
+                          "subtitle": "向同 Wi-Fi 子网发送协同设备发现探测",
+                          "trailing": "立即扫描"
                         },
                         "onClick": [
                           {

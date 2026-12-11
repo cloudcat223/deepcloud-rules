@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 42,
-  "updatedAt": "2026-12-11T17:34:13.555Z",
+  "updatedAt": "2026-12-11T17:50:26.959Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -349,7 +349,7 @@
       "name": "TVBox 与直播服务",
       "title": "TVBox 与直播服务",
       "author": "DeepCloud Community",
-      "version": "12",
+      "version": "13",
       "category": "tool",
       "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
       "sourceType": "community",
