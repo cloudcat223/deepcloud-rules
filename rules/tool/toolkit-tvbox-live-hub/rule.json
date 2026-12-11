@@ -6,7 +6,7 @@
   "app": {
     "id": "toolkit-tvbox-live-hub",
     "name": "TVBox 与直播服务",
-    "version": 8,
+    "version": 9,
     "entryPage": "home",
     "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
     "author": "DeepCloud Community"
@@ -1822,7 +1822,8 @@
           "endpoint": "",
           "endpointLabel": "未配置",
           "peerCount": 0,
-          "port": 0
+          "port": 0,
+          "isAndroid": false
         },
         "lanPeers": [],
         "envProbe": {
@@ -1894,6 +1895,11 @@
             "lanStatus": "${state.lanStatus}"
           },
           "assignTo": "state.filteredSources"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "startLanRpcServer",
+          "assignTo": "state.lanSrvRes"
         }
       ],
       "root": {
@@ -1997,65 +2003,6 @@
                       "title": "诊断提示",
                       "subtitle": "${state.errorBanner.message}"
                     }
-                  },
-                  {
-                    "id": "tv_home_import_form",
-                    "type": "Form",
-                    "props": {
-                      "submitLabel": "订阅导入"
-                    },
-                    "onSubmit": [
-                      {
-                        "type": "submitForm",
-                        "pipeline": "importSubscription",
-                        "assignTo": "state.lastImport",
-                        "errorTo": "state.errorBanner"
-                      },
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "loadSources",
-                        "assignTo": "state.sources"
-                      },
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "probeSources",
-                        "params": {
-                          "capabilityFilter": "${state.sourceFilter}",
-                          "jarRuntime": "${state.jarRuntime}",
-                          "lanStatus": "${state.lanStatus}"
-                        },
-                        "assignTo": "state.filteredSources"
-                      },
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "loadRepoBookmarks",
-                        "assignTo": "state.repoBookmarks"
-                      },
-                      {
-                        "type": "toast",
-                        "message": "已完成 TVBox / 直播配置解压入库"
-                      }
-                    ],
-                    "children": [
-                      {
-                        "id": "tv_input_sub_url",
-                        "type": "Input",
-                        "props": {
-                          "field": "url",
-                          "label": "单仓 / 多仓 / 直播订阅 URL（兼容 ** Base64 与 2423 AES 加密）",
-                          "placeholder": "https://your-repo.example/tvbox/config.json"
-                        }
-                      },
-                      {
-                        "id": "tv_input_sub_name",
-                        "type": "Input",
-                        "props": {
-                          "field": "customName",
-                          "label": "仓库别名（可选）",
-                          "placeholder": "例如：主力多仓 / 家庭直播"
-                        }
-                      }
-                    ]
                   },
                   {
                     "id": "tv_grp_sources",
@@ -2368,18 +2315,22 @@
                           "iconColor": "teal",
                           "title": "当前协同节点",
                           "subtitle": "${state.lanStatus.endpointLabel}",
-                          "trailing": "${state.lanStatus.peerCount} 台在线"
+                          "trailing": "发现 ${state.lanStatus.peerCount} 台"
                         }
                       },
                       {
                         "id": "tv_lan_start_srv_row",
                         "type": "ListRow",
+                        "visibleWhen": {
+                          "value": "${state.lanStatus.isAndroid}",
+                          "eq": true
+                        },
                         "props": {
                           "icon": "sensors",
                           "iconColor": "emerald",
-                          "title": "本机作为 Android / TV 协同节点",
-                          "subtitle": "手机端点击开启后，电脑端即可扫描并自动转发 JAR 源（端口 ${state.lanStatus.port}）",
-                          "trailing": "开启节点"
+                          "title": "本机 Android 算力节点",
+                          "subtitle": "已为局域网电脑/TV 提供 JAR/.so 代跑服务（端口 ${state.lanStatus.port}）",
+                          "trailing": "刷新服务"
                         },
                         "onClick": [
                           {
@@ -2394,7 +2345,7 @@
                           },
                           {
                             "type": "toast",
-                            "message": "已开启本机局域网协同服务（端口 ${state.lanStatus.port}）"
+                            "message": "Android 协同服务已就绪（端口 ${state.lanStatus.port}）"
                           }
                         ]
                       }
@@ -2405,8 +2356,8 @@
                     "type": "Section",
                     "variant": "minimal-clean",
                     "props": {
-                      "title": "已发现的局域网设备（点击一键配对）",
-                      "subtitle": "复用全局局域网发现通道；若未看到手机，请先点击下方重新扫描"
+                      "title": "局域网 Android 协同设备",
+                      "subtitle": "自动发现同局域网 Android 设备，点击即可配对（仅接收端使用）"
                     },
                     "children": [
                       {
@@ -2414,7 +2365,7 @@
                         "type": "DataList",
                         "bind": "${state.lanPeers}",
                         "props": {
-                          "emptyText": "暂未发现局域网设备，请确保手机与电脑在同一局域网并开启协同"
+                          "emptyText": "暂未发现局域网 Android 设备，请确保手机与电脑在同一 Wi-Fi 并已打开应用"
                         },
                         "itemTap": [
                           {
@@ -2476,82 +2427,6 @@
                           {
                             "type": "toast",
                             "message": "已完成局域网设备扫描"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "tv_lan_cfg_form",
-                    "type": "Form",
-                    "props": {
-                      "submitLabel": "保存协同节点地址"
-                    },
-                    "onSubmit": [
-                      {
-                        "type": "submitForm",
-                        "pipeline": "saveLanRpcConfig",
-                        "assignTo": "state.lanSaveRes",
-                        "errorTo": "state.errorBanner"
-                      },
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "checkLanRpc",
-                        "assignTo": "state.lanStatus"
-                      },
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "detectRuntime",
-                        "params": {
-                          "envProbe": "${state.envProbe}",
-                          "lanStatus": "${state.lanStatus}",
-                          "sources": "${state.sources}"
-                        },
-                        "assignTo": "state.runtimeReport"
-                      },
-                      {
-                        "type": "toast",
-                        "message": "已更新 lanRpc 局域网协同节点"
-                      }
-                    ],
-                    "children": [
-                      {
-                        "id": "tv_lan_input_ep",
-                        "type": "Input",
-                        "props": {
-                          "field": "endpoint",
-                          "label": "安卓 / TV 节点局域网 RPC 地址",
-                          "placeholder": "http://lan-peer.example:19896"
-                        }
-                      },
-                      {
-                        "id": "tv_lan_input_tok",
-                        "type": "Input",
-                        "props": {
-                          "field": "token",
-                          "label": "配对密钥 Token（可选）",
-                          "placeholder": "保持与对端设置一致"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "tv_lan_row_host",
-                    "type": "ListGroup",
-                    "children": [
-                      {
-                        "id": "tv_lan_row_remote_spider",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "network",
-                          "iconColor": "teal",
-                          "title": "打开宿主 RemoteSpider 发现与一键配对面板",
-                          "trailing": "打开"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "toolkitConfigRemoteSpider"
                           }
                         ]
                       }
