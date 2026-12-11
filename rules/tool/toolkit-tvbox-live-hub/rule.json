@@ -6,7 +6,7 @@
   "app": {
     "id": "toolkit-tvbox-live-hub",
     "name": "TVBox 与直播服务",
-    "version": 6,
+    "version": 7,
     "entryPage": "home",
     "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
     "author": "DeepCloud Community"
@@ -27,6 +27,35 @@
         "pipeline": "search",
         "description": "TVBox (CMS / JS / Python / Jar / LAN协同) 与 M3U/TXT 直播频道检索",
         "priority": 80
+      }
+    ],
+    "resourceImporters": [
+      {
+        "id": "tvbox_subscription",
+        "section": "影视源与网盘",
+        "title": "TVBox 影视源",
+        "subtitle": "单仓/多仓 JSON 或 CMS 接口地址（jar 站点仅手机端支持）",
+        "icon": "layers",
+        "color": "#2563EB",
+        "target": "toolkitConfigTvBox"
+      },
+      {
+        "id": "tvbox_live",
+        "section": "影视源与网盘",
+        "title": "直播频道",
+        "subtitle": "M3U / TXT 直播列表地址",
+        "icon": "sensors",
+        "color": "#F59E0B",
+        "target": "toolkitConfigLive"
+      },
+      {
+        "id": "tvbox_zip",
+        "section": "从本地导入",
+        "title": "从 ZIP 本地包导入",
+        "subtitle": "带 jar / py 附件的 TVBox 本地包",
+        "icon": "folder_zip",
+        "color": "#6B7280",
+        "target": "toolkitImportZip"
       }
     ]
   },
@@ -79,6 +108,9 @@
       },
       "checkLanRpc": {
         "description": "探测局域网 lanRpc 协同节点连接与服务端状态"
+      },
+      "discoverLanPeers": {
+        "description": "扫描同局域网在线 Android / TV 协同设备"
       }
     }
   },
@@ -120,7 +152,7 @@
       "code": "var j = input; if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { j = {}; } } if (!j || typeof j !== 'object') j = {}; var ver = String(j.version || j.tag || '未知'); var files = j.files && typeof j.files === 'object' ? Object.keys(j.files).length : 0; return { ok: Boolean(j.version || files > 0), version: ver, files: j.files || {}, summary: j.version ? ('Manifest v' + ver + '（' + files + ' 项依赖包）') : '离线或未返回 manifest.json（将使用默认文件名直连）' };"
     },
     "composeRuntimeReport": {
-      "code": "var rt = (input && input.supported !== undefined) ? input : ((params && params.jarRuntime) || {}); var deps = (params && params.envProbe) || {}; var lan = (params && params.lanStatus) || {}; var srcs = Array.isArray(params && params.sources) ? params.sources : []; var depItems = Array.isArray(deps.items) ? deps.items : []; var readyDeps = depItems.filter(function(d){ return d && d.ready === true; }).length; var plat = String(rt.platform || 'unknown'); var jarReady = Boolean(rt.supported); var lanReady = Boolean(lan.endpoint || lan.running); var dims = [ { title: '1. 字节码沙箱', subtitle: jarReady ? ('平台 ' + plat + ' · Dex/JVM 原生运行') : ('平台 ' + plat + ' · 不支持本地 Jar 反射'), url: plat, ready: jarReady, sizeText: jarReady ? '原生可用' : '不可用', badge: jarReady ? '已就绪' : '需协同' }, { title: '2. 外部依赖包缓存', subtitle: depItems.length > 0 ? ('已配置 ' + depItems.length + ' 项（' + readyDeps + ' 项已缓存）') : '尚未下载 tvbox-runtime-deps 依赖包', url: 'tvbox_env_deps', ready: readyDeps > 0, sizeText: readyDeps > 0 ? (readyDeps + '/' + depItems.length) : '0 缓存', badge: readyDeps > 0 ? '已缓存' : '待安装' }, { title: '3. 脚本引擎 (JS / Python)', subtitle: '宿主 QuickJS / NeutralJsEvalBridge 与 Python 运行时协同通道', url: 'script://runtime', ready: true, sizeText: 'JS+PY', badge: '已就绪' }, { title: '4. lanRpc 局域网协同节点', subtitle: lan.endpoint ? ('远端代跑节点：' + lan.endpoint) : (lan.running ? ('本机监听端口 ' + lan.port) : '未绑定局域网协同节点'), url: String(lan.endpoint || ''), ready: lanReady, sizeText: lan.running ? (':' + lan.port) : '未连接', badge: lanReady ? '已连接' : '未配置' } ]; return { overallStatus: (jarReady && readyDeps > 0) ? '全能本地模式' : (lanReady ? 'LAN 混合协同模式' : '轻量 CMS / JS 模式'), sourceCount: srcs.length, summaryBadge: jarReady ? (readyDeps > 0 ? '全维就绪' : '缺依赖包') : (lanReady ? '协同就绪' : '需环境配置'), items: dims };"
+      "code": "var rt = (input && input.supported !== undefined) ? input : ((params && params.jarRuntime) || {}); var deps = (params && params.envProbe) || {}; var lan = (params && params.lanStatus) || {}; var srcs = Array.isArray(params && params.sources) ? params.sources : []; var depItems = Array.isArray(deps.items) ? deps.items : []; var readyDeps = depItems.filter(function(d){ return d && d.ready === true; }).length; var plat = String(rt.platform || 'unknown'); var jarReady = Boolean(rt.supported); var lanReady = Boolean(lan.endpoint || lan.running); var dims = [ { title: '1. 字节码沙箱', subtitle: jarReady ? ('平台 ' + plat + ' · Dex/JVM 原生运行') : ('平台 ' + plat + ' · 不支持本地 Jar 反射'), url: plat, ready: jarReady, sizeText: jarReady ? '原生可用' : '不可用', badge: jarReady ? '已就绪' : '需协同' }, { title: '2. 外部依赖包缓存', subtitle: depItems.length > 0 ? ('已配置 ' + depItems.length + ' 项（' + readyDeps + ' 项已缓存）') : '尚未下载 tvbox-runtime-deps 依赖包', url: 'tvbox_env_deps', ready: readyDeps > 0, sizeText: readyDeps > 0 ? (readyDeps + '/' + depItems.length) : '0 缓存', badge: readyDeps > 0 ? '已缓存' : '待安装' }, { title: '3. 脚本引擎 (JS / Python)', subtitle: '宿主 QuickJS / NeutralJsEvalBridge 与 Python 运行时协同通道', url: 'script://runtime', ready: true, sizeText: 'JS+PY', badge: '已就绪' }, { title: '4. lanRpc 局域网协同节点', subtitle: lan.endpoint ? ('远端代跑节点：' + lan.endpoint) : (lan.running ? ('本机监听端口 ' + lan.port) : '未绑定局域网协同节点'), url: String(lan.endpoint || ''), ready: lanReady, sizeText: lan.running ? (':' + lan.port) : '未连接', badge: lanReady ? '已连接' : '未配置' } ]; return { overallStatus: (jarReady && readyDeps > 0) ? '全能本地模式' : (lanReady ? 'LAN 混合协同模式' : '轻量 CMS / JS 模式'), sourceCount: srcs.length, summaryBadge: jarReady ? (readyDeps > 0 ? '全维就绪' : '轻量就绪') : (lanReady ? '协同就绪' : '需环境配置'), items: dims, bytecodeReflect: dims[0], externalDeps: dims[1], scriptEngines: dims[2], lanRpc: dims[3] };"
     },
     "filterAndProbeSources": {
       "code": "var list = Array.isArray(input) ? input : ((input && Array.isArray(input.items)) ? input.items : []); var filterTag = String((params && params.capabilityFilter) || 'all'); var rt = (params && params.jarRuntime) || {}; var lan = (params && params.lanStatus) || {}; var jarReady = Boolean(rt.supported); var lanReady = Boolean(lan.endpoint || lan.running); var out = []; for (var i = 0; i < list.length; i++) { var s = list[i]; if (!s || typeof s !== 'object') continue; var k = String(s.kind || ''); if (k === 'tvbox_env_deps' || k === 'tvbox_repo_bookmarks' || k === 'tvbox_parses') continue; var tag = String(s.capabilityTag || (k === 'live_playlist' ? 'live' : (k === 'tvbox_js' ? 'js' : (k === 'tvbox_py' ? 'py' : (k === 'tvbox_jar' ? 'jar' : 'cms'))))); if (filterTag !== 'all' && tag !== filterTag) continue; var statusText = '可执行'; if (tag === 'lan_only') statusText = lanReady ? 'LAN 协同可执行' : '需 lanRpc 协同'; else if (tag === 'jar') statusText = jarReady ? '本地可执行' : (lanReady ? 'LAN 代跑' : '需外部依赖/协同'); out.push({ id: s.id || '', title: s.title || s.name || s.id || '未命名源', subtitle: (s.group ? ('[' + s.group + '] ') : '') + String(s.baseUrl || ''), badge: tag.toUpperCase(), trailing: statusText, capabilityTag: tag, kind: k, baseUrl: s.baseUrl || '' }); } return out;"
@@ -191,7 +223,86 @@
           },
           "items": "${response.data.items}"
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "customName": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "isLiveOnly": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "outputContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "supported": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "loggedIn": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
     },
     "resolveJarCategoryFallback": {
       "steps": [
@@ -393,7 +504,117 @@
             "step": "${params.step}"
           }
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "type": "object"
+          },
+          "stage": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "step": {
+            "type": "object"
+          }
+        }
+      },
+      "outputContract": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "ready": {
+                  "type": "boolean"
+                },
+                "supported": {
+                  "type": "boolean"
+                },
+                "ok": {
+                  "type": "boolean"
+                },
+                "configured": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "loggedIn": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "token": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "playlists": {
+                "type": "array"
+              }
+            }
+          },
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "resolveJsCategoryFallback": {
       "steps": [
@@ -522,7 +743,117 @@
             "step": "${params.step}"
           }
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "type": "object"
+          },
+          "stage": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "step": {
+            "type": "object"
+          }
+        }
+      },
+      "outputContract": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "ready": {
+                  "type": "boolean"
+                },
+                "supported": {
+                  "type": "boolean"
+                },
+                "ok": {
+                  "type": "boolean"
+                },
+                "configured": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "loggedIn": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "token": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "playlists": {
+                "type": "array"
+              }
+            }
+          },
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "resolveCatalogStage": {
       "steps": [
@@ -554,7 +885,117 @@
             "step": "${params.step}"
           }
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "type": "object"
+          },
+          "stage": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "step": {
+            "type": "object"
+          }
+        }
+      },
+      "outputContract": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "ready": {
+                  "type": "boolean"
+                },
+                "supported": {
+                  "type": "boolean"
+                },
+                "ok": {
+                  "type": "boolean"
+                },
+                "configured": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "loggedIn": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "token": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "playlists": {
+                "type": "array"
+              }
+            }
+          },
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "loadSources": {
       "steps": [
@@ -583,7 +1024,79 @@
             "lanStatus": "${params.lanStatus}"
           }
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "capabilityFilter": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "jarRuntime": {
+            "type": "object"
+          },
+          "lanStatus": {
+            "type": "object"
+          }
+        }
+      },
+      "outputContract": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "title": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "ready": {
+              "type": "boolean"
+            },
+            "supported": {
+              "type": "boolean"
+            },
+            "ok": {
+              "type": "boolean"
+            },
+            "configured": {
+              "type": "boolean"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "loggedIn": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "token": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
     },
     "loadRepoBookmarks": {
       "steps": [
@@ -607,7 +1120,12 @@
           "stage": "categories",
           "sourceId": "${state.activeSourceId}"
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": "CategoryItem[]"
     },
     "fetchHome": {
       "steps": [
@@ -619,7 +1137,12 @@
           "category": "${state.category}",
           "page": "${state.page}"
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": "MediaItem[]"
     },
     "search": {
       "steps": [
@@ -631,7 +1154,35 @@
           "keyword": "${params.keyword}",
           "page": "${params.page}"
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "keyword": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "page": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "outputContract": "MediaItem[]"
     },
     "fetchDetail": {
       "steps": [
@@ -645,7 +1196,25 @@
           "cover": "${route.cover}",
           "detailUrl": "${route.detailUrl}"
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "playlists": {
+            "type": "array"
+          }
+        }
+      }
     },
     "runPythonMethod": {
       "steps": [
@@ -659,7 +1228,40 @@
           "extend": "${params.ext}",
           "vaultNamespace": "netdisk"
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "pyPath": {
+            "type": "string",
+            "minLength": 1
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "args": {
+            "type": "array"
+          },
+          "ext": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "pyPath",
+          "method"
+        ]
+      },
+      "outputEnvelope": {
+        "runtime": "python",
+        "operation": "runPythonMethod"
+      },
+      "outputContract": "RuntimeInvocationResult"
     },
     "probePythonSpider": {
       "steps": [
@@ -671,7 +1273,78 @@
           "extend": "${params.ext}",
           "vaultNamespace": "netdisk"
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "pyPath": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "ext": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "outputContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "supported": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "loggedIn": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
     },
     "pythonDetail": {
       "steps": [
@@ -706,7 +1379,45 @@
           "episodeDelimiter": "#",
           "kvDelimiter": "$"
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "pyPath": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "args": {
+            "type": "array"
+          },
+          "ext": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "outputContract": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "playlists": {
+            "type": "array"
+          }
+        }
+      }
     },
     "pythonPlay": {
       "steps": [
@@ -729,7 +1440,51 @@
           },
           "fallback": "${response.data}"
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "pyPath": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "args": {
+            "type": "array"
+          },
+          "ext": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "outputContract": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
     },
     "checkJarRuntime": {
       "steps": [
@@ -738,7 +1493,61 @@
           "target": "bytecodeReflect",
           "action": "checkSupport"
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "supported": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "loggedIn": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
     },
     "checkLanRpc": {
       "steps": [
@@ -753,7 +1562,61 @@
             "hasToken": false
           }
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "supported": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "loggedIn": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
     },
     "saveLanRpcConfig": {
       "steps": [
@@ -766,6 +1629,17 @@
           "fallback": {
             "saved": false
           }
+        }
+      ]
+    },
+    "discoverLanPeers": {
+      "cachePolicy": "network-only",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "lanRpc",
+          "action": "discoverPeers",
+          "fallback": []
         }
       ]
     },
@@ -807,7 +1681,22 @@
             "sources": "${params.sources}"
           }
         }
-      ]
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "envProbe": {
+            "type": "object"
+          },
+          "lanStatus": {
+            "type": "object"
+          },
+          "sources": {
+            "type": "array"
+          }
+        }
+      },
+      "outputContract": "RuntimeCapabilityReport"
     },
     "probeEnvDeps": {
       "steps": [
@@ -917,8 +1806,11 @@
         "lanStatus": {
           "running": false,
           "endpoint": "",
+          "endpointLabel": "未配置",
+          "peerCount": 0,
           "port": 0
         },
+        "lanPeers": [],
         "envProbe": {
           "items": []
         },
@@ -951,6 +1843,11 @@
               "type": "fetchPipeline",
               "pipeline": "checkLanRpc",
               "assignTo": "state.lanStatus"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "discoverLanPeers",
+              "assignTo": "state.lanPeers"
             },
             {
               "type": "fetchPipeline",
@@ -1048,8 +1945,8 @@
                     "type": "Section",
                     "variant": "capsule-pill",
                     "props": {
-                      "title": "运行模式与生态总览",
-                      "subtitle": "零宿主内置设计：规则订阅、JAR/SO 依赖与节点均由本地声明式调度"
+                      "title": "运行状态总览",
+                      "subtitle": "协同节点：${state.lanStatus.endpointLabel}"
                     },
                     "children": [
                       {
@@ -1057,7 +1954,7 @@
                         "type": "SplitRow",
                         "props": {
                           "title": "${state.runtimeReport.overallStatus}",
-                          "subtitle": "本地字节码平台：${state.jarRuntime.platform} · 已接入来源：${state.sources.length} 条"
+                          "subtitle": "平台：${state.jarRuntime.platform} · 已接入 ${state.sources.length} 源 · 局域网可协同 ${state.lanStatus.peerCount} 台"
                         },
                         "children": [
                           {
@@ -1215,6 +2112,24 @@
                         ]
                       },
                       {
+                        "id": "tv_row_lan_jump",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "network",
+                          "iconColor": "teal",
+                          "title": "局域网 Android 协同与设备发现",
+                          "trailing": "发现 ${state.lanStatus.peerCount} 台"
+                        },
+                        "onClick": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "activeView": "lan"
+                            }
+                          }
+                        ]
+                      },
+                      {
                         "id": "tv_row_env",
                         "type": "ListRow",
                         "props": {
@@ -1253,13 +2168,34 @@
                     "props": {
                       "activeValue": "${state.sourceFilter}",
                       "options": [
-                        { "label": "全部", "value": "all" },
-                        { "label": "CMS", "value": "cms" },
-                        { "label": "JS", "value": "js" },
-                        { "label": "Python", "value": "py" },
-                        { "label": "JAR", "value": "jar" },
-                        { "label": "直播", "value": "live" },
-                        { "label": "仅LAN协同", "value": "lan_only" }
+                        {
+                          "label": "全部",
+                          "value": "all"
+                        },
+                        {
+                          "label": "CMS",
+                          "value": "cms"
+                        },
+                        {
+                          "label": "JS",
+                          "value": "js"
+                        },
+                        {
+                          "label": "Python",
+                          "value": "py"
+                        },
+                        {
+                          "label": "JAR",
+                          "value": "jar"
+                        },
+                        {
+                          "label": "直播",
+                          "value": "live"
+                        },
+                        {
+                          "label": "仅LAN协同",
+                          "value": "lan_only"
+                        }
                       ]
                     },
                     "onChange": [
@@ -1435,9 +2371,18 @@
                       "label": "依赖下载镜像",
                       "activeValue": "${state.mirror}",
                       "options": [
-                        { "label": "jsDelivr CDN", "value": "jsdelivr" },
-                        { "label": "GitHub Raw", "value": "ghraw" },
-                        { "label": "自定义镜像", "value": "custom" }
+                        {
+                          "label": "jsDelivr CDN",
+                          "value": "jsdelivr"
+                        },
+                        {
+                          "label": "GitHub Raw",
+                          "value": "ghraw"
+                        },
+                        {
+                          "label": "自定义镜像",
+                          "value": "custom"
+                        }
                       ]
                     },
                     "onChange": [
@@ -1546,9 +2491,21 @@
                           {
                             "type": "parallel",
                             "actions": [
-                              { "type": "fetchPipeline", "pipeline": "checkJarRuntime", "assignTo": "state.jarRuntime" },
-                              { "type": "fetchPipeline", "pipeline": "probeEnvDeps", "assignTo": "state.envProbe" },
-                              { "type": "fetchPipeline", "pipeline": "checkLanRpc", "assignTo": "state.lanStatus" }
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "checkJarRuntime",
+                                "assignTo": "state.jarRuntime"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "probeEnvDeps",
+                                "assignTo": "state.envProbe"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "checkLanRpc",
+                                "assignTo": "state.lanStatus"
+                              }
                             ]
                           },
                           {
@@ -1630,15 +2587,15 @@
                     "type": "Section",
                     "variant": "capsule-pill",
                     "props": {
-                      "title": "纯血鸿蒙 / PC .so 异构节点协同 (lanRpc)",
-                      "subtitle": "当本机无 Dalvik/DEX 或遇到 ARM .so 加壳 JAR 源时，自动透明转发至同局域网安卓/TV 节点执行"
+                      "title": "局域网 Android / TV 协同 (lanRpc)",
+                      "subtitle": "1. 手机与电脑连同一 Wi-Fi；2. 安卓端开启本页「作为局域网协同节点」或系统「局域网协同」；3. 下方点击扫描到的手机即可一键配对，遇 JAR/.so 源自动代跑"
                     },
                     "children": [
                       {
                         "id": "tv_lan_split_status",
                         "type": "SplitRow",
                         "props": {
-                          "title": "当前协同节点：${state.lanStatus.endpoint}",
+                          "title": "当前协同：${state.lanStatus.endpointLabel}",
                           "subtitle": "本机协同服务端口：${state.lanStatus.port}"
                         },
                         "children": [
@@ -1649,6 +2606,87 @@
                               "text": "${state.runtimeReport.summaryBadge}",
                               "tone": "info"
                             }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tv_lan_peers_sec",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "已发现的局域网设备（点击一键配对）",
+                      "subtitle": "复用全局局域网发现通道；若未看到手机，请先点击下方重新扫描"
+                    },
+                    "children": [
+                      {
+                        "id": "tv_lan_peers_list",
+                        "type": "DataList",
+                        "bind": "${state.lanPeers}",
+                        "props": {
+                          "emptyText": "暂未发现局域网设备，请确保手机与电脑在同一局域网并开启协同"
+                        },
+                        "itemTap": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "saveLanRpcConfig",
+                            "params": {
+                              "endpoint": "${item.endpoint}",
+                              "token": ""
+                            },
+                            "assignTo": "state.lanSaveRes"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "checkLanRpc",
+                            "assignTo": "state.lanStatus"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "detectRuntime",
+                            "params": {
+                              "envProbe": "${state.envProbe}",
+                              "lanStatus": "${state.lanStatus}",
+                              "sources": "${state.sources}"
+                            },
+                            "assignTo": "state.runtimeReport"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已配对协同设备：${item.title}"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tv_lan_scan_grp",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "tv_lan_row_scan",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "refresh",
+                          "iconColor": "blue",
+                          "title": "重新扫描局域网 Android / TV 设备",
+                          "trailing": "扫描"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "discoverLanPeers",
+                            "assignTo": "state.lanPeers"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "checkLanRpc",
+                            "assignTo": "state.lanStatus"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已完成局域网设备扫描"
                           }
                         ]
                       }

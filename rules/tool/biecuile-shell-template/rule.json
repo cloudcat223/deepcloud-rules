@@ -2686,54 +2686,6 @@
                         ]
                       },
                       {
-                        "id": "set_row_tv",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "tv",
-                          "iconColor": "emerald",
-                          "title": "TV友好功能",
-                          "subtitle": "扫码输入、扫码控制、同步配置、网页端"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "sync"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "set_row_import",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "link",
-                          "iconColor": "amber",
-                          "title": "推送识别",
-                          "subtitle": "打开分享、剪贴板或其他设备推来的链接"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "importDialog"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "set_row_drawer",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "swap",
-                          "iconColor": "rose",
-                          "title": "切换墨海规则与网盘源",
-                          "subtitle": "呼出负一屏切换其他小程序或规则源"
-                        },
-                        "onClick": [
-                          {
-                            "type": "openHost",
-                            "target": "ruleDrawer"
-                          }
-                        ]
-                      },
-                      {
                         "id": "set_row_netdisk_app",
                         "type": "ListRow",
                         "props": {

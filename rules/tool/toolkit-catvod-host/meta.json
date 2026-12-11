@@ -4,7 +4,7 @@
   "title": "猫源运行服务",
   "category": "tool",
   "engine": "deep-dsl-v1",
-  "version": 2,
+  "version": 3,
   "author": "DeepCloud Community",
   "description": "提供 CatVod 猫源导入运行和片源播放解析能力",
   "tags": [
@@ -14,5 +14,5 @@
     "工具包",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-04"
+  "updatedAt": "2026-12-11"
 }

@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 42,
-  "updatedAt": "2026-12-11T09:30:26.658Z",
+  "updatedAt": "2026-12-11T15:34:35.295Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -179,7 +179,7 @@
       "name": "猫源运行服务",
       "title": "猫源运行服务",
       "author": "DeepCloud Community",
-      "version": "2",
+      "version": "3",
       "category": "tool",
       "description": "提供 CatVod 猫源导入运行和片源播放解析能力",
       "sourceType": "community",
@@ -190,7 +190,7 @@
         "stream-resolver"
       ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-catvod-host/rule.json",
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-11",
       "installStatus": "available"
     },
     {
@@ -349,7 +349,7 @@
       "name": "TVBox 与直播服务",
       "title": "TVBox 与直播服务",
       "author": "DeepCloud Community",
-      "version": "6",
+      "version": "7",
       "category": "tool",
       "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
       "sourceType": "community",
