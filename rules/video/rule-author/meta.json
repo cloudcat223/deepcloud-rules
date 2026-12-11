@@ -1,9 +1,9 @@
 {
   "title": "闪剧",
   "author": "爱妃",
-  "version": "1",
+  "version": "2",
   "category": "video",
-  "description": "首次提交",
-  "updatedAt": "2026-12-02",
+  "description": "更新规则分组并递增版本",
+  "updatedAt": "2026-12-11",
   "contributor": "兵临城下"
 }

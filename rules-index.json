@@ -618,13 +618,13 @@
       "name": "闪剧",
       "title": "闪剧",
       "author": "爱妃",
-      "version": "1",
+      "version": "2",
       "category": "video",
-      "description": "首次提交",
+      "description": "更新规则分组并递增版本",
       "sourceType": "community",
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-author/rule.json",
-      "updatedAt": "2026-12-02",
+      "updatedAt": "2026-12-11",
       "installStatus": "available"
     },
     {
