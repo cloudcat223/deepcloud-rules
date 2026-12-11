@@ -6,7 +6,7 @@
   "app": {
     "id": "toolkit-tvbox-live-hub",
     "name": "TVBox 与直播服务",
-    "version": 13,
+    "version": 14,
     "entryPage": "home",
     "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
     "author": "DeepCloud Community"
@@ -2195,31 +2195,13 @@
                           "icon": "network",
                           "iconColor": "teal",
                           "title": "局域网 Android 协同与设备发现",
-                          "trailing": "发现 ${state.lanStatus.peerCount} 台"
+                          "trailing": "已发现 ${state.lanPeers.length} 台"
                         },
                         "onClick": [
                           {
                             "type": "setState",
                             "patch": {
                               "activeView": "lan"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "tv_row_env",
-                        "type": "ListRow",
-                        "props": {
-                          "icon": "settings",
-                          "iconColor": "emerald",
-                          "title": "四维体检与 Mowen559/lib 镜像",
-                          "trailing": "检测 / 安装"
-                        },
-                        "onClick": [
-                          {
-                            "type": "setState",
-                            "patch": {
-                              "activeView": "env"
                             }
                           }
                         ]
