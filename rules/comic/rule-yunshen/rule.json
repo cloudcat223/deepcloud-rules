@@ -5,7 +5,7 @@
   "app": {
     "id": "rule-yunshen",
     "name": "云深",
-    "version": 199,
+    "version": 200,
     "entryPage": "home",
     "author": "小棉袄🌞&@LoyDgIk",
     "description": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + Quark.简协议接力 + openHikerPage兼容老规则兜底"
@@ -60,9 +60,9 @@
       "code": "if (input && !Array.isArray(input) && typeof input === 'object' && ('url' in input || 'error' in input)) {\n  const u = String(input.url || '');\n  return { ...input, url: u, error: u ? String(input.error || '') : String(input.error || '未能解析播放直链，请确认对应网盘账号已登录') };\n}\nconst rows = Array.isArray(input) ? input : [];\nconst first = rows[0] || {};\nconst ex = (first && typeof first.extra === 'object') ? first.extra : {};\nconst url = String(first.url || '');\nreturn {\n  url,\n  headers: ex.headers || {},\n  error: url ? String(ex.error || '') : String(ex.error || '未能解析播放直链，请确认对应网盘账号已登录')\n};"
     },
     "unwrapQuarkEpisodes": {
-      "description": "将 Quark.简 递归扫描输出规范化为 DetailPayload（若已是 DetailPayload 则直接透传）",
+      "description": "将网盘递归扫描输出规范化为 DetailPayload（即使 0 集也保留片名与摘要）",
       "returns": "DetailPayload",
-      "code": "if (input && !Array.isArray(input) && typeof input === 'object' && Array.isArray(input.playlists) && input.playlists.length > 0) return input;\nconst rows = Array.isArray(input) ? input : [];\nconst first = rows[0] || {};\nconst ex = (first && typeof first.extra === 'object') ? first.extra : {};\nreturn {\n  title: String(ex.title || '网盘剧集'),\n  summary: String(ex.summary || ''),\n  playlists: Array.isArray(ex.playlists) ? ex.playlists : []\n};"
+      "code": "if (input && !Array.isArray(input) && typeof input === 'object' && ('playlists' in input || 'summary' in input || 'error' in input)) {\n  return {\n    title: String(input.title || '网盘剧集'),\n    summary: String(input.summary || input.error || ''),\n    playlists: Array.isArray(input.playlists) ? input.playlists : [],\n    ...(input.error ? { error: String(input.error) } : {})\n  };\n}\nconst rows = Array.isArray(input) ? input : [];\nconst first = rows[0] || {};\nconst ex = (first && typeof first.extra === 'object') ? first.extra : {};\nreturn {\n  title: String(ex.title || '网盘剧集'),\n  summary: String(ex.summary || ''),\n  playlists: Array.isArray(ex.playlists) ? ex.playlists : []\n};"
     }
   },
   "pipelines": {
@@ -217,7 +217,7 @@
       ]
     },
     "fetchShareDir": {
-      "description": "只向 netdisk-provider（如 Quark.简）请求当前目录 ShareEntry[] 纯数据，在云深自有页面内渲染",
+      "description": "通用获取网盘分享目录 ShareEntry[]：优先 netdisk-provider，缺失时直调宿主通用 netdiskAccounts 引擎，再兜底历史规则",
       "outputContract": "ShareEntry[]",
       "steps": [
         {
@@ -233,6 +233,18 @@
             "sort": "${state.sort}"
           },
           "fallback": []
+        },
+        {
+          "op": "hostQuery",
+          "whenEmpty": true,
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "listShareDir",
+          "url": "${route.url}",
+          "passcode": "${route.pwd}",
+          "folderId": "${route.folderId}",
+          "stoken": "${route.stoken}",
+          "sort": "${state.sort}"
         },
         {
           "op": "callHikerRule",
@@ -261,7 +273,7 @@
       ]
     },
     "fetchEpisodes": {
-      "description": "只向 netdisk-provider（如 Quark.简）请求自动清洗后的剧集 DetailPayload 纯数据，在云深自有页面内渲染",
+      "description": "通用清洗网盘剧集 DetailPayload：优先 netdisk-provider，缺失时直调宿主通用 netdiskAccounts 引擎，再兜底历史规则",
       "outputContract": "DetailPayload",
       "steps": [
         {
@@ -275,6 +287,16 @@
             "title": "${route.title}"
           },
           "fallback": []
+        },
+        {
+          "op": "hostQuery",
+          "whenEmpty": true,
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "flattenEpisodes",
+          "url": "${route.url}",
+          "passcode": "${route.pwd}",
+          "title": "${route.title}"
         },
         {
           "op": "callHikerRule",
@@ -319,7 +341,7 @@
       ]
     },
     "resolveShareFilePlay": {
-      "description": "只向 netdisk-provider（如 Quark.简）请求指定文件 fid 的播放直链 PlayResult 纯数据",
+      "description": "通用解析网盘指定文件 fid 播放直链 PlayResult：优先 netdisk-provider，缺失时直调宿主通用 netdiskAccounts 引擎，再兜底历史规则",
       "outputContract": "PlayResult",
       "steps": [
         {
@@ -332,9 +354,33 @@
             "fid": "${params.fid}",
             "shareFidToken": "${params.shareFidToken}",
             "stoken": "${params.stoken}",
+            "pdirFid": "${params.pdirFid}",
             "pwd": "${params.pwd}"
           },
           "fallback": {}
+        },
+        {
+          "op": "hostQuery",
+          "whenEmpty": true,
+          "when": { "value": "${params.provider}", "regex": "^(?!quark$|uc$).+" },
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "resolveShare",
+          "url": "${params.url}",
+          "passcode": "${params.pwd}"
+        },
+        {
+          "op": "hostQuery",
+          "whenEmpty": true,
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "resolveFilePlay",
+          "url": "${params.url}",
+          "fid": "${params.fid}",
+          "shareFidToken": "${params.shareFidToken}",
+          "stoken": "${params.stoken}",
+          "pdirFid": "${params.pdirFid}",
+          "passcode": "${params.pwd}"
         },
         {
           "op": "callHikerRule",
@@ -384,7 +430,7 @@
           "when": { "value": "${state.tmdbCfg.configured}", "eq": true },
           "patch": {
             "autoFlatten": "true",
-            "modeLabel": "自动清洗剧集"
+            "modeLabel": "自动清洗"
           }
         },
         { "type": "fetchPipeline", "pipeline": "fetchHome", "assignTo": "state.items" }
@@ -395,104 +441,119 @@
         "props": { "title": "云深" },
         "children": [
           {
-            "id": "quick-actions-row",
-            "type": "Row",
-            "props": { "gap": 12 },
+            "id": "home-toolbar-box",
+            "type": "Box",
             "children": [
               {
-                "id": "btn-mode",
-                "type": "ActionButton",
-                "props": { "label": "模式: ${state.modeLabel}", "icon": "search" },
-                "onClick": [
+                "id": "quick-actions-row",
+                "type": "Row",
+                "props": { "gap": 6 },
+                "children": [
                   {
-                    "type": "openModal",
-                    "mode": "select",
-                    "title": "选择网盘解析模式",
-                    "options": [
-                      { "label": "自动清洗剧集 (免手选链/目录)", "value": "true", "badge": "推荐" },
-                      { "label": "目录浏览 (选链进 Quark.简)", "value": "false", "badge": "经典" }
-                    ],
-                    "onSelect": [
-                      {
-                        "type": "setState",
-                        "patch": {
-                          "autoFlatten": "${event.value}",
-                          "modeLabel": "${event.label}"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "btn-my-drive",
-                "type": "ActionButton",
-                "props": { "label": "我的网盘", "icon": "cloud" },
-                "onClick": [
-                  {
-                    "type": "navigate",
-                    "app": "toolkit-netdisk-accounts",
-                    "page": "home",
-                    "fallback": [
-                      { "type": "toast", "message": "请先安装「网盘服务」工具包" }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "btn-settings",
-                "type": "ActionButton",
-                "props": { "label": "云深设置", "icon": "settings" },
-                "onClick": [
-                  {
-                    "type": "openModal",
-                    "mode": "select",
-                    "title": "云深设置",
-                    "options": [
-                      { "label": "模式：自动清洗全部剧集", "value": "auto_flatten" },
-                      { "label": "模式：经典目录递归浏览", "value": "dir_browse" },
-                      { "label": "登录网盘账号（夸克/阿里/UC）", "value": "open_accounts" },
-                      { "label": "规则管理（启用/置顶/删除搜源）", "value": "rule_manager" },
-                      { "label": "导入外部搜源规则（JSON）", "value": "import_rules" }
-                    ],
-                    "onSelect": [
-                      {
-                        "type": "setState",
-                        "when": { "value": "${event.value}", "eq": "auto_flatten" },
-                        "patch": { "autoFlatten": "true", "modeLabel": "自动清洗剧集" }
-                      },
-                      {
-                        "type": "setState",
-                        "when": { "value": "${event.value}", "eq": "dir_browse" },
-                        "patch": { "autoFlatten": "false", "modeLabel": "目录浏览" }
-                      },
-                      {
-                        "type": "navigate",
-                        "when": { "value": "${event.value}", "eq": "open_accounts" },
-                        "app": "toolkit-netdisk-accounts",
-                        "page": "home"
-                      },
-                      {
-                        "type": "navigate",
-                        "when": { "value": "${event.value}", "eq": "rule_manager" },
-                        "page": "ruleManager"
-                      },
+                    "id": "btn-mode",
+                    "type": "ActionButton",
+                    "props": { "label": "${state.modeLabel}", "icon": "search" },
+                    "onClick": [
                       {
                         "type": "openModal",
-                        "when": { "value": "${event.value}", "eq": "import_rules" },
-                        "mode": "form",
-                        "title": "导入外部搜源规则（JSON 数组或单条规则）",
-                        "fields": [
-                          { "field": "rawJson", "label": "粘贴规则 JSON", "placeholder": "[{\"name\":\"...\",\"find\":\"...\"}]" }
+                        "mode": "select",
+                        "title": "选择网盘解析模式",
+                        "options": [
+                          { "label": "自动清洗剧集 (免手选链/目录)", "value": "true", "badge": "推荐" },
+                          { "label": "目录浏览 (选链进网盘)", "value": "false", "badge": "经典" }
                         ],
-                        "onSubmit": [
+                        "onSelect": [
                           {
-                            "type": "fetchPipeline",
-                            "pipeline": "importCustomRules",
-                            "params": { "rawJson": "${form.rawJson}" },
-                            "assignTo": "state.importResult"
+                            "type": "setState",
+                            "when": { "value": "${event.value}", "eq": "true" },
+                            "patch": {
+                              "autoFlatten": "true",
+                              "modeLabel": "自动清洗"
+                            }
                           },
-                          { "type": "toast", "message": "${state.importResult[0].desc}" }
+                          {
+                            "type": "setState",
+                            "when": { "value": "${event.value}", "eq": "false" },
+                            "patch": {
+                              "autoFlatten": "false",
+                              "modeLabel": "目录浏览"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "btn-my-drive",
+                    "type": "ActionButton",
+                    "props": { "label": "网盘", "icon": "cloud" },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "app": "toolkit-netdisk-accounts",
+                        "page": "home",
+                        "fallback": [
+                          { "type": "toast", "message": "请先安装「网盘服务」工具包" }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "btn-settings",
+                    "type": "ActionButton",
+                    "props": { "label": "设置", "icon": "settings" },
+                    "onClick": [
+                      {
+                        "type": "openModal",
+                        "mode": "select",
+                        "title": "云深设置",
+                        "options": [
+                          { "label": "模式：自动清洗全部剧集", "value": "auto_flatten" },
+                          { "label": "模式：经典目录递归浏览", "value": "dir_browse" },
+                          { "label": "登录网盘账号（夸克/阿里/UC）", "value": "open_accounts" },
+                          { "label": "规则管理（启用/置顶/删除搜源）", "value": "rule_manager" },
+                          { "label": "导入外部搜源规则（JSON）", "value": "import_rules" }
+                        ],
+                        "onSelect": [
+                          {
+                            "type": "setState",
+                            "when": { "value": "${event.value}", "eq": "auto_flatten" },
+                            "patch": { "autoFlatten": "true", "modeLabel": "自动清洗" }
+                          },
+                          {
+                            "type": "setState",
+                            "when": { "value": "${event.value}", "eq": "dir_browse" },
+                            "patch": { "autoFlatten": "false", "modeLabel": "目录浏览" }
+                          },
+                          {
+                            "type": "navigate",
+                            "when": { "value": "${event.value}", "eq": "open_accounts" },
+                            "app": "toolkit-netdisk-accounts",
+                            "page": "home"
+                          },
+                          {
+                            "type": "navigate",
+                            "when": { "value": "${event.value}", "eq": "rule_manager" },
+                            "page": "ruleManager"
+                          },
+                          {
+                            "type": "openModal",
+                            "when": { "value": "${event.value}", "eq": "import_rules" },
+                            "mode": "form",
+                            "title": "导入外部搜源规则（JSON 数组或单条规则）",
+                            "fields": [
+                              { "field": "rawJson", "label": "粘贴规则 JSON", "placeholder": "[{\"name\":\"...\",\"find\":\"...\"}]" }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "importCustomRules",
+                                "params": { "rawJson": "${form.rawJson}" },
+                                "assignTo": "state.importResult"
+                              },
+                              { "type": "toast", "message": "${state.importResult[0].desc}" }
+                            ]
+                          }
                         ]
                       }
                     ]
@@ -928,7 +989,8 @@
                   "pwd": "${route.pwd}",
                   "fid": "${item.fid}",
                   "shareFidToken": "${item.shareFidToken}",
-                  "stoken": "${item.stoken}"
+                  "stoken": "${item.stoken}",
+                  "pdirFid": "${item.pdirFid}"
                 },
                 "assignTo": "state.playInfo"
               },
@@ -936,6 +998,7 @@
                 "type": "playMedia",
                 "when": { "value": "${state.playInfo.url}", "notEmpty": true },
                 "url": "${state.playInfo.url}",
+                "urls": "${state.playInfo.urls}",
                 "title": "${item.name}",
                 "headers": "${state.playInfo.headers}"
               },
@@ -978,54 +1041,60 @@
             }
           },
           {
-            "id": "episodes-toolbar",
-            "type": "Row",
-            "props": { "gap": 10 },
+            "id": "episodes-toolbar-box",
+            "type": "Box",
             "children": [
               {
-                "id": "btn-back-dir",
-                "type": "ActionButton",
-                "props": { "label": "目录浏览", "icon": "folder" },
-                "onClick": [
+                "id": "episodes-toolbar",
+                "type": "Row",
+                "props": { "gap": 6 },
+                "children": [
                   {
-                    "type": "navigate",
-                    "page": "shareBrowser",
-                    "params": {
-                      "provider": "${route.provider}",
-                      "url": "${route.url}",
-                      "pwd": "${route.pwd}",
-                      "folderId": "0",
-                      "title": "${route.title}"
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "btn-ep-netdisk-login",
-                "type": "ActionButton",
-                "props": { "label": "网盘账号登录", "icon": "settings" },
-                "onClick": [
-                  {
-                    "type": "navigate",
-                    "app": "toolkit-netdisk-accounts",
-                    "page": "home",
-                    "fallback": [
-                      { "type": "toast", "message": "未找到「网盘服务」插件" }
+                    "id": "btn-back-dir",
+                    "type": "ActionButton",
+                    "props": { "label": "目录", "icon": "folder" },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "shareBrowser",
+                        "params": {
+                          "provider": "${route.provider}",
+                          "url": "${route.url}",
+                          "pwd": "${route.pwd}",
+                          "folderId": "0",
+                          "title": "${route.title}"
+                        }
+                      }
                     ]
-                  }
-                ]
-              },
-              {
-                "id": "btn-ep-tmdb",
-                "type": "ActionButton",
-                "props": { "label": "TMDB 刮削设置", "icon": "auto_awesome" },
-                "onClick": [
+                  },
                   {
-                    "type": "navigate",
-                    "app": "toolkit-tmdb-scraper",
-                    "page": "home",
-                    "fallback": [
-                      { "type": "toast", "message": "请先在规则市场安装「影视元数据刮削」核心工具包" }
+                    "id": "btn-ep-netdisk-login",
+                    "type": "ActionButton",
+                    "props": { "label": "网盘账号", "icon": "settings" },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "app": "toolkit-netdisk-accounts",
+                        "page": "home",
+                        "fallback": [
+                          { "type": "toast", "message": "未找到「网盘服务」插件" }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "btn-ep-tmdb",
+                    "type": "ActionButton",
+                    "props": { "label": "TMDB", "icon": "auto_awesome" },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "app": "toolkit-tmdb-scraper",
+                        "page": "home",
+                        "fallback": [
+                          { "type": "toast", "message": "请先在规则市场安装「影视元数据刮削」核心工具包" }
+                        ]
+                      }
                     ]
                   }
                 ]
@@ -1052,7 +1121,8 @@
                   "pwd": "${route.pwd}",
                   "fid": "${item.fid}",
                   "shareFidToken": "${item.shareFidToken}",
-                  "stoken": "${item.stoken}"
+                  "stoken": "${item.stoken}",
+                  "pdirFid": "${item.pdirFid}"
                 },
                 "assignTo": "state.playInfo"
               },
@@ -1060,6 +1130,7 @@
                 "type": "playMedia",
                 "when": { "value": "${state.playInfo.url}", "notEmpty": true },
                 "url": "${state.playInfo.url}",
+                "urls": "${state.playInfo.urls}",
                 "title": "${item.name}",
                 "headers": "${state.playInfo.headers}"
               },

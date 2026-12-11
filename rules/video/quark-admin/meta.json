@@ -1,8 +1,8 @@
 {
   "title": "Quark.简",
   "author": "@LoyDgIk & DeepCloud",
-  "version": "33",
+  "version": "34",
   "category": "video",
-  "description": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser) 与后台自动清洗剧集 (flattenEpisodes)",
-  "updatedAt": "2026-12-05"
+  "description": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser)、全参数透传多清晰度解析与单行胶囊工具栏",
+  "updatedAt": "2026-12-12"
 }

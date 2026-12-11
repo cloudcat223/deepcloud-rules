@@ -5,7 +5,7 @@
   "app": {
     "id": "quark-admin",
     "name": "Quark.简",
-    "version": 33,
+    "version": 34,
     "entryPage": "shareBrowser",
     "author": "@LoyDgIk & DeepCloud",
     "description": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser)、后台递归清洗剧集 (flattenEpisodes) 与单集直链播放"
@@ -148,52 +148,58 @@
         "props": { "title": "夸克网盘" },
         "children": [
           {
-            "id": "quark-toolbar",
-            "type": "Row",
-            "props": { "gap": 10 },
+            "id": "quark-toolbar-box",
+            "type": "Box",
             "children": [
               {
-                "id": "btn-quark-account",
-                "type": "ActionButton",
-                "props": { "label": "夸克账号", "icon": "cloud" },
-                "onClick": [
-                  { "type": "navigate", "app": "toolkit-netdisk-accounts", "page": "home" }
-                ]
-              },
-              {
-                "id": "btn-quark-sort",
-                "type": "ActionButton",
-                "props": { "label": "${state.sortLabel}", "icon": "sort" },
-                "onClick": [
+                "id": "quark-toolbar",
+                "type": "Row",
+                "props": { "gap": 6 },
+                "children": [
                   {
-                    "type": "openModal",
-                    "mode": "select",
-                    "title": "文件排序方式",
-                    "options": [
-                      { "label": "名称正序", "value": "file_type:asc,file_name:asc" },
-                      { "label": "名称倒序", "value": "file_type:asc,file_name:desc" },
-                      { "label": "时间最新", "value": "file_type:asc,updated_at:desc" }
-                    ],
-                    "onSelect": [
-                      { "type": "setState", "patch": { "sort": "${event.value}", "sortLabel": "${event.label}" } },
-                      { "type": "fetchPipeline", "pipeline": "listShareDir", "assignTo": "state.entries" }
+                    "id": "btn-quark-account",
+                    "type": "ActionButton",
+                    "props": { "label": "账号", "icon": "cloud" },
+                    "onClick": [
+                      { "type": "navigate", "app": "toolkit-netdisk-accounts", "page": "home" }
                     ]
-                  }
-                ]
-              },
-              {
-                "id": "btn-quark-flatten",
-                "type": "ActionButton",
-                "props": { "label": "自动清洗全部剧集", "icon": "play" },
-                "onClick": [
+                  },
                   {
-                    "type": "navigate",
-                    "page": "episodes",
-                    "params": {
-                      "url": "${route.url}",
-                      "pwd": "${route.pwd}",
-                      "title": "${route.title}"
-                    }
+                    "id": "btn-quark-sort",
+                    "type": "ActionButton",
+                    "props": { "label": "${state.sortLabel}", "icon": "sort" },
+                    "onClick": [
+                      {
+                        "type": "openModal",
+                        "mode": "select",
+                        "title": "文件排序方式",
+                        "options": [
+                          { "label": "名称正序", "value": "file_type:asc,file_name:asc" },
+                          { "label": "名称倒序", "value": "file_type:asc,file_name:desc" },
+                          { "label": "时间最新", "value": "file_type:asc,updated_at:desc" }
+                        ],
+                        "onSelect": [
+                          { "type": "setState", "patch": { "sort": "${event.value}", "sortLabel": "${event.label}" } },
+                          { "type": "fetchPipeline", "pipeline": "listShareDir", "assignTo": "state.entries" }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "btn-quark-flatten",
+                    "type": "ActionButton",
+                    "props": { "label": "清洗", "icon": "play" },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "episodes",
+                        "params": {
+                          "url": "${route.url}",
+                          "pwd": "${route.pwd}",
+                          "title": "${route.title}"
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -226,16 +232,24 @@
                   "url": "${item.url}",
                   "fid": "${item.fid}",
                   "shareFidToken": "${item.shareFidToken}",
+                  "stoken": "${item.stoken}",
+                  "pdirFid": "${item.pdirFid}",
                   "pwd": "${item.pwd}"
                 },
                 "assignTo": "state.playResult"
               },
               {
                 "type": "playMedia",
-                "when": { "value": "${item.isDir}", "eq": "false" },
+                "when": { "value": "${state.playResult.url}", "notEmpty": true },
                 "url": "${state.playResult.url}",
+                "urls": "${state.playResult.urls}",
                 "title": "${item.name}",
                 "headers": "${state.playResult.headers}"
+              },
+              {
+                "type": "toast",
+                "when": { "value": "${state.playResult.error}", "notEmpty": true },
+                "message": "${state.playResult.error}"
               }
             ]
           }
@@ -288,15 +302,24 @@
                   "url": "${item.url}",
                   "fid": "${item.fid}",
                   "shareFidToken": "${item.shareFidToken}",
+                  "stoken": "${item.stoken}",
+                  "pdirFid": "${item.pdirFid}",
                   "pwd": "${item.pwd}"
                 },
                 "assignTo": "state.playResult"
               },
               {
                 "type": "playMedia",
+                "when": { "value": "${state.playResult.url}", "notEmpty": true },
                 "url": "${state.playResult.url}",
+                "urls": "${state.playResult.urls}",
                 "title": "${item.name}",
                 "headers": "${state.playResult.headers}"
+              },
+              {
+                "type": "toast",
+                "when": { "value": "${state.playResult.error}", "notEmpty": true },
+                "message": "${state.playResult.error}"
               }
             ]
           }
