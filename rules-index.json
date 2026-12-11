@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 41,
-  "updatedAt": "2026-12-09T17:01:08.756Z",
+  "total": 42,
+  "updatedAt": "2026-12-11T03:52:13.611Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -556,6 +556,20 @@
       "assetKind": "hiker_rule",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/media-deepcloud/rule.json",
       "updatedAt": "2026-12-03",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:mino-author",
+      "name": "MINO",
+      "title": "MINO",
+      "author": "狗浩啊",
+      "version": "3",
+      "category": "video",
+      "description": "首次提交",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/mino-author/rule.json",
+      "updatedAt": "2026-12-10",
       "installStatus": "available"
     },
     {
