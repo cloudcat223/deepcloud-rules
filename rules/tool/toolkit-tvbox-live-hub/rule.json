@@ -6,7 +6,7 @@
   "app": {
     "id": "toolkit-tvbox-live-hub",
     "name": "TVBox 与直播服务",
-    "version": 10,
+    "version": 11,
     "entryPage": "home",
     "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
     "author": "DeepCloud Community"
@@ -2367,7 +2367,7 @@
                         "props": {
                           "emptyText": "暂未发现局域网 Android 设备，请确保手机与电脑在同一 Wi-Fi 并已打开应用"
                         },
-                        "itemTap": [
+                        "onClick": [
                           {
                             "type": "fetchPipeline",
                             "pipeline": "saveLanRpcConfig",
