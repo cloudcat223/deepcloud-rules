@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 42,
-  "updatedAt": "2026-12-11T15:56:31.565Z",
+  "updatedAt": "2026-12-11T17:01:52.978Z",
   "rules": [
     {
       "id": "audio:rule-author",
@@ -124,7 +124,7 @@
       "name": "云深",
       "title": "云深",
       "author": "小棉袄🌞&@LoyDgIk",
-      "version": "199",
+      "version": "200",
       "category": "comic",
       "description": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + Quark.简协议接力 + openHikerPage兼容老规则兜底",
       "sourceType": "community",
@@ -330,9 +330,9 @@
       "name": "影视元数据刮削",
       "title": "影视元数据刮削",
       "author": "DeepCloud Community",
-      "version": "2",
+      "version": "4",
       "category": "tool",
-      "description": "提供 TMDB 海报简介自动刮削和热门榜单能力",
+      "description": "提供 TMDB 海报简介自动刮削、词条检索测试与热门榜单能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
@@ -341,7 +341,7 @@
         "searchable-source"
       ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tmdb-scraper/rule.json",
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-10",
       "installStatus": "available"
     },
     {
@@ -349,7 +349,7 @@
       "name": "TVBox 与直播服务",
       "title": "TVBox 与直播服务",
       "author": "DeepCloud Community",
-      "version": "9",
+      "version": "10",
       "category": "tool",
       "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
       "sourceType": "community",
@@ -507,7 +507,7 @@
       "name": "动漫共和国",
       "title": "动漫共和国",
       "author": "DeepCloud",
-      "version": "10",
+      "version": "11",
       "category": "video",
       "description": "动漫共和国官方精选番剧、日漫国漫与剧场版超清原画在线播放，支持21:9大屏沉浸轮播与最高画质稳定原画专线",
       "sourceType": "community",
@@ -592,12 +592,12 @@
     },
     {
       "id": "video:quark-admin",
-      "name": "Quark.简",
-      "title": "Quark.简",
+      "name": "QuarkPRO",
+      "title": "QuarkPRO",
       "author": "@LoyDgIk & DeepCloud",
-      "version": "33",
+      "version": "36",
       "category": "video",
-      "description": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser) 与后台自动清洗剧集 (flattenEpisodes)",
+      "description": "QuarkPRO（夸克/UC 网盘生态子程序 netdisk-provider）：保留原版 Quark.简 核心解析与转码逻辑，提供分享目录无限下钻 (shareBrowser) 与后台自动清洗剧集 (flattenEpisodes) 现代界面",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
@@ -610,7 +610,7 @@
         "uc"
       ],
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/quark-admin/rule.json",
-      "updatedAt": "2026-12-05",
+      "updatedAt": "2026-12-10",
       "installStatus": "available"
     },
     {
