@@ -6,7 +6,7 @@
   "app": {
     "id": "toolkit-tvbox-live-hub",
     "name": "TVBox 与直播服务",
-    "version": 7,
+    "version": 8,
     "entryPage": "home",
     "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
     "author": "DeepCloud Community"
@@ -1784,6 +1784,20 @@
           "download": true
         }
       ]
+    },
+    "startLanRpcServer": {
+      "cachePolicy": "network-only",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "lanRpc",
+          "action": "startServer",
+          "fallback": {
+            "running": false,
+            "port": 0
+          }
+        }
+      ]
     }
   },
   "pages": {
@@ -1902,11 +1916,6 @@
                   "icon": "layers"
                 },
                 {
-                  "label": "环境与镜像",
-                  "value": "env",
-                  "icon": "settings"
-                },
-                {
                   "label": "LAN 协同",
                   "value": "lan",
                   "icon": "network"
@@ -1941,28 +1950,35 @@
                 },
                 "children": [
                   {
-                    "id": "tv_home_status_sec",
-                    "type": "Section",
-                    "variant": "capsule-pill",
-                    "props": {
-                      "title": "运行状态总览",
-                      "subtitle": "协同节点：${state.lanStatus.endpointLabel}"
-                    },
+                    "id": "tv_home_status_group",
+                    "type": "ListGroup",
                     "children": [
                       {
-                        "id": "tv_home_status_split",
-                        "type": "SplitRow",
+                        "id": "tv_home_mode_row",
+                        "type": "ListRow",
                         "props": {
+                          "icon": "tune",
+                          "iconColor": "blue",
                           "title": "${state.runtimeReport.overallStatus}",
-                          "subtitle": "平台：${state.jarRuntime.platform} · 已接入 ${state.sources.length} 源 · 局域网可协同 ${state.lanStatus.peerCount} 台"
+                          "subtitle": "平台：${state.jarRuntime.platform} · 已接入 ${state.sources.length} 源",
+                          "trailing": "${state.runtimeReport.summaryBadge}"
+                        }
+                      },
+                      {
+                        "id": "tv_home_lan_status_row",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "network",
+                          "iconColor": "teal",
+                          "title": "局域网 Android 协同",
+                          "subtitle": "${state.lanStatus.endpointLabel}",
+                          "trailing": "发现 ${state.lanStatus.peerCount} 台"
                         },
-                        "children": [
+                        "onClick": [
                           {
-                            "id": "tv_home_status_badge",
-                            "type": "Badge",
-                            "props": {
-                              "text": "${state.runtimeReport.summaryBadge}",
-                              "tone": "info"
+                            "type": "setState",
+                            "patch": {
+                              "activeView": "lan"
                             }
                           }
                         ]
@@ -2331,248 +2347,6 @@
                 ]
               },
               {
-                "id": "tv_view_env",
-                "type": "Column",
-                "props": {
-                  "viewKey": "env",
-                  "centered": true,
-                  "maxWidth": 720,
-                  "gap": 14
-                },
-                "children": [
-                  {
-                    "id": "tv_env_diag_sec",
-                    "type": "Section",
-                    "variant": "capsule-pill",
-                    "props": {
-                      "title": "四维运行时体检与镜像源",
-                      "subtitle": "${state.runtimeReport.overallStatus} · 平台：${state.jarRuntime.platform}"
-                    },
-                    "children": [
-                      {
-                        "id": "tv_env_diag_list",
-                        "type": "DataList",
-                        "props": {
-                          "variant": "compact",
-                          "title": "${item.title}",
-                          "subtitle": "${item.subtitle}",
-                          "badge": "${item.badge}",
-                          "trailing": "${item.sizeText}",
-                          "emptyText": "点击下方按钮执行四维环境诊断"
-                        },
-                        "bind": "${state.runtimeReport.items}"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "tv_env_mirror_pills",
-                    "type": "SelectPill",
-                    "props": {
-                      "label": "依赖下载镜像",
-                      "activeValue": "${state.mirror}",
-                      "options": [
-                        {
-                          "label": "jsDelivr CDN",
-                          "value": "jsdelivr"
-                        },
-                        {
-                          "label": "GitHub Raw",
-                          "value": "ghraw"
-                        },
-                        {
-                          "label": "自定义镜像",
-                          "value": "custom"
-                        }
-                      ]
-                    },
-                    "onChange": [
-                      {
-                        "type": "setState",
-                        "patch": {
-                          "mirror": "${event.value}"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "tv_env_mirror_form",
-                    "type": "Form",
-                    "visibleWhen": {
-                      "value": "${state.mirror}",
-                      "eq": "custom"
-                    },
-                    "props": {
-                      "submitLabel": "应用自定义镜像基址"
-                    },
-                    "onSubmit": [
-                      {
-                        "type": "setState",
-                        "patch": {
-                          "customMirror": "${form.customMirror}"
-                        }
-                      },
-                      {
-                        "type": "toast",
-                        "message": "已设置自定义镜像基址：${form.customMirror}"
-                      }
-                    ],
-                    "children": [
-                      {
-                        "id": "tv_env_input_custom_mirror",
-                        "type": "Input",
-                        "props": {
-                          "field": "customMirror",
-                          "label": "自定义依赖仓库基址（含 manifest.json 的目录 URL）",
-                          "placeholder": "https://mirror.example/tvbox"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "tv_env_btn_row",
-                    "type": "Row",
-                    "props": {
-                      "gap": 10
-                    },
-                    "children": [
-                      {
-                        "id": "tv_env_btn_install_std",
-                        "type": "ActionButton",
-                        "props": {
-                          "label": "校验 Manifest 并安装标准依赖",
-                          "variant": "primary"
-                        },
-                        "onClick": [
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "fetchDepsManifest",
-                            "params": {
-                              "mirror": "${state.mirror}",
-                              "customMirror": "${state.customMirror}"
-                            },
-                            "assignTo": "state.manifestInfo",
-                            "errorTo": "state.errorBanner"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "installStandardDeps",
-                            "params": {
-                              "mirror": "${state.mirror}",
-                              "customMirror": "${state.customMirror}",
-                              "manifest": "${state.manifestInfo}"
-                            },
-                            "assignTo": "state.envProbe",
-                            "errorTo": "state.errorBanner"
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "detectRuntime",
-                            "params": {
-                              "envProbe": "${state.envProbe}",
-                              "lanStatus": "${state.lanStatus}",
-                              "sources": "${state.sources}"
-                            },
-                            "assignTo": "state.runtimeReport"
-                          },
-                          {
-                            "type": "toast",
-                            "message": "已执行标准开源依赖校验与安装"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "tv_env_btn_probe",
-                        "type": "ActionButton",
-                        "props": {
-                          "label": "刷新四维诊断",
-                          "variant": "outline"
-                        },
-                        "onClick": [
-                          {
-                            "type": "parallel",
-                            "actions": [
-                              {
-                                "type": "fetchPipeline",
-                                "pipeline": "checkJarRuntime",
-                                "assignTo": "state.jarRuntime"
-                              },
-                              {
-                                "type": "fetchPipeline",
-                                "pipeline": "probeEnvDeps",
-                                "assignTo": "state.envProbe"
-                              },
-                              {
-                                "type": "fetchPipeline",
-                                "pipeline": "checkLanRpc",
-                                "assignTo": "state.lanStatus"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "fetchPipeline",
-                            "pipeline": "detectRuntime",
-                            "params": {
-                              "envProbe": "${state.envProbe}",
-                              "lanStatus": "${state.lanStatus}",
-                              "sources": "${state.sources}"
-                            },
-                            "assignTo": "state.runtimeReport"
-                          },
-                          {
-                            "type": "toast",
-                            "message": "四维运行时诊断已更新"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "tv_env_form_deps",
-                    "type": "Form",
-                    "props": {
-                      "submitLabel": "保存自定义依赖 URL 并下载"
-                    },
-                    "onSubmit": [
-                      {
-                        "type": "submitForm",
-                        "pipeline": "saveEnvDeps",
-                        "assignTo": "state.envProbe",
-                        "errorTo": "state.errorBanner"
-                      },
-                      {
-                        "type": "toast",
-                        "message": "外部依赖已保存并触发校验下载"
-                      }
-                    ],
-                    "children": [
-                      {
-                        "id": "tv_env_input_urls",
-                        "type": "Input",
-                        "props": {
-                          "field": "urlsText",
-                          "label": "自定义外部依赖 JAR / DEX 下载地址（多行或逗号分隔）",
-                          "placeholder": "https://cdn.jsdelivr.net/gh/Mowen559/lib@main/tvbox/tvbox-runtime-deps-android.jar",
-                          "multiline": true
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "tv_env_deps_list",
-                    "type": "DataList",
-                    "props": {
-                      "variant": "compact",
-                      "title": "${item.title}",
-                      "subtitle": "${item.url}",
-                      "badge": "${item.badge}",
-                      "trailing": "${item.sizeText}",
-                      "emptyText": "暂未配置外部依赖 JAR，可选择上方镜像一键安装或手动填写地址"
-                    },
-                    "bind": "${state.envProbe.items}"
-                  }
-                ]
-              },
-              {
                 "id": "tv_view_lan",
                 "type": "Column",
                 "props": {
@@ -2583,29 +2357,44 @@
                 },
                 "children": [
                   {
-                    "id": "tv_lan_guide_sec",
-                    "type": "Section",
-                    "variant": "capsule-pill",
-                    "props": {
-                      "title": "局域网 Android / TV 协同 (lanRpc)",
-                      "subtitle": "1. 手机与电脑连同一 Wi-Fi；2. 安卓端开启本页「作为局域网协同节点」或系统「局域网协同」；3. 下方点击扫描到的手机即可一键配对，遇 JAR/.so 源自动代跑"
-                    },
+                    "id": "tv_lan_status_group",
+                    "type": "ListGroup",
                     "children": [
                       {
-                        "id": "tv_lan_split_status",
-                        "type": "SplitRow",
+                        "id": "tv_lan_cur_peer_row",
+                        "type": "ListRow",
                         "props": {
-                          "title": "当前协同：${state.lanStatus.endpointLabel}",
-                          "subtitle": "本机协同服务端口：${state.lanStatus.port}"
+                          "icon": "network",
+                          "iconColor": "teal",
+                          "title": "当前协同节点",
+                          "subtitle": "${state.lanStatus.endpointLabel}",
+                          "trailing": "${state.lanStatus.peerCount} 台在线"
+                        }
+                      },
+                      {
+                        "id": "tv_lan_start_srv_row",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "sensors",
+                          "iconColor": "emerald",
+                          "title": "本机作为 Android / TV 协同节点",
+                          "subtitle": "手机端点击开启后，电脑端即可扫描并自动转发 JAR 源（端口 ${state.lanStatus.port}）",
+                          "trailing": "开启节点"
                         },
-                        "children": [
+                        "onClick": [
                           {
-                            "id": "tv_lan_badge_state",
-                            "type": "Badge",
-                            "props": {
-                              "text": "${state.runtimeReport.summaryBadge}",
-                              "tone": "info"
-                            }
+                            "type": "fetchPipeline",
+                            "pipeline": "startLanRpcServer",
+                            "assignTo": "state.lanSrvRes"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "checkLanRpc",
+                            "assignTo": "state.lanStatus"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已开启本机局域网协同服务（端口 ${state.lanStatus.port}）"
                           }
                         ]
                       }
