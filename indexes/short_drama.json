@@ -1,0 +1,33 @@
+{
+  "category": "short_drama",
+  "total": 1,
+  "updatedAt": "2026-12-14T15:46:15.000Z",
+  "rules": [
+    {
+      "id": "short_drama:hongguo-duanju",
+      "name": "红果短剧",
+      "title": "红果短剧",
+      "author": "WorkBuddy",
+      "version": "295",
+      "category": "short_drama",
+      "description": "红果短剧官方聚合规则，支持真人剧、漫剧、AI剧、漫画、小说与听书多维频道浏览及1080P超清流式解密播放",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "recommended",
+      "sortOrder": 210,
+      "contentHash": "01754f10c5c6",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/short_drama/hongguo-duanju/rule.json",
+      "versions": [
+        {
+          "version": "295",
+          "contentHash": "01754f10c5c6",
+          "updatedAt": "2026-12-14",
+          "notes": "红果短剧官方聚合规则，支持真人剧、漫剧、AI剧、漫画、小说与听书多维频道浏览及1080P超清流式解密播放",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/short_drama/hongguo-duanju/v295.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
+      "installStatus": "available"
+    }
+  ]
+}

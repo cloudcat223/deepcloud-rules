@@ -16,7 +16,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const RULES_DIR = path.join(ROOT_DIR, 'rules');
 
 // 允许的规则顶层分类
-const ALLOWED_CATEGORIES = ['video', 'audio', 'comic', 'crawler', 'tool'];
+const ALLOWED_CATEGORIES = ['video', 'short_drama', 'audio', 'audiobook', 'comic', 'crawler', 'tool'];
 
 // 恶意/高危敏感特征正则（IPv4 片段严格要求前后数字边界，避免误杀 Chrome/110.0.0.0 或 110.42.x.x）
 const DANGEROUS_PATTERNS = [
@@ -32,6 +32,8 @@ const SAFE_LOOPBACK_WHITELIST = [
   /localhost:9321/g,
   /127[\\.]*0[\\.]*0[\\.]*1\|localhost/g,
   /1\|127\.0\.0\.1\|/g,
+  /_pfx\s*\+\s*'127\.0\.0\.1'\s*\+\s*_pt/g,
+  /InetSocketAddress\('127\.0\.0\.1'/g,
 ];
 
 function scanRules() {

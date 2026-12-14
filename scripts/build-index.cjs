@@ -17,10 +17,10 @@ const INDEXES_DIR = path.join(ROOT_DIR, 'indexes');
 const HISTORY_DIR = path.join(ROOT_DIR, 'history');
 const OUTPUT_INDEX = path.join(ROOT_DIR, 'rules-index.json');
 const REPO_RAW_BASE = 'https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main';
-const CATEGORIES = ['audio', 'comic', 'crawler', 'tool', 'video'];
+const CATEGORIES = ['audio', 'audiobook', 'comic', 'crawler', 'short_drama', 'tool', 'video'];
 
 function computeHash(raw) {
-  return crypto.createHash('sha256').update(raw, 'utf8').digest('hex').slice(0, 12);
+  return crypto.createHash('sha256').update(String(raw).replace(/\r\n/g, '\n'), 'utf8').digest('hex').slice(0, 12);
 }
 
 function sanitizeVersion(v) {

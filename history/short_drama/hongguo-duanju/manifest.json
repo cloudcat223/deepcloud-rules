@@ -1,0 +1,12 @@
+{
+  "id": "short_drama:hongguo-duanju",
+  "versions": [
+    {
+      "version": "295",
+      "contentHash": "01754f10c5c6",
+      "updatedAt": "2026-12-14",
+      "notes": "红果短剧官方聚合规则，支持真人剧、漫剧、AI剧、漫画、小说与听书多维频道浏览及1080P超清流式解密播放",
+      "file": "v295.json"
+    }
+  ]
+}
