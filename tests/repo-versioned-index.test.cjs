@@ -36,7 +36,7 @@ test('rules-index.json 结构去重、推荐分级、分分类索引及静态历
 
   assert.ok(index.rules.some((r) => r.id === 'short_drama:hongguo-duanju' && r.category === 'short_drama' && r.title === '红果短剧'));
 
-  for (const cat of ['audio', 'audiobook', 'comic', 'crawler', 'short_drama', 'tool', 'video']) {
+  for (const cat of ['audio', 'audiobook', 'capability', 'comic', 'crawler', 'short_drama', 'tool', 'video']) {
     const catJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'indexes', `${cat}.json`), 'utf8'));
     const expectedCount = index.rules.filter((r) => r.category === cat).length;
     assert.equal(catJson.total, expectedCount, `indexes/${cat}.json total 不一致`);

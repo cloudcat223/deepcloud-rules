@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 38,
-  "updatedAt": "2026-12-14T15:46:54.374Z",
+  "updatedAt": "2026-12-14T18:02:08.783Z",
   "rules": [
     {
       "id": "tool:biecuile-shell-template",
@@ -46,13 +46,14 @@
       "title": "网盘服务",
       "author": "DeepCloud Community",
       "version": "3",
-      "category": "tool",
+      "category": "capability",
       "description": "提供网盘扫码登录网页登录能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "core",
       "sortOrder": 20,
+      "capabilityBase": true,
       "roles": [
         "stream-resolver"
       ],
@@ -83,13 +84,14 @@
       "title": "网盘挂载与直链解析",
       "author": "DeepCloud Community",
       "version": "3",
-      "category": "tool",
+      "category": "capability",
       "description": "提供网盘目录浏览、分享直链解析和 WebDAV 挂载能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "core",
       "sortOrder": 30,
+      "capabilityBase": true,
       "roles": [
         "stream-resolver"
       ],
@@ -120,13 +122,14 @@
       "title": "TVBox 与直播服务",
       "author": "DeepCloud Community",
       "version": "15",
-      "category": "tool",
+      "category": "capability",
       "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "core",
       "sortOrder": 40,
+      "capabilityBase": true,
       "roles": [
         "searchable-source",
         "catalog-provider"
@@ -151,13 +154,14 @@
       "title": "影视元数据刮削",
       "author": "DeepCloud Community",
       "version": "2",
-      "category": "tool",
+      "category": "capability",
       "description": "提供 TMDB 海报简介自动刮削和热门榜单能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "core",
       "sortOrder": 50,
+      "capabilityBase": true,
       "roles": [
         "metadata-provider",
         "searchable-source"
@@ -189,13 +193,14 @@
       "title": "剧集追更服务",
       "author": "DeepCloud Community",
       "version": "3",
-      "category": "tool",
+      "category": "capability",
       "description": "提供剧集追更记录管理与更新检查能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "core",
       "sortOrder": 60,
+      "capabilityBase": true,
       "roles": [
         "tracker-provider"
       ],
@@ -226,13 +231,14 @@
       "title": "运行环境检测",
       "author": "DeepCloud Community",
       "version": "10",
-      "category": "tool",
+      "category": "capability",
       "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "core",
       "sortOrder": 70,
+      "capabilityBase": true,
       "roles": [
         "system-utility"
       ],
@@ -263,13 +269,14 @@
       "title": "猫源运行服务",
       "author": "DeepCloud Community",
       "version": "3",
-      "category": "tool",
+      "category": "capability",
       "description": "提供 CatVod 猫源导入运行和片源播放解析能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "core",
       "sortOrder": 80,
+      "capabilityBase": true,
       "roles": [
         "searchable-source",
         "stream-resolver"
@@ -301,13 +308,14 @@
       "title": "磁力云播",
       "author": "DeepCloud Community",
       "version": "2",
-      "category": "tool",
+      "category": "capability",
       "description": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "core",
       "sortOrder": 90,
+      "capabilityBase": true,
       "roles": [
         "magnet-provider",
         "stream-resolver"
@@ -344,13 +352,14 @@
       "title": "媒体服务器连接",
       "author": "DeepCloud Community",
       "version": "2",
-      "category": "tool",
+      "category": "capability",
       "description": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "core",
       "sortOrder": 100,
+      "capabilityBase": true,
       "roles": [
         "searchable-source"
       ],
@@ -381,13 +390,14 @@
       "title": "Python 爬虫运行服务",
       "author": "DeepCloud Community",
       "version": "2",
-      "category": "tool",
+      "category": "capability",
       "description": "提供 Python 爬虫脚本执行和片源解析能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "core",
       "sortOrder": 110,
+      "capabilityBase": true,
       "roles": [
         "searchable-source"
       ],
@@ -857,13 +867,14 @@
       "title": "通用组件库",
       "author": "DeepCloud Community",
       "version": "4",
-      "category": "tool",
+      "category": "capability",
       "description": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "standard",
       "sortOrder": 540,
+      "capabilityBase": true,
       "roles": [
         "widget-provider"
       ],
@@ -894,13 +905,14 @@
       "title": "扩展组件与页面",
       "author": "DeepCloud Community",
       "version": "3",
-      "category": "tool",
+      "category": "capability",
       "description": "提供第三方脚本组件运行和自定义页面展示能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "standard",
       "sortOrder": 550,
+      "capabilityBase": true,
       "roles": [
         "widget-provider",
         "searchable-source"
@@ -932,13 +944,14 @@
       "title": "播放画面调节",
       "author": "DeepCloud Community",
       "version": "2",
-      "category": "tool",
+      "category": "capability",
       "description": "提供播放器亮度、对比度和饱和度画面调节能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
       "recommendTier": "standard",
       "sortOrder": 560,
+      "capabilityBase": true,
       "roles": [
         "system-utility"
       ],

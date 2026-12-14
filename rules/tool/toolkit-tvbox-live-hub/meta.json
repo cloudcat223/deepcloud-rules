@@ -2,7 +2,7 @@
   "id": "toolkit-tvbox-live-hub",
   "name": "TVBox 与直播服务",
   "title": "TVBox 与直播服务",
-  "category": "tool",
+  "category": "capability",
   "engine": "deep-dsl-v1",
   "version": 6,
   "author": "DeepCloud Community",
@@ -16,5 +16,6 @@
   ],
   "updatedAt": "2026-12-09",
   "recommendTier": "core",
-  "sortOrder": 40
+  "sortOrder": 40,
+  "capabilityBase": true
 }

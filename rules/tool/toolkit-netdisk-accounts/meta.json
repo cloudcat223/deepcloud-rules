@@ -2,7 +2,7 @@
   "id": "toolkit-netdisk-accounts",
   "name": "网盘服务",
   "title": "网盘服务",
-  "category": "tool",
+  "category": "capability",
   "engine": "deep-dsl-v1",
   "version": 3,
   "author": "DeepCloud Community",
@@ -18,5 +18,6 @@
   ],
   "updatedAt": "2026-12-04",
   "recommendTier": "core",
-  "sortOrder": 20
+  "sortOrder": 20,
+  "capabilityBase": true
 }

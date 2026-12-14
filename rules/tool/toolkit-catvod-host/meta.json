@@ -2,7 +2,7 @@
   "id": "toolkit-catvod-host",
   "name": "猫源运行服务",
   "title": "猫源运行服务",
-  "category": "tool",
+  "category": "capability",
   "engine": "deep-dsl-v1",
   "version": 3,
   "author": "DeepCloud Community",
@@ -16,5 +16,6 @@
   ],
   "updatedAt": "2026-12-11",
   "recommendTier": "core",
-  "sortOrder": 80
+  "sortOrder": 80,
+  "capabilityBase": true
 }

@@ -17,7 +17,7 @@ const INDEXES_DIR = path.join(ROOT_DIR, 'indexes');
 const HISTORY_DIR = path.join(ROOT_DIR, 'history');
 const OUTPUT_INDEX = path.join(ROOT_DIR, 'rules-index.json');
 const REPO_RAW_BASE = 'https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main';
-const CATEGORIES = ['audio', 'audiobook', 'comic', 'crawler', 'short_drama', 'tool', 'video'];
+const CATEGORIES = ['audio', 'audiobook', 'capability', 'comic', 'crawler', 'short_drama', 'tool', 'video'];
 
 function computeHash(raw) {
   return crypto.createHash('sha256').update(String(raw).replace(/\r\n/g, '\n'), 'utf8').digest('hex').slice(0, 12);
@@ -93,17 +93,20 @@ function buildIndex() {
       const updatedAt = metaData.updatedAt || new Date().toISOString().split('T')[0];
       const description = metaData.description || (isDeepApp ? ruleData.app.description : '') || 'DeepCloud 社区规则';
       const contentHash = computeHash(rawRuleText);
+      const category = String(metaData.category || cat.name).trim();
+      const capabilityBase = metaData.capabilityBase === true || category === 'capability';
       const versions = archiveVersionSnapshot({
         catName: cat.name, slug, version, contentHash, updatedAt, notes: metaData.releaseNotes || description, rawContent: rawRuleText,
       });
       allRules.push({
-        id, name: title, title, author, version, category: cat.name, description,
+        id, name: title, title, author, version, category, description,
         icon: metaData.icon || ruleData.icon || undefined,
         sourceType: 'community',
         assetKind: isDeepApp ? 'deep_app' : (cat.name === 'crawler' ? 'scraper_spec' : 'hiker_rule'),
         engine: isDeepApp ? 'deep-dsl-v1' : undefined,
         recommendTier: metaData.recommendTier || 'standard',
         sortOrder: Number.isFinite(Number(metaData.sortOrder)) ? Number(metaData.sortOrder) : 500,
+        capabilityBase: capabilityBase ? true : undefined,
         roles: isDeepApp && Array.isArray(ruleData.roles) && ruleData.roles.length ? ruleData.roles : undefined,
         protocols: isDeepApp && Array.isArray(ruleData.protocols) && ruleData.protocols.length ? ruleData.protocols : undefined,
         contentHash,

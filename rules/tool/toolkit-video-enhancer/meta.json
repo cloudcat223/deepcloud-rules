@@ -2,7 +2,7 @@
   "id": "toolkit-video-enhancer",
   "name": "播放画面调节",
   "title": "播放画面调节",
-  "category": "tool",
+  "category": "capability",
   "engine": "deep-dsl-v1",
   "version": 2,
   "author": "DeepCloud Community",
@@ -16,5 +16,6 @@
   ],
   "updatedAt": "2026-12-04",
   "recommendTier": "standard",
-  "sortOrder": 560
+  "sortOrder": 560,
+  "capabilityBase": true
 }

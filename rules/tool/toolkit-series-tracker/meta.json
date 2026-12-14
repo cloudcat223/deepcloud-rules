@@ -2,7 +2,7 @@
   "id": "toolkit-series-tracker",
   "name": "剧集追更服务",
   "title": "剧集追更服务",
-  "category": "tool",
+  "category": "capability",
   "engine": "deep-dsl-v1",
   "version": 3,
   "author": "DeepCloud Community",
@@ -16,5 +16,6 @@
   ],
   "updatedAt": "2026-12-09",
   "recommendTier": "core",
-  "sortOrder": 60
+  "sortOrder": 60,
+  "capabilityBase": true
 }

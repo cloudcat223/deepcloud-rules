@@ -2,7 +2,7 @@
   "id": "toolkit-ui-kit",
   "name": "通用组件库",
   "title": "通用组件库",
-  "category": "tool",
+  "category": "capability",
   "engine": "deep-dsl-v1",
   "version": 4,
   "author": "DeepCloud Community",
@@ -14,5 +14,6 @@
   ],
   "updatedAt": "2026-12-04",
   "recommendTier": "standard",
-  "sortOrder": 540
+  "sortOrder": 540,
+  "capabilityBase": true
 }

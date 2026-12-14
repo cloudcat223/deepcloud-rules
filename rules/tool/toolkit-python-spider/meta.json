@@ -2,7 +2,7 @@
   "id": "toolkit-python-spider",
   "name": "Python 爬虫运行服务",
   "title": "Python 爬虫运行服务",
-  "category": "tool",
+  "category": "capability",
   "engine": "deep-dsl-v1",
   "version": 2,
   "author": "DeepCloud Community",
@@ -15,5 +15,6 @@
   ],
   "updatedAt": "2026-12-04",
   "recommendTier": "core",
-  "sortOrder": 110
+  "sortOrder": 110,
+  "capabilityBase": true
 }

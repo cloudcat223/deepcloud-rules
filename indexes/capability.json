@@ -1,0 +1,504 @@
+{
+  "category": "capability",
+  "total": 13,
+  "updatedAt": "2026-12-14T18:02:08.783Z",
+  "rules": [
+    {
+      "id": "tool:toolkit-netdisk-accounts",
+      "name": "网盘服务",
+      "title": "网盘服务",
+      "author": "DeepCloud Community",
+      "version": "3",
+      "category": "capability",
+      "description": "提供网盘扫码登录网页登录能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 20,
+      "capabilityBase": true,
+      "roles": [
+        "stream-resolver"
+      ],
+      "contentHash": "d9094cbd290c",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-accounts/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "d9094cbd290c",
+          "updatedAt": "2026-12-04",
+          "notes": "提供网盘扫码登录网页登录能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-netdisk-accounts/v3-d9094c.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "0cd342cc50f7",
+          "updatedAt": "2026-12-04",
+          "notes": "提供网盘扫码登录网页登录能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-netdisk-accounts/v3.json"
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-netdisk-resolver",
+      "name": "网盘挂载与直链解析",
+      "title": "网盘挂载与直链解析",
+      "author": "DeepCloud Community",
+      "version": "3",
+      "category": "capability",
+      "description": "提供网盘目录浏览、分享直链解析和 WebDAV 挂载能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 30,
+      "capabilityBase": true,
+      "roles": [
+        "stream-resolver"
+      ],
+      "contentHash": "bdffa29cd96b",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-resolver/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "bdffa29cd96b",
+          "updatedAt": "2026-12-04",
+          "notes": "提供网盘目录浏览、分享直链解析和 WebDAV 挂载能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-netdisk-resolver/v3-bdffa2.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "2cf64115f3d4",
+          "updatedAt": "2026-12-04",
+          "notes": "提供网盘目录浏览、分享直链解析和 WebDAV 挂载能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-netdisk-resolver/v3.json"
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-tvbox-live-hub",
+      "name": "TVBox 与直播服务",
+      "title": "TVBox 与直播服务",
+      "author": "DeepCloud Community",
+      "version": "15",
+      "category": "capability",
+      "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 40,
+      "capabilityBase": true,
+      "roles": [
+        "searchable-source",
+        "catalog-provider"
+      ],
+      "contentHash": "1a3651448339",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tvbox-live-hub/rule.json",
+      "versions": [
+        {
+          "version": "15",
+          "contentHash": "1a3651448339",
+          "updatedAt": "2026-12-09",
+          "notes": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-tvbox-live-hub/v15.json"
+        }
+      ],
+      "updatedAt": "2026-12-09",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-tmdb-scraper",
+      "name": "影视元数据刮削",
+      "title": "影视元数据刮削",
+      "author": "DeepCloud Community",
+      "version": "2",
+      "category": "capability",
+      "description": "提供 TMDB 海报简介自动刮削和热门榜单能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 50,
+      "capabilityBase": true,
+      "roles": [
+        "metadata-provider",
+        "searchable-source"
+      ],
+      "contentHash": "5c963c4fce4d",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tmdb-scraper/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "5c963c4fce4d",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 TMDB 海报简介自动刮削和热门榜单能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-tmdb-scraper/v2-5c963c.json"
+        },
+        {
+          "version": "2",
+          "contentHash": "83429920d212",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 TMDB 海报简介自动刮削和热门榜单能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-tmdb-scraper/v2.json"
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-series-tracker",
+      "name": "剧集追更服务",
+      "title": "剧集追更服务",
+      "author": "DeepCloud Community",
+      "version": "3",
+      "category": "capability",
+      "description": "提供剧集追更记录管理与更新检查能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 60,
+      "capabilityBase": true,
+      "roles": [
+        "tracker-provider"
+      ],
+      "contentHash": "34172d1e407a",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-series-tracker/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "34172d1e407a",
+          "updatedAt": "2026-12-09",
+          "notes": "提供剧集追更记录管理与更新检查能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-series-tracker/v3-34172d.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "dbd207f664b2",
+          "updatedAt": "2026-12-09",
+          "notes": "提供剧集追更记录管理与更新检查能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-series-tracker/v3.json"
+        }
+      ],
+      "updatedAt": "2026-12-09",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-env-detector",
+      "name": "运行环境检测",
+      "title": "运行环境检测",
+      "author": "DeepCloud Community",
+      "version": "10",
+      "category": "capability",
+      "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 70,
+      "capabilityBase": true,
+      "roles": [
+        "system-utility"
+      ],
+      "contentHash": "aac30b43bb77",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-env-detector/rule.json",
+      "versions": [
+        {
+          "version": "10",
+          "contentHash": "aac30b43bb77",
+          "updatedAt": "2026-12-09",
+          "notes": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-env-detector/v10-aac30b.json"
+        },
+        {
+          "version": "10",
+          "contentHash": "382ff2e95bf9",
+          "updatedAt": "2026-12-09",
+          "notes": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-env-detector/v10.json"
+        }
+      ],
+      "updatedAt": "2026-12-09",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-catvod-host",
+      "name": "猫源运行服务",
+      "title": "猫源运行服务",
+      "author": "DeepCloud Community",
+      "version": "3",
+      "category": "capability",
+      "description": "提供 CatVod 猫源导入运行和片源播放解析能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 80,
+      "capabilityBase": true,
+      "roles": [
+        "searchable-source",
+        "stream-resolver"
+      ],
+      "contentHash": "f85130c4bd0f",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-catvod-host/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "f85130c4bd0f",
+          "updatedAt": "2026-12-11",
+          "notes": "提供 CatVod 猫源导入运行和片源播放解析能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-catvod-host/v3-f85130.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "7610c7c1f4d7",
+          "updatedAt": "2026-12-11",
+          "notes": "提供 CatVod 猫源导入运行和片源播放解析能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-catvod-host/v3.json"
+        }
+      ],
+      "updatedAt": "2026-12-11",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-magnet-player",
+      "name": "磁力云播",
+      "title": "磁力云播",
+      "author": "DeepCloud Community",
+      "version": "2",
+      "category": "capability",
+      "description": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 90,
+      "capabilityBase": true,
+      "roles": [
+        "magnet-provider",
+        "stream-resolver"
+      ],
+      "protocols": [
+        "magnet",
+        "thunder",
+        "ed2k"
+      ],
+      "contentHash": "41e43861d4f1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-magnet-player/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "41e43861d4f1",
+          "updatedAt": "2026-12-10",
+          "notes": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-magnet-player/v2-41e438.json"
+        },
+        {
+          "version": "2",
+          "contentHash": "9738840cca7d",
+          "updatedAt": "2026-12-10",
+          "notes": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-magnet-player/v2.json"
+        }
+      ],
+      "updatedAt": "2026-12-10",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-media-server",
+      "name": "媒体服务器连接",
+      "title": "媒体服务器连接",
+      "author": "DeepCloud Community",
+      "version": "2",
+      "category": "capability",
+      "description": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 100,
+      "capabilityBase": true,
+      "roles": [
+        "searchable-source"
+      ],
+      "contentHash": "b607096ec4a4",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-media-server/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "b607096ec4a4",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-media-server/v2-b60709.json"
+        },
+        {
+          "version": "2",
+          "contentHash": "1131f5b67c85",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-media-server/v2.json"
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-python-spider",
+      "name": "Python 爬虫运行服务",
+      "title": "Python 爬虫运行服务",
+      "author": "DeepCloud Community",
+      "version": "2",
+      "category": "capability",
+      "description": "提供 Python 爬虫脚本执行和片源解析能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 110,
+      "capabilityBase": true,
+      "roles": [
+        "searchable-source"
+      ],
+      "contentHash": "9dadbe526a4c",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-python-spider/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "9dadbe526a4c",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 Python 爬虫脚本执行和片源解析能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-python-spider/v2-9dadbe.json"
+        },
+        {
+          "version": "2",
+          "contentHash": "e2686b51d2cf",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 Python 爬虫脚本执行和片源解析能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-python-spider/v2.json"
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-ui-kit",
+      "name": "通用组件库",
+      "title": "通用组件库",
+      "author": "DeepCloud Community",
+      "version": "4",
+      "category": "capability",
+      "description": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "standard",
+      "sortOrder": 540,
+      "capabilityBase": true,
+      "roles": [
+        "widget-provider"
+      ],
+      "contentHash": "44c989028d7c",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-ui-kit/rule.json",
+      "versions": [
+        {
+          "version": "4",
+          "contentHash": "44c989028d7c",
+          "updatedAt": "2026-12-04",
+          "notes": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-ui-kit/v4-44c989.json"
+        },
+        {
+          "version": "4",
+          "contentHash": "c80b63e0d83f",
+          "updatedAt": "2026-12-04",
+          "notes": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-ui-kit/v4.json"
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-widget-hub",
+      "name": "扩展组件与页面",
+      "title": "扩展组件与页面",
+      "author": "DeepCloud Community",
+      "version": "3",
+      "category": "capability",
+      "description": "提供第三方脚本组件运行和自定义页面展示能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "standard",
+      "sortOrder": 550,
+      "capabilityBase": true,
+      "roles": [
+        "widget-provider",
+        "searchable-source"
+      ],
+      "contentHash": "1e9a52e3e9c0",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-widget-hub/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "1e9a52e3e9c0",
+          "updatedAt": "2026-12-04",
+          "notes": "提供第三方脚本组件运行和自定义页面展示能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-widget-hub/v3-1e9a52.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "6606430c1020",
+          "updatedAt": "2026-12-04",
+          "notes": "提供第三方脚本组件运行和自定义页面展示能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-widget-hub/v3.json"
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-video-enhancer",
+      "name": "播放画面调节",
+      "title": "播放画面调节",
+      "author": "DeepCloud Community",
+      "version": "2",
+      "category": "capability",
+      "description": "提供播放器亮度、对比度和饱和度画面调节能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "standard",
+      "sortOrder": 560,
+      "capabilityBase": true,
+      "roles": [
+        "system-utility"
+      ],
+      "contentHash": "ad70365d1dc4",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-video-enhancer/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "ad70365d1dc4",
+          "updatedAt": "2026-12-04",
+          "notes": "提供播放器亮度、对比度和饱和度画面调节能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-video-enhancer/v2-ad7036.json"
+        },
+        {
+          "version": "2",
+          "contentHash": "ab0baa972552",
+          "updatedAt": "2026-12-04",
+          "notes": "提供播放器亮度、对比度和饱和度画面调节能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-video-enhancer/v2.json"
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    }
+  ]
+}

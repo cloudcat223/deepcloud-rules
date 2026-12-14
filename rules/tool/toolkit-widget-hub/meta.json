@@ -2,7 +2,7 @@
   "id": "toolkit-widget-hub",
   "name": "扩展组件与页面",
   "title": "扩展组件与页面",
-  "category": "tool",
+  "category": "capability",
   "engine": "deep-dsl-v1",
   "version": 3,
   "author": "DeepCloud Community",
@@ -16,5 +16,6 @@
   ],
   "updatedAt": "2026-12-04",
   "recommendTier": "standard",
-  "sortOrder": 550
+  "sortOrder": 550,
+  "capabilityBase": true
 }

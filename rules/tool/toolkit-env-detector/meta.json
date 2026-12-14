@@ -2,7 +2,7 @@
   "id": "toolkit-env-detector",
   "name": "运行环境检测",
   "title": "运行环境检测",
-  "category": "tool",
+  "category": "capability",
   "engine": "deep-dsl-v1",
   "version": 10,
   "author": "DeepCloud Community",
@@ -18,5 +18,6 @@
   ],
   "updatedAt": "2026-12-09",
   "recommendTier": "core",
-  "sortOrder": 70
+  "sortOrder": 70,
+  "capabilityBase": true
 }

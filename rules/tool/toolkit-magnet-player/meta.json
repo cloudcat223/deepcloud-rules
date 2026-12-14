@@ -4,7 +4,7 @@
   "title": "磁力云播",
   "author": "DeepCloud Community",
   "version": 2,
-  "category": "tool",
+  "category": "capability",
   "engine": "deep-dsl-v1",
   "roles": [
     "magnet-provider",
@@ -24,5 +24,6 @@
   "description": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
   "updatedAt": "2026-12-10",
   "recommendTier": "core",
-  "sortOrder": 90
+  "sortOrder": 90,
+  "capabilityBase": true
 }
