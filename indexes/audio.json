@@ -1,7 +1,7 @@
 {
   "category": "audio",
   "total": 3,
-  "updatedAt": "2026-12-14T13:16:29.443Z",
+  "updatedAt": "2026-12-14T13:26:32.281Z",
   "rules": [
     {
       "id": "audio:zhenyin-music",
@@ -19,9 +19,16 @@
       "roles": [
         "searchable-source"
       ],
-      "contentHash": "c4f58014f98e",
+      "contentHash": "4b79c8ee725d",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/zhenyin-music/rule.json",
       "versions": [
+        {
+          "version": "3",
+          "contentHash": "4b79c8ee725d",
+          "updatedAt": "2026-12-07",
+          "notes": "原生 DeepApp 音乐播放器与无损歌曲聚合检索工具",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/audio/zhenyin-music/v3-4b79c8.json"
+        },
         {
           "version": "3",
           "contentHash": "c4f58014f98e",
@@ -46,9 +53,16 @@
       "assetKind": "hiker_rule",
       "recommendTier": "standard",
       "sortOrder": 510,
-      "contentHash": "31319bbb439b",
+      "contentHash": "274de4fbc8ac",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-author/rule.json",
       "versions": [
+        {
+          "version": "0",
+          "contentHash": "274de4fbc8ac",
+          "updatedAt": "2026-11-14",
+          "notes": "社区音乐发现与在线试听规则（支持歌单浏览与关键词搜歌）",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/audio/rule-author/v0-274de4.json"
+        },
         {
           "version": "0",
           "contentHash": "31319bbb439b",
@@ -73,9 +87,16 @@
       "assetKind": "hiker_rule",
       "recommendTier": "standard",
       "sortOrder": 520,
-      "contentHash": "c9e28b3f79c1",
+      "contentHash": "3f109d83aafe",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-deepcloud/rule.json",
       "versions": [
+        {
+          "version": "6",
+          "contentHash": "3f109d83aafe",
+          "updatedAt": "2026-12-07",
+          "notes": "多平台聚合音乐试听与歌词/高品质音源检索站",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/audio/rule-deepcloud/v6-3f109d.json"
+        },
         {
           "version": "6",
           "contentHash": "c9e28b3f79c1",

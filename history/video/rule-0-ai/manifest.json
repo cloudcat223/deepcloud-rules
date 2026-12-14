@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "0",
+      "contentHash": "4401b94fa28d",
+      "updatedAt": "2026-11-13",
+      "notes": "全看网影视点播与站内检索聚合规则",
+      "file": "v0-4401b9.json"
+    },
+    {
+      "version": "0",
       "contentHash": "e3437210273b",
       "updatedAt": "2026-11-13",
       "notes": "全看网影视点播与站内检索聚合规则",

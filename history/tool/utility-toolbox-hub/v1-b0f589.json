@@ -1,0 +1,271 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "utility-toolbox-hub",
+    "name": "官方效率工具箱",
+    "version": 1,
+    "entryPage": "home",
+    "description": "基于 ListGroup/ListRow 与 openModal 构建的纯白盒工具类微应用模板（测速、口令解析、接口调试）。",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "pipelines": {
+    "loadSources": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "installedRules"
+        }
+      ]
+    },
+    "probeSources": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "probeUrl",
+          "urls": "${state.sources}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "官方效率工具箱",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "tools",
+        "sources": [],
+        "customEndpoint": ""
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadSources",
+          "assignTo": "state.sources"
+        }
+      ],
+      "root": {
+        "id": "tool_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "工具箱",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "title": "工作台",
+              "items": [
+                {
+                  "label": "常用工具",
+                  "value": "tools",
+                  "icon": "home"
+                },
+                {
+                  "label": "节点测速",
+                  "value": "probe",
+                  "icon": "source"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "onChange": [
+          {
+            "type": "setState",
+            "patch": {
+              "activeView": "${event.value}"
+            }
+          }
+        ],
+        "children": [
+          {
+            "id": "tool_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "view_tools",
+                "type": "Column",
+                "props": {
+                  "viewKey": "tools",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "t_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "效率工具箱",
+                      "size": "2xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "t_group",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "t_import",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "link",
+                          "iconColor": "amber",
+                          "title": "导入剪贴板口令或规则",
+                          "subtitle": "支持 dcapp1: 原生微应用与传统海阔口令"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "importDialog"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "t_api_cfg",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "widgets",
+                          "iconColor": "emerald",
+                          "title": "保存调试接口变量",
+                          "subtitle": "应用隔离存储自定义 API Endpoint",
+                          "trailing": "${state.customEndpoint}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "title": "配置调试 Endpoint",
+                            "submitLabel": "保存",
+                            "fields": [
+                              {
+                                "field": "endpoint",
+                                "label": "接口 URL",
+                                "placeholder": "https://..."
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "setPref",
+                                "key": "customEndpoint",
+                                "value": "${form.endpoint}"
+                              },
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "customEndpoint": "${form.endpoint}"
+                                }
+                              },
+                              {
+                                "type": "toast",
+                                "message": "已保存调试地址"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "t_rules",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "tune",
+                          "iconColor": "indigo",
+                          "title": "小程序与规则仓库管理",
+                          "subtitle": "查看、启停或导出本地全部规则"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "ruleManager"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "view_probe",
+                "type": "Column",
+                "props": {
+                  "viewKey": "probe",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "p_head",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between"
+                    },
+                    "children": [
+                      {
+                        "id": "p_title",
+                        "type": "Text",
+                        "props": {
+                          "text": "源连通性批量测速",
+                          "size": "2xl",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "p_btn",
+                        "type": "ActionButton",
+                        "variant": "capsule",
+                        "props": {
+                          "label": "立即测速",
+                          "icon": "bolt"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeSources",
+                            "assignTo": "state.sources"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "p_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "desktop": 4,
+                        "tv": 3,
+                        "mobile": 1
+                      },
+                      "gap": 14
+                    },
+                    "bind": "${state.sources}",
+                    "itemTemplate": {
+                      "id": "p_card",
+                      "type": "SourceCard",
+                      "props": {
+                        "title": "${item.title}",
+                        "badge": "${item.badge}",
+                        "statusText": "${item.statusText}",
+                        "active": "${item.active}",
+                        "metricLeft": "${item.metricLeft}",
+                        "metricRight": "${item.metricRight}"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

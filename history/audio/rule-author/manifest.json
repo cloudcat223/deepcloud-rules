@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "0",
+      "contentHash": "274de4fbc8ac",
+      "updatedAt": "2026-11-14",
+      "notes": "社区音乐发现与在线试听规则（支持歌单浏览与关键词搜歌）",
+      "file": "v0-274de4.json"
+    },
+    {
+      "version": "0",
       "contentHash": "31319bbb439b",
       "updatedAt": "2026-11-14",
       "notes": "社区音乐发现与在线试听规则（支持歌单浏览与关键词搜歌）",

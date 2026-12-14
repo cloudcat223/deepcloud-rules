@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "1",
+      "contentHash": "2ac5f1a03d40",
+      "updatedAt": "2026-11-28",
+      "notes": "可独立打开浏览亦可作为搜索页动态榜单供词扩展的 DeepPage DSL v1 发现组件（涵盖热播剧集、口碑电影、高分动漫、海外剧集与热播综艺实时榜单，点击条目直达全网聚合搜索）",
+      "file": "v1-2ac5f1.json"
+    },
+    {
+      "version": "1",
       "contentHash": "716b3ff4a42f",
       "updatedAt": "2026-11-28",
       "notes": "可独立打开浏览亦可作为搜索页动态榜单供词扩展的 DeepPage DSL v1 发现组件（涵盖热播剧集、口碑电影、高分动漫、海外剧集与热播综艺实时榜单，点击条目直达全网聚合搜索）",

@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "2",
+      "contentHash": "41e43861d4f1",
+      "updatedAt": "2026-12-10",
+      "notes": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
+      "file": "v2-41e438.json"
+    },
+    {
+      "version": "2",
       "contentHash": "9738840cca7d",
       "updatedAt": "2026-12-10",
       "notes": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",

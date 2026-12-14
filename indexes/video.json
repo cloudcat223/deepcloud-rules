@@ -1,7 +1,7 @@
 {
   "category": "video",
   "total": 13,
-  "updatedAt": "2026-12-14T13:16:29.443Z",
+  "updatedAt": "2026-12-14T13:26:32.281Z",
   "rules": [
     {
       "id": "video:quark-admin",
@@ -24,9 +24,16 @@
         "quark",
         "uc"
       ],
-      "contentHash": "44a427ad87d3",
+      "contentHash": "cfd419905256",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/quark-admin/rule.json",
       "versions": [
+        {
+          "version": "35",
+          "contentHash": "cfd419905256",
+          "updatedAt": "2026-12-12",
+          "notes": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser)、全参数透传多清晰度解析与单行胶囊工具栏",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/quark-admin/v35-cfd419.json"
+        },
         {
           "version": "35",
           "contentHash": "44a427ad87d3",
@@ -150,9 +157,16 @@
       "assetKind": "hiker_rule",
       "recommendTier": "standard",
       "sortOrder": 610,
-      "contentHash": "ef796cbac236",
+      "contentHash": "9966209c37da",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/4k-ai/rule.json",
       "versions": [
+        {
+          "version": "8",
+          "contentHash": "9966209c37da",
+          "updatedAt": "2026-11-14",
+          "notes": "4K 高清影视资源点播站（含播放进度记忆修复）",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/4k-ai/v8-996620.json"
+        },
         {
           "version": "8",
           "contentHash": "ef796cbac236",
@@ -176,9 +190,16 @@
       "assetKind": "hiker_rule",
       "recommendTier": "standard",
       "sortOrder": 630,
-      "contentHash": "ddc27cb62689",
+      "contentHash": "284c773c12cc",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/6-author/rule.json",
       "versions": [
+        {
+          "version": "1.0.0",
+          "contentHash": "284c773c12cc",
+          "updatedAt": "2026-11-14",
+          "notes": "爱瓜影视多源点播聚合规则，支持分类筛选与快速搜片",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/6-author/v1.0.0-284c77.json"
+        },
         {
           "version": "1.0.0",
           "contentHash": "ddc27cb62689",
@@ -203,9 +224,16 @@
       "assetKind": "hiker_rule",
       "recommendTier": "standard",
       "sortOrder": 640,
-      "contentHash": "9bcdcef5d794",
+      "contentHash": "ce5472c54b53",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/cy-deepcloud/rule.json",
       "versions": [
+        {
+          "version": "20250527",
+          "contentHash": "ce5472c54b53",
+          "updatedAt": "2026-12-02",
+          "notes": "哔哩生态影视/番剧/UP 主内容聚合浏览与高清解析规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/cy-deepcloud/v20250527-ce5472.json"
+        },
         {
           "version": "20250527",
           "contentHash": "9bcdcef5d794",
@@ -229,9 +257,16 @@
       "assetKind": "hiker_rule",
       "recommendTier": "standard",
       "sortOrder": 650,
-      "contentHash": "403f1d3fd2b3",
+      "contentHash": "04bca26cfe5d",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/fengye-cinema/rule.json",
       "versions": [
+        {
+          "version": "v202611137",
+          "contentHash": "04bca26cfe5d",
+          "updatedAt": "2026-11-12",
+          "notes": "枫叶影院影视聚合小程序，支持首页热播、分类浏览、搜索与多线路高清解析播放",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/fengye-cinema/vv202611137-04bca2.json"
+        },
         {
           "version": "v202611137",
           "contentHash": "403f1d3fd2b3",
@@ -289,9 +324,16 @@
       "assetKind": "hiker_rule",
       "recommendTier": "standard",
       "sortOrder": 680,
-      "contentHash": "e3437210273b",
+      "contentHash": "4401b94fa28d",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-0-ai/rule.json",
       "versions": [
+        {
+          "version": "0",
+          "contentHash": "4401b94fa28d",
+          "updatedAt": "2026-11-13",
+          "notes": "全看网影视点播与站内检索聚合规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-0-ai/v0-4401b9.json"
+        },
         {
           "version": "0",
           "contentHash": "e3437210273b",
