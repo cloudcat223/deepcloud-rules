@@ -1,0 +1,12 @@
+{
+  "id": "audio:zhenyin-music",
+  "versions": [
+    {
+      "version": "3",
+      "contentHash": "c4f58014f98e",
+      "updatedAt": "2026-12-07",
+      "notes": "原生 DeepApp 音乐播放器与无损歌曲聚合检索工具",
+      "file": "v3.json"
+    }
+  ]
+}

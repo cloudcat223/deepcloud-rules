@@ -6,7 +6,7 @@
   "app": {
     "id": "toolkit-tvbox-live-hub",
     "name": "TVBox 与直播服务",
-    "version": 14,
+    "version": 15,
     "entryPage": "home",
     "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
     "author": "DeepCloud Community"
@@ -42,10 +42,19 @@
         "id": "tvbox_subscription",
         "section": "影视源与网盘",
         "title": "TVBox 影视源",
-        "subtitle": "单仓/多仓 JSON 或 CMS 接口地址（jar 站点仅手机端支持）",
+        "subtitle": "单仓/多仓 JSON、加密配置或 CMS 接口（支持桌面受管 JRE / 手机 / 局域网协同）",
         "icon": "layers",
         "color": "#2563EB",
-        "target": "toolkitConfigTvBox"
+        "target": "toolkitConfigTvBox",
+        "pipeline": "importSubscription",
+        "modal": {
+          "title": "导入 TVBox 影视源",
+          "submitLabel": "解析并导入",
+          "fields": [
+            { "field": "customName", "label": "来源名称（可选）", "placeholder": "例如：主线影视" },
+            { "field": "url", "label": "订阅 / 多仓 / 加密配置地址", "placeholder": "输入 http/https 订阅地址" }
+          ]
+        }
       },
       {
         "id": "tvbox_live",
@@ -54,7 +63,17 @@
         "subtitle": "M3U / TXT 直播列表地址",
         "icon": "sensors",
         "color": "#F59E0B",
-        "target": "toolkitConfigLive"
+        "target": "toolkitConfigLive",
+        "pipeline": "importSubscription",
+        "modal": {
+          "title": "导入 M3U / TXT 直播源",
+          "submitLabel": "导入直播",
+          "fields": [
+            { "field": "customName", "label": "频道名称", "placeholder": "例如：高清直播" },
+            { "field": "url", "label": "直播列表地址", "placeholder": "输入 http/https 直播地址" },
+            { "field": "isLiveOnly", "label": "仅直播 (true/false)", "defaultValue": "true" }
+          ]
+        }
       },
       {
         "id": "tvbox_zip",
@@ -2133,8 +2152,48 @@
                         },
                         "onClick": [
                           {
-                            "type": "openHost",
-                            "target": "toolkitConfigTvBox"
+                            "type": "openModal",
+                            "title": "导入 TVBox 影视源",
+                            "submitLabel": "解析并导入",
+                            "fields": [
+                              {
+                                "field": "customName",
+                                "label": "来源名称（可选）",
+                                "placeholder": "例如：主线影视"
+                              },
+                              {
+                                "field": "url",
+                                "label": "订阅 / 多仓 / 加密配置地址",
+                                "placeholder": "输入 http/https 订阅地址"
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "importSubscription",
+                                "params": {
+                                  "url": "${form.url}",
+                                  "customName": "${form.customName}",
+                                  "isLiveOnly": false
+                                },
+                                "assignTo": "state.lastImport",
+                                "errorTo": "state.errorBanner"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "probeSources",
+                                "params": {
+                                  "capabilityFilter": "${state.sourceFilter}",
+                                  "jarRuntime": "${state.jarRuntime}",
+                                  "lanStatus": "${state.lanStatus}"
+                                },
+                                "assignTo": "state.filteredSources"
+                              },
+                              {
+                                "type": "toast",
+                                "message": "已导入 TVBox 订阅资源"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -2149,8 +2208,48 @@
                         },
                         "onClick": [
                           {
-                            "type": "openHost",
-                            "target": "toolkitConfigLive"
+                            "type": "openModal",
+                            "title": "导入 M3U / TXT 直播源",
+                            "submitLabel": "导入直播",
+                            "fields": [
+                              {
+                                "field": "customName",
+                                "label": "频道名称",
+                                "placeholder": "例如：高清直播"
+                              },
+                              {
+                                "field": "url",
+                                "label": "直播列表地址",
+                                "placeholder": "输入 http/https 直播地址"
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "importSubscription",
+                                "params": {
+                                  "url": "${form.url}",
+                                  "customName": "${form.customName}",
+                                  "isLiveOnly": true
+                                },
+                                "assignTo": "state.lastImport",
+                                "errorTo": "state.errorBanner"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "probeSources",
+                                "params": {
+                                  "capabilityFilter": "${state.sourceFilter}",
+                                  "jarRuntime": "${state.jarRuntime}",
+                                  "lanStatus": "${state.lanStatus}"
+                                },
+                                "assignTo": "state.filteredSources"
+                              },
+                              {
+                                "type": "toast",
+                                "message": "已导入直播频道列表"
+                              }
+                            ]
                           }
                         ]
                       },

@@ -1,0 +1,12 @@
+{
+  "id": "tool:toolkit-series-tracker",
+  "versions": [
+    {
+      "version": "3",
+      "contentHash": "dbd207f664b2",
+      "updatedAt": "2026-12-09",
+      "notes": "提供剧集追更记录管理与更新检查能力",
+      "file": "v3.json"
+    }
+  ]
+}

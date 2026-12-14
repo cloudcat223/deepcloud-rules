@@ -1,0 +1,12 @@
+{
+  "id": "tool:utility-toolbox-hub",
+  "versions": [
+    {
+      "version": "1",
+      "contentHash": "36fbebf50658",
+      "updatedAt": "2026-11-29",
+      "notes": "基于 ListGroup/ListRow 与 openModal 构建的纯白盒工具类微应用模板（测速、口令解析、接口调试）。",
+      "file": "v1.json"
+    }
+  ]
+}

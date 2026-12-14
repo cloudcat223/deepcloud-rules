@@ -1,0 +1,12 @@
+{
+  "id": "tool:toolkit-netdisk-resolver",
+  "versions": [
+    {
+      "version": "3",
+      "contentHash": "2cf64115f3d4",
+      "updatedAt": "2026-12-04",
+      "notes": "提供网盘目录浏览、分享直链解析和 WebDAV 挂载能力",
+      "file": "v3.json"
+    }
+  ]
+}

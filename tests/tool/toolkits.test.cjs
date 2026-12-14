@@ -49,7 +49,7 @@ test('工具分类下全部 DeepPage DSL v1 模板与工具包格式完备且零
     const urls = (rawStr.match(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/gi) || [])
       .filter((u) => {
         if (/\.(?:example|invalid)$/i.test(u)) return false;
-        if (/^https:\/\/(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net)$/i.test(u)) return false;
+        if (/^https:\/\/(?:raw\.githubusercontent\.com|(?:cdn|fastly|gcore)\.jsdelivr\.net)$/i.test(u)) return false;
         if (slug === 'toolkit-env-detector' && allowedRuntimeHost.test(u)) return false;
         return true;
       });

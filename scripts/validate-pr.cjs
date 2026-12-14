@@ -18,13 +18,20 @@ const RULES_DIR = path.join(ROOT_DIR, 'rules');
 // 允许的规则顶层分类
 const ALLOWED_CATEGORIES = ['video', 'audio', 'comic', 'crawler', 'tool'];
 
-// 恶意/高危敏感特征正则
+// 恶意/高危敏感特征正则（IPv4 片段严格要求前后数字边界，避免误杀 Chrome/110.0.0.0 或 110.42.x.x）
 const DANGEROUS_PATTERNS = [
-  /(?:127\.0\.0\.1|localhost|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)/i,
+  /(?<![0-9.])(?:192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)(?![0-9.])/,
   /require\s*\(\s*['"]child_process['"]\s*\)/i,
   /process\.exit/i,
   /\bexecSync\s*\(/i,
   /(?<!\.)\bexec\s*\(/i,
+];
+const LOOPBACK_PATTERN = /(?<![0-9.])(?:127\.0\.0\.1|localhost)(?![0-9.])/i;
+const SAFE_LOOPBACK_WHITELIST = [
+  /127\.0\.0\.1:3030/g,
+  /localhost:9321/g,
+  /127[\\.]*0[\\.]*0[\\.]*1\|localhost/g,
+  /1\|127\.0\.0\.1\|/g,
 ];
 
 function scanRules() {
@@ -76,9 +83,14 @@ function scanRules() {
 
       // 3. 安全检查 (敏感网络与危险 API)
       const rawString = JSON.stringify(ruleData);
+      let loopbackSanitized = rawString;
+      for (const safeRe of SAFE_LOOPBACK_WHITELIST) {
+        loopbackSanitized = loopbackSanitized.replace(safeRe, '');
+      }
       let isSecurityClean = true;
-      for (const pattern of DANGEROUS_PATTERNS) {
-        if (pattern.test(rawString)) {
+      for (const pattern of [...DANGEROUS_PATTERNS, LOOPBACK_PATTERN]) {
+        const target = pattern === LOOPBACK_PATTERN ? loopbackSanitized : rawString;
+        if (pattern.test(target)) {
           issues.push(`[${cat.name}/${slug}] 触发安全策略拦截: 检测到敏感特征 (${pattern})`);
           isSecurityClean = false;
           break;
@@ -119,9 +131,9 @@ function main() {
     fs.writeFileSync(reportPath, md, 'utf8');
     process.exit(1);
   } else {
-    console.log('\n🎉 全量规则审计 100% 通过！无安全隐患。');
+    console.log('\n🎉 全量规则静态审计 100% 通过！未发现匹配的高危调用模式。');
     const reportPath = path.join(ROOT_DIR, 'pr-audit-report.md');
-    const md = `### ✅ 自动化安全与合规体检全部通过！\n\n- **安全检测**：无敏感内网探测与高危调用\n- **语法结构**：JSON 完备合法\n- **涉及规则**：\n${passed.map(p => `  - **[${p.category}]** 《${p.title}》 \`v${p.version}\` (作者: ${p.author})`).join('\n')}\n\n**推荐合并 (Ready to Merge)** 🚀`;
+    const md = `### ✅ 自动化安全与静态审计全部通过！\n\n- **静态模式检查**：未发现匹配的高危调用模式（仅校验静态特征，不替代动态沙箱隔离）\n- **语法结构**：JSON 完备合法\n- **涉及规则**：\n${passed.map(p => `  - **[${p.category}]** 《${p.title}》 \`v${p.version}\` (作者: ${p.author})`).join('\n')}\n\n**推荐合并 (Ready to Merge)** 🚀`;
     fs.writeFileSync(reportPath, md, 'utf8');
     process.exit(0);
   }

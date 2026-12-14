@@ -4,140 +4,6 @@
   "updatedAt": "2026-12-11T19:18:24.135Z",
   "rules": [
     {
-      "id": "audio:rule-author",
-      "name": "生活需要音乐",
-      "title": "生活需要音乐",
-      "author": "社区作者",
-      "version": "0",
-      "category": "audio",
-      "description": "初次提交通用",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-author/rule.json",
-      "updatedAt": "2026-11-14",
-      "installStatus": "available"
-    },
-    {
-      "id": "audio:rule-deepcloud",
-      "name": "皮卡丘音乐站",
-      "title": "皮卡丘音乐站",
-      "author": "CharlesPikachu + DeepCloud",
-      "version": "6",
-      "category": "audio",
-      "description": "音乐",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-deepcloud/rule.json",
-      "updatedAt": "2026-12-07",
-      "installStatus": "available"
-    },
-    {
-      "id": "audio:zhenyin-music",
-      "name": "枕音",
-      "title": "枕音",
-      "author": "deepcloud",
-      "version": "3",
-      "category": "audio",
-      "description": "音乐提交说明给",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "searchable-source"
-      ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/zhenyin-music/rule.json",
-      "updatedAt": "2026-12-07",
-      "installStatus": "available"
-    },
-    {
-      "id": "comic:q-deepcloud",
-      "name": "模板·Q",
-      "title": "模板·Q",
-      "author": "发粪涂墙",
-      "version": "25090800",
-      "category": "comic",
-      "description": "首次提交",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/q-deepcloud/rule.json",
-      "updatedAt": "2026-12-02",
-      "installStatus": "available"
-    },
-    {
-      "id": "comic:rule-0-ai",
-      "name": "全看网",
-      "title": "全看网",
-      "author": "0℃AI",
-      "version": "0",
-      "category": "comic",
-      "description": "初次提交",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-0-ai/rule.json",
-      "updatedAt": "2026-11-13",
-      "installStatus": "available"
-    },
-    {
-      "id": "comic:rule-author",
-      "name": "聚阅",
-      "title": "聚阅",
-      "author": "社区作者",
-      "version": "10",
-      "category": "comic",
-      "description": "初次提交",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-author/rule.json",
-      "updatedAt": "2026-11-14",
-      "installStatus": "available"
-    },
-    {
-      "id": "comic:rule-loydgik",
-      "name": "云盘君.简",
-      "title": "云盘君.简",
-      "author": "小棉袄🌞&@LoyDgIk",
-      "version": "183",
-      "category": "comic",
-      "description": "1",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-loydgik/rule.json",
-      "updatedAt": "2026-11-13",
-      "installStatus": "available"
-    },
-    {
-      "id": "comic:rule-xiao",
-      "name": "毒舌电影",
-      "title": "毒舌电影",
-      "author": "xiao",
-      "version": "1",
-      "category": "comic",
-      "description": "修复 cdndefend 动态求解与网络自愈管道",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-xiao/rule.json",
-      "updatedAt": "2026-11-17",
-      "installStatus": "available"
-    },
-    {
-      "id": "comic:rule-yunshen",
-      "name": "云深",
-      "title": "云深",
-      "author": "小棉袄🌞&@LoyDgIk",
-      "version": "200",
-      "category": "comic",
-      "description": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "searchable-source"
-      ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/rule-yunshen/rule.json",
-      "updatedAt": "2026-12-12",
-      "installStatus": "available"
-    },
-    {
       "id": "tool:biecuile-shell-template",
       "name": "影客",
       "title": "影客",
@@ -148,109 +14,23 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 10,
       "roles": [
         "searchable-source"
       ],
+      "contentHash": "bdf3635b35f9",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/biecuile-shell-template/rule.json",
+      "versions": [
+        {
+          "version": "17",
+          "contentHash": "bdf3635b35f9",
+          "updatedAt": "2026-12-09",
+          "notes": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/biecuile-shell-template/v17.json"
+        }
+      ],
       "updatedAt": "2026-12-09",
-      "installStatus": "available"
-    },
-    {
-      "id": "tool:hot-trends-board",
-      "name": "全网热搜风向标",
-      "title": "全网热搜风向标",
-      "author": "DeepCloud Community",
-      "version": "1",
-      "category": "tool",
-      "description": "可独立打开浏览亦可作为搜索页动态榜单供词扩展的 DeepPage DSL v1 发现组件（涵盖热播剧集、口碑电影、高分动漫、海外剧集与热播综艺实时榜单，点击条目直达全网聚合搜索）",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "search-discovery",
-        "trending-provider"
-      ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/hot-trends-board/rule.json",
-      "updatedAt": "2026-11-28",
-      "installStatus": "available"
-    },
-    {
-      "id": "tool:toolkit-catvod-host",
-      "name": "猫源运行服务",
-      "title": "猫源运行服务",
-      "author": "DeepCloud Community",
-      "version": "3",
-      "category": "tool",
-      "description": "提供 CatVod 猫源导入运行和片源播放解析能力",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "searchable-source",
-        "stream-resolver"
-      ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-catvod-host/rule.json",
-      "updatedAt": "2026-12-11",
-      "installStatus": "available"
-    },
-    {
-      "id": "tool:toolkit-env-detector",
-      "name": "运行环境检测",
-      "title": "运行环境检测",
-      "author": "DeepCloud Community",
-      "version": "9",
-      "category": "tool",
-      "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "system-utility"
-      ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-env-detector/rule.json",
-      "updatedAt": "2026-12-09",
-      "installStatus": "available"
-    },
-    {
-      "id": "tool:toolkit-magnet-player",
-      "name": "磁力云播",
-      "title": "磁力云播",
-      "author": "DeepCloud Community",
-      "version": "2",
-      "category": "tool",
-      "description": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "magnet-provider",
-        "stream-resolver"
-      ],
-      "protocols": [
-        "magnet",
-        "thunder",
-        "ed2k"
-      ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-magnet-player/rule.json",
-      "updatedAt": "2026-12-10",
-      "installStatus": "available"
-    },
-    {
-      "id": "tool:toolkit-media-server",
-      "name": "媒体服务器连接",
-      "title": "媒体服务器连接",
-      "author": "DeepCloud Community",
-      "version": "2",
-      "category": "tool",
-      "description": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "searchable-source"
-      ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-media-server/rule.json",
-      "updatedAt": "2026-12-04",
       "installStatus": "available"
     },
     {
@@ -264,10 +44,22 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 20,
       "roles": [
         "stream-resolver"
       ],
+      "contentHash": "0cd342cc50f7",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-accounts/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "0cd342cc50f7",
+          "updatedAt": "2026-12-04",
+          "notes": "提供网盘扫码登录网页登录能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-netdisk-accounts/v3.json"
+        }
+      ],
       "updatedAt": "2026-12-04",
       "installStatus": "available"
     },
@@ -282,46 +74,53 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 30,
       "roles": [
         "stream-resolver"
       ],
+      "contentHash": "2cf64115f3d4",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-resolver/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "2cf64115f3d4",
+          "updatedAt": "2026-12-04",
+          "notes": "提供网盘目录浏览、分享直链解析和 WebDAV 挂载能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-netdisk-resolver/v3.json"
+        }
+      ],
       "updatedAt": "2026-12-04",
       "installStatus": "available"
     },
     {
-      "id": "tool:toolkit-python-spider",
-      "name": "Python 爬虫运行服务",
-      "title": "Python 爬虫运行服务",
+      "id": "tool:toolkit-tvbox-live-hub",
+      "name": "TVBox 与直播服务",
+      "title": "TVBox 与直播服务",
       "author": "DeepCloud Community",
-      "version": "2",
+      "version": "15",
       "category": "tool",
-      "description": "提供 Python 爬虫脚本执行和片源解析能力",
+      "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 40,
       "roles": [
-        "searchable-source"
+        "searchable-source",
+        "catalog-provider"
       ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-python-spider/rule.json",
-      "updatedAt": "2026-12-04",
-      "installStatus": "available"
-    },
-    {
-      "id": "tool:toolkit-series-tracker",
-      "name": "剧集追更服务",
-      "title": "剧集追更服务",
-      "author": "DeepCloud Community",
-      "version": "3",
-      "category": "tool",
-      "description": "提供剧集追更记录管理与更新检查能力",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "tracker-provider"
+      "contentHash": "1a3651448339",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tvbox-live-hub/rule.json",
+      "versions": [
+        {
+          "version": "15",
+          "contentHash": "1a3651448339",
+          "updatedAt": "2026-12-09",
+          "notes": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-tvbox-live-hub/v15.json"
+        }
       ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-series-tracker/rule.json",
       "updatedAt": "2026-12-09",
       "installStatus": "available"
     },
@@ -336,31 +135,582 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 50,
       "roles": [
         "metadata-provider",
         "searchable-source"
       ],
+      "contentHash": "83429920d212",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tmdb-scraper/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "83429920d212",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 TMDB 海报简介自动刮削和热门榜单能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-tmdb-scraper/v2.json"
+        }
+      ],
       "updatedAt": "2026-12-04",
       "installStatus": "available"
     },
     {
-      "id": "tool:toolkit-tvbox-live-hub",
-      "name": "TVBox 与直播服务",
-      "title": "TVBox 与直播服务",
+      "id": "tool:toolkit-series-tracker",
+      "name": "剧集追更服务",
+      "title": "剧集追更服务",
       "author": "DeepCloud Community",
-      "version": "14",
+      "version": "3",
       "category": "tool",
-      "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
+      "description": "提供剧集追更记录管理与更新检查能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 60,
+      "roles": [
+        "tracker-provider"
+      ],
+      "contentHash": "dbd207f664b2",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-series-tracker/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "dbd207f664b2",
+          "updatedAt": "2026-12-09",
+          "notes": "提供剧集追更记录管理与更新检查能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-series-tracker/v3.json"
+        }
+      ],
+      "updatedAt": "2026-12-09",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-env-detector",
+      "name": "运行环境检测",
+      "title": "运行环境检测",
+      "author": "DeepCloud Community",
+      "version": "10",
+      "category": "tool",
+      "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 70,
+      "roles": [
+        "system-utility"
+      ],
+      "contentHash": "382ff2e95bf9",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-env-detector/rule.json",
+      "versions": [
+        {
+          "version": "10",
+          "contentHash": "382ff2e95bf9",
+          "updatedAt": "2026-12-09",
+          "notes": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-env-detector/v10.json"
+        }
+      ],
+      "updatedAt": "2026-12-09",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-catvod-host",
+      "name": "猫源运行服务",
+      "title": "猫源运行服务",
+      "author": "DeepCloud Community",
+      "version": "3",
+      "category": "tool",
+      "description": "提供 CatVod 猫源导入运行和片源播放解析能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 80,
       "roles": [
         "searchable-source",
-        "catalog-provider"
+        "stream-resolver"
       ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tvbox-live-hub/rule.json",
-      "updatedAt": "2026-12-09",
+      "contentHash": "7610c7c1f4d7",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-catvod-host/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "7610c7c1f4d7",
+          "updatedAt": "2026-12-11",
+          "notes": "提供 CatVod 猫源导入运行和片源播放解析能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-catvod-host/v3.json"
+        }
+      ],
+      "updatedAt": "2026-12-11",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-magnet-player",
+      "name": "磁力云播",
+      "title": "磁力云播",
+      "author": "DeepCloud Community",
+      "version": "2",
+      "category": "tool",
+      "description": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 90,
+      "roles": [
+        "magnet-provider",
+        "stream-resolver"
+      ],
+      "protocols": [
+        "magnet",
+        "thunder",
+        "ed2k"
+      ],
+      "contentHash": "9738840cca7d",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-magnet-player/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "9738840cca7d",
+          "updatedAt": "2026-12-10",
+          "notes": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-magnet-player/v2.json"
+        }
+      ],
+      "updatedAt": "2026-12-10",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-media-server",
+      "name": "媒体服务器连接",
+      "title": "媒体服务器连接",
+      "author": "DeepCloud Community",
+      "version": "2",
+      "category": "tool",
+      "description": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 100,
+      "roles": [
+        "searchable-source"
+      ],
+      "contentHash": "1131f5b67c85",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-media-server/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "1131f5b67c85",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-media-server/v2.json"
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:toolkit-python-spider",
+      "name": "Python 爬虫运行服务",
+      "title": "Python 爬虫运行服务",
+      "author": "DeepCloud Community",
+      "version": "2",
+      "category": "tool",
+      "description": "提供 Python 爬虫脚本执行和片源解析能力",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 110,
+      "roles": [
+        "searchable-source"
+      ],
+      "contentHash": "e2686b51d2cf",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-python-spider/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "e2686b51d2cf",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 Python 爬虫脚本执行和片源解析能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-python-spider/v2.json"
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:hot-trends-board",
+      "name": "全网热搜风向标",
+      "title": "全网热搜风向标",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "可独立打开浏览亦可作为搜索页动态榜单供词扩展的 DeepPage DSL v1 发现组件（涵盖热播剧集、口碑电影、高分动漫、海外剧集与热播综艺实时榜单，点击条目直达全网聚合搜索）",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 120,
+      "roles": [
+        "search-discovery",
+        "trending-provider"
+      ],
+      "contentHash": "716b3ff4a42f",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/hot-trends-board/rule.json",
+      "versions": [
+        {
+          "version": "1",
+          "contentHash": "716b3ff4a42f",
+          "updatedAt": "2026-11-28",
+          "notes": "可独立打开浏览亦可作为搜索页动态榜单供词扩展的 DeepPage DSL v1 发现组件（涵盖热播剧集、口碑电影、高分动漫、海外剧集与热播综艺实时榜单，点击条目直达全网聚合搜索）",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/hot-trends-board/v1.json"
+        }
+      ],
+      "updatedAt": "2026-11-28",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:quark-admin",
+      "name": "Quark.简",
+      "title": "Quark.简",
+      "author": "@LoyDgIk & DeepCloud",
+      "version": "35",
+      "category": "video",
+      "description": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser)、全参数透传多清晰度解析与单行胶囊工具栏",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "recommended",
+      "sortOrder": 200,
+      "roles": [
+        "netdisk-provider",
+        "stream-resolver"
+      ],
+      "protocols": [
+        "quark",
+        "uc"
+      ],
+      "contentHash": "44a427ad87d3",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/quark-admin/rule.json",
+      "versions": [
+        {
+          "version": "35",
+          "contentHash": "44a427ad87d3",
+          "updatedAt": "2026-12-12",
+          "notes": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser)、全参数透传多清晰度解析与单行胶囊工具栏",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/quark-admin/v35.json"
+        }
+      ],
+      "updatedAt": "2026-12-12",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:rule-yunshen",
+      "name": "云深",
+      "title": "云深",
+      "author": "小棉袄🌞&@LoyDgIk",
+      "version": "201",
+      "category": "video",
+      "description": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "recommended",
+      "sortOrder": 220,
+      "roles": [
+        "searchable-source"
+      ],
+      "contentHash": "b73de8e43af1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-yunshen/rule.json",
+      "versions": [
+        {
+          "version": "201",
+          "contentHash": "b73de8e43af1",
+          "updatedAt": "2026-12-14",
+          "notes": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-yunshen/v201-b73de8.json"
+        },
+        {
+          "version": "201",
+          "contentHash": "c576c81506f7",
+          "updatedAt": "2026-12-12",
+          "notes": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-yunshen/v201.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:rule-loydgik",
+      "name": "云盘君.简",
+      "title": "云盘君.简",
+      "author": "小棉袄🌞&@LoyDgIk",
+      "version": "183",
+      "category": "tool",
+      "description": "网盘搜索引擎精简版，支持多源聚合检索与云盘直链播放",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "recommended",
+      "sortOrder": 230,
+      "contentHash": "a0a0002b8901",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/rule-loydgik/rule.json",
+      "versions": [
+        {
+          "version": "183",
+          "contentHash": "a0a0002b8901",
+          "updatedAt": "2026-12-14",
+          "notes": "网盘搜索引擎精简版，支持多源聚合检索与云盘直链播放",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/rule-loydgik/v183.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:juyue-hub",
+      "name": "聚阅",
+      "title": "聚阅",
+      "author": "社区作者",
+      "version": "10",
+      "category": "tool",
+      "description": "视界综合聚合入口（v10 稳定版），支持多站点订阅扩展与影视阅读混合浏览",
+      "icon": "https://s1.ax1x.com/2023/04/16/p99qbR0.png",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "recommended",
+      "sortOrder": 240,
+      "contentHash": "ecf123c3ed40",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/juyue-hub/rule.json",
+      "versions": [
+        {
+          "version": "10",
+          "contentHash": "ecf123c3ed40",
+          "updatedAt": "2026-12-14",
+          "notes": "视界综合聚合入口（v10 稳定版），支持多站点订阅扩展与影视阅读混合浏览",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/juyue-hub/v10-ecf123.json"
+        },
+        {
+          "version": "10",
+          "contentHash": "98c1892360d6",
+          "updatedAt": "2026-11-14",
+          "notes": "视界综合聚合入口（v10 稳定版），支持多站点订阅扩展与影视阅读混合浏览",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/juyue-hub/v10.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:dmghk",
+      "name": "动漫共和国",
+      "title": "动漫共和国",
+      "author": "DeepCloud",
+      "version": "11",
+      "category": "video",
+      "description": "动漫共和国官方精选番剧、日漫国漫与剧场版超清原画在线播放，支持21:9大屏沉浸轮播与最高画质稳定原画专线",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "recommended",
+      "sortOrder": 250,
+      "contentHash": "a9b315fc5324",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/dmghk/rule.json",
+      "versions": [
+        {
+          "version": "11",
+          "contentHash": "a9b315fc5324",
+          "updatedAt": "2026-11-06",
+          "notes": "动漫共和国官方精选番剧、日漫国漫与剧场版超清原画在线播放，支持21:9大屏沉浸轮播与最高画质稳定原画专线",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/dmghk/v11.json"
+        }
+      ],
+      "updatedAt": "2026-11-06",
+      "installStatus": "available"
+    },
+    {
+      "id": "audio:zhenyin-music",
+      "name": "枕音",
+      "title": "枕音",
+      "author": "deepcloud",
+      "version": "3",
+      "category": "audio",
+      "description": "原生 DeepApp 音乐播放器与无损歌曲聚合检索工具",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "recommended",
+      "sortOrder": 260,
+      "roles": [
+        "searchable-source"
+      ],
+      "contentHash": "c4f58014f98e",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/zhenyin-music/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "c4f58014f98e",
+          "updatedAt": "2026-12-07",
+          "notes": "原生 DeepApp 音乐播放器与无损歌曲聚合检索工具",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/audio/zhenyin-music/v3.json"
+        }
+      ],
+      "updatedAt": "2026-12-07",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:ysc-vod-matrix",
+      "name": "影仓",
+      "title": "影仓",
+      "author": "Lightconer & DeepCloud",
+      "version": "4",
+      "category": "video",
+      "description": "多源直连聚合影视，支持流式搜索与秒播",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "recommended",
+      "sortOrder": 270,
+      "roles": [
+        "searchable-source"
+      ],
+      "contentHash": "13e84c306a26",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
+      "versions": [
+        {
+          "version": "4",
+          "contentHash": "13e84c306a26",
+          "updatedAt": "2026-12-14",
+          "notes": "多源直连聚合影视，支持流式搜索与秒播",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/ysc-vod-matrix/v4-13e84c.json"
+        },
+        {
+          "version": "4",
+          "contentHash": "4bc68a0a02b0",
+          "updatedAt": "2026-12-04",
+          "notes": "多源直连聚合影视，支持流式搜索与秒播",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/ysc-vod-matrix/v4.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:utility-toolbox-hub",
+      "name": "官方效率工具箱",
+      "title": "官方效率工具箱",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "基于 ListGroup/ListRow 与 openModal 构建的纯白盒工具类微应用模板（测速、口令解析、接口调试）。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "recommended",
+      "sortOrder": 280,
+      "contentHash": "36fbebf50658",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/utility-toolbox-hub/rule.json",
+      "versions": [
+        {
+          "version": "1",
+          "contentHash": "36fbebf50658",
+          "updatedAt": "2026-11-29",
+          "notes": "基于 ListGroup/ListRow 与 openModal 构建的纯白盒工具类微应用模板（测速、口令解析、接口调试）。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/utility-toolbox-hub/v1.json"
+        }
+      ],
+      "updatedAt": "2026-11-29",
+      "installStatus": "available"
+    },
+    {
+      "id": "audio:rule-author",
+      "name": "生活需要音乐",
+      "title": "生活需要音乐",
+      "author": "社区作者",
+      "version": "0",
+      "category": "audio",
+      "description": "社区音乐发现与在线试听规则（支持歌单浏览与关键词搜歌）",
+      "icon": "https://android-artworks.25pp.com/fs08/2024/04/07/7/110_225c0251d8960eef66618f3c50ca9fa5_con_130x130.png",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 510,
+      "contentHash": "31319bbb439b",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-author/rule.json",
+      "versions": [
+        {
+          "version": "0",
+          "contentHash": "31319bbb439b",
+          "updatedAt": "2026-11-14",
+          "notes": "社区音乐发现与在线试听规则（支持歌单浏览与关键词搜歌）",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/audio/rule-author/v0.json"
+        }
+      ],
+      "updatedAt": "2026-11-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "audio:rule-deepcloud",
+      "name": "皮卡丘音乐站",
+      "title": "皮卡丘音乐站",
+      "author": "CharlesPikachu + DeepCloud",
+      "version": "6",
+      "category": "audio",
+      "description": "多平台聚合音乐试听与歌词/高品质音源检索站",
+      "icon": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 520,
+      "contentHash": "c9e28b3f79c1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-deepcloud/rule.json",
+      "versions": [
+        {
+          "version": "6",
+          "contentHash": "c9e28b3f79c1",
+          "updatedAt": "2026-12-07",
+          "notes": "多平台聚合音乐试听与歌词/高品质音源检索站",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/audio/rule-deepcloud/v6.json"
+        }
+      ],
+      "updatedAt": "2026-12-07",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:q-deepcloud",
+      "name": "模板·Q",
+      "title": "模板·Q",
+      "author": "发粪涂墙",
+      "version": "25090800",
+      "category": "tool",
+      "description": "通用模板工具箱规则，支持自定义搜源拼装与快速扩展调试",
+      "icon": "http://q1.qlogo.cn/g?b=qq&nk=569617079&s=640",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 530,
+      "contentHash": "bc3b40a80389",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/q-deepcloud/rule.json",
+      "versions": [
+        {
+          "version": "25090800",
+          "contentHash": "bc3b40a80389",
+          "updatedAt": "2026-12-14",
+          "notes": "通用模板工具箱规则，支持自定义搜源拼装与快速扩展调试",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/q-deepcloud/v25090800-bc3b40.json"
+        },
+        {
+          "version": "25090800",
+          "contentHash": "ae3df2b2761e",
+          "updatedAt": "2026-12-02",
+          "notes": "通用模板工具箱规则，支持自定义搜源拼装与快速扩展调试",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/q-deepcloud/v25090800.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
       "installStatus": "available"
     },
     {
@@ -374,28 +724,22 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "recommendTier": "standard",
+      "sortOrder": 540,
       "roles": [
         "widget-provider"
       ],
+      "contentHash": "c80b63e0d83f",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-ui-kit/rule.json",
-      "updatedAt": "2026-12-04",
-      "installStatus": "available"
-    },
-    {
-      "id": "tool:toolkit-video-enhancer",
-      "name": "播放画面调节",
-      "title": "播放画面调节",
-      "author": "DeepCloud Community",
-      "version": "2",
-      "category": "tool",
-      "description": "提供播放器亮度、对比度和饱和度画面调节能力",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "system-utility"
+      "versions": [
+        {
+          "version": "4",
+          "contentHash": "c80b63e0d83f",
+          "updatedAt": "2026-12-04",
+          "notes": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-ui-kit/v4.json"
+        }
       ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-video-enhancer/rule.json",
       "updatedAt": "2026-12-04",
       "installStatus": "available"
     },
@@ -410,41 +754,54 @@
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
+      "recommendTier": "standard",
+      "sortOrder": 550,
       "roles": [
         "widget-provider",
         "searchable-source"
       ],
+      "contentHash": "6606430c1020",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-widget-hub/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "6606430c1020",
+          "updatedAt": "2026-12-04",
+          "notes": "提供第三方脚本组件运行和自定义页面展示能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-widget-hub/v3.json"
+        }
+      ],
       "updatedAt": "2026-12-04",
       "installStatus": "available"
     },
     {
-      "id": "tool:utility-toolbox-hub",
-      "name": "官方效率工具箱",
-      "title": "官方效率工具箱",
+      "id": "tool:toolkit-video-enhancer",
+      "name": "播放画面调节",
+      "title": "播放画面调节",
       "author": "DeepCloud Community",
-      "version": "1",
+      "version": "2",
       "category": "tool",
-      "description": "基于 ListGroup/ListRow 与 openModal 构建的纯白盒工具类微应用模板（测速、口令解析、接口调试）。",
+      "description": "提供播放器亮度、对比度和饱和度画面调节能力",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/utility-toolbox-hub/rule.json",
-      "updatedAt": "2026-11-29",
-      "installStatus": "available"
-    },
-    {
-      "id": "video:128-author",
-      "name": "海阔视界云简搜索引擎 (全集离线版)",
-      "title": "海阔视界云简搜索引擎 (全集离线版)",
-      "author": "社区作者",
-      "version": "1.0.0",
-      "category": "video",
-      "description": "云盘君简规则",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/128-author/rule.json",
-      "updatedAt": "2026-11-13",
+      "recommendTier": "standard",
+      "sortOrder": 560,
+      "roles": [
+        "system-utility"
+      ],
+      "contentHash": "ab0baa972552",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-video-enhancer/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "ab0baa972552",
+          "updatedAt": "2026-12-04",
+          "notes": "提供播放器亮度、对比度和饱和度画面调节能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-video-enhancer/v2.json"
+        }
+      ],
+      "updatedAt": "2026-12-04",
       "installStatus": "available"
     },
     {
@@ -454,25 +811,23 @@
       "author": "Ai+其他规则文件修改版",
       "version": "8",
       "category": "video",
-      "description": "初次提交",
+      "description": "4K 高清影视资源点播站（含播放进度记忆修复）",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 610,
+      "contentHash": "ef796cbac236",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/4k-ai/rule.json",
+      "versions": [
+        {
+          "version": "8",
+          "contentHash": "ef796cbac236",
+          "updatedAt": "2026-11-14",
+          "notes": "4K 高清影视资源点播站（含播放进度记忆修复）",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/4k-ai/v8.json"
+        }
+      ],
       "updatedAt": "2026-11-14",
-      "installStatus": "available"
-    },
-    {
-      "id": "video:4k-author",
-      "name": "影探4K",
-      "title": "影探4K",
-      "author": "海豚🐬",
-      "version": "20261111",
-      "category": "video",
-      "description": "首次提交",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/4k-author/rule.json",
-      "updatedAt": "2026-11-13",
       "installStatus": "available"
     },
     {
@@ -482,10 +837,22 @@
       "author": "社区作者",
       "version": "1.0.0",
       "category": "video",
-      "description": "初次提交",
+      "description": "爱瓜影视多源点播聚合规则，支持分类筛选与快速搜片",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 630,
+      "contentHash": "ddc27cb62689",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/6-author/rule.json",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "contentHash": "ddc27cb62689",
+          "updatedAt": "2026-11-14",
+          "notes": "爱瓜影视多源点播聚合规则，支持分类筛选与快速搜片",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/6-author/v1.0.0.json"
+        }
+      ],
       "updatedAt": "2026-11-14",
       "installStatus": "available"
     },
@@ -496,25 +863,24 @@
       "author": "侠名",
       "version": "20250527",
       "category": "video",
-      "description": "首次提交",
+      "description": "哔哩生态影视/番剧/UP 主内容聚合浏览与高清解析规则",
+      "icon": "hiker://files/rules/cy/tubiao/bilibili.svg",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 640,
+      "contentHash": "9bcdcef5d794",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/cy-deepcloud/rule.json",
+      "versions": [
+        {
+          "version": "20250527",
+          "contentHash": "9bcdcef5d794",
+          "updatedAt": "2026-12-02",
+          "notes": "哔哩生态影视/番剧/UP 主内容聚合浏览与高清解析规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/cy-deepcloud/v20250527.json"
+        }
+      ],
       "updatedAt": "2026-12-02",
-      "installStatus": "available"
-    },
-    {
-      "id": "video:dmghk",
-      "name": "动漫共和国",
-      "title": "动漫共和国",
-      "author": "DeepCloud",
-      "version": "11",
-      "category": "video",
-      "description": "动漫共和国官方精选番剧、日漫国漫与剧场版超清原画在线播放，支持21:9大屏沉浸轮播与最高画质稳定原画专线",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/dmghk/rule.json",
-      "updatedAt": "2026-11-06",
       "installStatus": "available"
     },
     {
@@ -527,36 +893,47 @@
       "description": "枫叶影院影视聚合小程序，支持首页热播、分类浏览、搜索与多线路高清解析播放",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 650,
+      "contentHash": "403f1d3fd2b3",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/fengye-cinema/rule.json",
+      "versions": [
+        {
+          "version": "v202611137",
+          "contentHash": "403f1d3fd2b3",
+          "updatedAt": "2026-11-12",
+          "notes": "枫叶影院影视聚合小程序，支持首页热播、分类浏览、搜索与多线路高清解析播放",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/fengye-cinema/vv202611137.json"
+        }
+      ],
       "updatedAt": "2026-11-12",
       "installStatus": "available"
     },
     {
-      "id": "video:media-admin",
+      "id": "tool:media-deepcloud",
       "name": "星集Media",
       "title": "星集Media",
       "author": "不知道叫啥好",
       "version": "2026101402",
-      "category": "video",
-      "description": "首次提交",
+      "category": "tool",
+      "description": "星集 Media 综合影视与多解析源聚合规则（含 Python 兼容修复）",
+      "icon": "https://img1.doubanio.com/favicon.ico",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/media-admin/rule.json",
-      "updatedAt": "2026-12-02",
-      "installStatus": "available"
-    },
-    {
-      "id": "video:media-deepcloud",
-      "name": "星集Media",
-      "title": "星集Media",
-      "author": "不知道叫啥好",
-      "version": "2026101402",
-      "category": "video",
-      "description": "更新修复墨海中Python兼容问题",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/media-deepcloud/rule.json",
-      "updatedAt": "2026-12-03",
+      "recommendTier": "standard",
+      "sortOrder": 660,
+      "contentHash": "3da0d0c61356",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/media-deepcloud/rule.json",
+      "versions": [
+        {
+          "version": "2026101402",
+          "contentHash": "3da0d0c61356",
+          "updatedAt": "2026-12-14",
+          "notes": "星集 Media 综合影视与多解析源聚合规则（含 Python 兼容修复）",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/media-deepcloud/v2026101402.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
       "installStatus": "available"
     },
     {
@@ -566,52 +943,57 @@
       "author": "狗浩啊",
       "version": "3",
       "category": "video",
-      "description": "首次提交",
+      "description": "MINO 高清影视站点浏览与站内搜索播放规则",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 670,
+      "contentHash": "efc35a6fce8a",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/mino-author/rule.json",
-      "updatedAt": "2026-12-10",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "efc35a6fce8a",
+          "updatedAt": "2026-12-14",
+          "notes": "MINO 高清影视站点浏览与站内搜索播放规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/mino-author/v3-efc35a.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "b999ff4f22e7",
+          "updatedAt": "2026-12-10",
+          "notes": "MINO 高清影视站点浏览与站内搜索播放规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/mino-author/v3.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
       "installStatus": "available"
     },
     {
-      "id": "video:pan-source-wogg",
-      "name": "玩偶哥哥[网盘搜源]",
-      "title": "玩偶哥哥[网盘搜源]",
-      "author": "DeepCloud Community",
-      "version": "1",
+      "id": "video:rule-0-ai",
+      "name": "全看网",
+      "title": "全看网",
+      "author": "0℃AI",
+      "version": "0",
       "category": "video",
-      "description": "标准 pan-search-source 子程序：导出 search 与 extractLinks 供云盘君.简动态回源抓链",
+      "description": "全看网影视点播与站内检索聚合规则",
+      "icon": "https://acc.szfx.top/file/a1bb285ec0a7549def84e800873b7508",
       "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "pan-search-source"
+      "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 680,
+      "contentHash": "e3437210273b",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-0-ai/rule.json",
+      "versions": [
+        {
+          "version": "0",
+          "contentHash": "e3437210273b",
+          "updatedAt": "2026-11-13",
+          "notes": "全看网影视点播与站内检索聚合规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-0-ai/v0.json"
+        }
       ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/pan-source-wogg/rule.json",
-      "updatedAt": "2026-12-05",
-      "installStatus": "available"
-    },
-    {
-      "id": "video:quark-admin",
-      "name": "Quark.简",
-      "title": "Quark.简",
-      "author": "@LoyDgIk & DeepCloud",
-      "version": "34",
-      "category": "video",
-      "description": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser)、全参数透传多清晰度解析与单行胶囊工具栏",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "netdisk-provider",
-        "stream-resolver"
-      ],
-      "protocols": [
-        "quark",
-        "uc"
-      ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/quark-admin/rule.json",
-      "updatedAt": "2026-12-12",
+      "updatedAt": "2026-11-13",
       "installStatus": "available"
     },
     {
@@ -621,25 +1003,64 @@
       "author": "爱妃",
       "version": "2",
       "category": "video",
-      "description": "更新规则分组并递增版本",
+      "description": "闪剧综合影视与短剧聚合点播规则",
+      "icon": "#ff6354ef",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 690,
+      "contentHash": "c3e8d64a7496",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-author/rule.json",
-      "updatedAt": "2026-12-11",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "c3e8d64a7496",
+          "updatedAt": "2026-12-14",
+          "notes": "闪剧综合影视与短剧聚合点播规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-author/v2-c3e8d6.json"
+        },
+        {
+          "version": "2",
+          "contentHash": "c47480093de7",
+          "updatedAt": "2026-12-11",
+          "notes": "闪剧综合影视与短剧聚合点播规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-author/v2.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
       "installStatus": "available"
     },
     {
-      "id": "video:rule-deepcloud",
-      "name": "聚阅",
-      "title": "聚阅",
-      "author": "deepcloud",
-      "version": "12",
+      "id": "video:rule-xiao",
+      "name": "毒舌电影",
+      "title": "毒舌电影",
+      "author": "xiao",
+      "version": "1",
       "category": "video",
-      "description": "首次提交",
+      "description": "修复 cdndefend 动态求解与网络自愈管道",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-deepcloud/rule.json",
-      "updatedAt": "2026-12-02",
+      "recommendTier": "standard",
+      "sortOrder": 700,
+      "contentHash": "3ef576ea5d30",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-xiao/rule.json",
+      "versions": [
+        {
+          "version": "1",
+          "contentHash": "3ef576ea5d30",
+          "updatedAt": "2026-12-14",
+          "notes": "修复 cdndefend 动态求解与网络自愈管道",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-xiao/v1-3ef576.json"
+        },
+        {
+          "version": "1",
+          "contentHash": "cb375c26a4a1",
+          "updatedAt": "2026-11-17",
+          "notes": "修复 cdndefend 动态求解与网络自愈管道",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-xiao/v1.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
       "installStatus": "available"
     },
     {
@@ -653,40 +1074,54 @@
       "icon": "https://www.hello8oo6shuf.com/favicon.ico",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 710,
+      "contentHash": "76b5c3df7f70",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/t9-cinema/rule.json",
-      "updatedAt": "2026-11-12",
-      "installStatus": "available"
-    },
-    {
-      "id": "video:ysc-vod-matrix",
-      "name": "影仓",
-      "title": "影仓",
-      "author": "Lightconer & DeepCloud",
-      "version": "4",
-      "category": "video",
-      "description": "多源直连聚合影视，支持流式搜索与秒播",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "roles": [
-        "searchable-source"
+      "versions": [
+        {
+          "version": "202611121",
+          "contentHash": "76b5c3df7f70",
+          "updatedAt": "2026-12-14",
+          "notes": "T9影院影视聚合小程序，支持首页推荐、分类筛选、全站搜索与多线路高清播放",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/t9-cinema/v202611121-76b5c3.json"
+        },
+        {
+          "version": "202611121",
+          "contentHash": "b40355905cc5",
+          "updatedAt": "2026-11-12",
+          "notes": "T9影院影视聚合小程序，支持首页推荐、分类筛选、全站搜索与多线路高清播放",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/t9-cinema/v202611121.json"
+        }
       ],
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-14",
       "installStatus": "available"
     },
     {
-      "id": "video:yuedm-deepcloud",
+      "id": "comic:yuedm-deepcloud",
       "name": "阅动漫",
       "title": "阅动漫",
       "author": "小米粥&你们可以叫我狗浩啊",
       "version": "416",
-      "category": "video",
-      "description": "首次提交",
+      "category": "comic",
+      "description": "阅动漫新番时间表、日漫国漫分类索引与多线播放规则",
+      "icon": "https://14719.kstore.space/Image_1795872622535_581.jpg",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/yuedm-deepcloud/rule.json",
-      "updatedAt": "2026-12-02",
+      "recommendTier": "standard",
+      "sortOrder": 720,
+      "contentHash": "7e6e245636ae",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/comic/yuedm-deepcloud/rule.json",
+      "versions": [
+        {
+          "version": "416",
+          "contentHash": "7e6e245636ae",
+          "updatedAt": "2026-12-14",
+          "notes": "阅动漫新番时间表、日漫国漫分类索引与多线播放规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/comic/yuedm-deepcloud/v416.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
       "installStatus": "available"
     }
   ]

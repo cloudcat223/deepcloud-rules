@@ -3,6 +3,8 @@
   "author": "社区作者",
   "version": "1.0.0",
   "category": "audio",
-  "description": "初次提交通用",
-  "updatedAt": "2026-11-14"
+  "description": "社区音乐发现与在线试听规则（支持歌单浏览与关键词搜歌）",
+  "updatedAt": "2026-11-14",
+  "recommendTier": "standard",
+  "sortOrder": 510
 }

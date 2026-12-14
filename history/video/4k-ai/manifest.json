@@ -1,0 +1,12 @@
+{
+  "id": "video:4k-ai",
+  "versions": [
+    {
+      "version": "8",
+      "contentHash": "ef796cbac236",
+      "updatedAt": "2026-11-14",
+      "notes": "4K 高清影视资源点播站（含播放进度记忆修复）",
+      "file": "v8.json"
+    }
+  ]
+}

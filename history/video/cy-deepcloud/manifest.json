@@ -1,0 +1,12 @@
+{
+  "id": "video:cy-deepcloud",
+  "versions": [
+    {
+      "version": "20250527",
+      "contentHash": "9bcdcef5d794",
+      "updatedAt": "2026-12-02",
+      "notes": "哔哩生态影视/番剧/UP 主内容聚合浏览与高清解析规则",
+      "file": "v20250527.json"
+    }
+  ]
+}

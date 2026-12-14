@@ -3,7 +3,9 @@
   "author": "CharlesPikachu + DeepCloud",
   "version": "6",
   "category": "audio",
-  "description": "音乐",
+  "description": "多平台聚合音乐试听与歌词/高品质音源检索站",
   "updatedAt": "2026-12-07",
-  "contributor": "deepcloud"
+  "contributor": "deepcloud",
+  "recommendTier": "standard",
+  "sortOrder": 520
 }

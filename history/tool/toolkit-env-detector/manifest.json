@@ -1,0 +1,12 @@
+{
+  "id": "tool:toolkit-env-detector",
+  "versions": [
+    {
+      "version": "10",
+      "contentHash": "382ff2e95bf9",
+      "updatedAt": "2026-12-09",
+      "notes": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",
+      "file": "v10.json"
+    }
+  ]
+}

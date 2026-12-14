@@ -1,0 +1,19 @@
+{
+  "id": "video:ysc-vod-matrix",
+  "versions": [
+    {
+      "version": "4",
+      "contentHash": "13e84c306a26",
+      "updatedAt": "2026-12-14",
+      "notes": "多源直连聚合影视，支持流式搜索与秒播",
+      "file": "v4-13e84c.json"
+    },
+    {
+      "version": "4",
+      "contentHash": "4bc68a0a02b0",
+      "updatedAt": "2026-12-04",
+      "notes": "多源直连聚合影视，支持流式搜索与秒播",
+      "file": "v4.json"
+    }
+  ]
+}

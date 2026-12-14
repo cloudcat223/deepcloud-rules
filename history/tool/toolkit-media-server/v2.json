@@ -1,0 +1,383 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-media-server",
+    "name": "媒体服务器连接",
+    "version": 2,
+    "entryPage": "home",
+    "description": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "searchable-source"
+  ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "media-server-search",
+        "role": "searchable-source",
+        "pipeline": "search",
+        "description": "Emby / Jellyfin / 飞牛影视媒体库片源检索",
+        "priority": 75
+      }
+    ]
+  },
+  "exports": {
+    "pipelines": {
+      "loadSources": {
+        "description": "读取已配置的 Emby / 飞牛 / Jellyfin 服务器列表"
+      },
+      "saveServer": {
+        "description": "添加或更新媒体服务器地址与凭据（同步 localVault）"
+      },
+      "fetchCategories": {
+        "description": "获取已接入媒体库视图列表"
+      },
+      "fetchHome": {
+        "description": "浏览媒体库片单"
+      },
+      "search": {
+        "description": "媒体库检索导出能力"
+      },
+      "fetchDetail": {
+        "description": "获取详情与 DirectPlay 播放直链"
+      }
+    }
+  },
+  "pipelines": {
+    "loadSources": {
+      "description": "读取已配置的 Emby / 飞牛 / Jellyfin 服务器",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "mediaServer",
+          "action": "listSources"
+        }
+      ]
+    },
+    "saveServer": {
+      "description": "保存自定义媒体服务器至本地存储与 localVault",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "mediaServer",
+          "action": "upsertServer",
+          "kind": "${params.kind}",
+          "title": "${params.title}",
+          "baseUrl": "${params.baseUrl}",
+          "token": "${params.token}"
+        }
+      ]
+    },
+    "fetchCategories": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "mediaServer",
+          "action": "categories",
+          "sourceId": "${state.activeSourceId}"
+        }
+      ]
+    },
+    "fetchHome": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "mediaServer",
+          "action": "list",
+          "sourceId": "${state.activeSourceId}",
+          "category": "${state.category}",
+          "page": "${state.page}"
+        }
+      ]
+    },
+    "search": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "mediaServer",
+          "action": "search",
+          "sourceId": "${params.sourceId}",
+          "keyword": "${params.keyword}",
+          "page": "${params.page}"
+        }
+      ]
+    },
+    "fetchDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "mediaServer",
+          "action": "detail",
+          "sourceId": "${route.sourceId}",
+          "id": "${route.id}",
+          "title": "${route.title}",
+          "cover": "${route.cover}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "媒体服务器连接",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "page": 1,
+        "category": "",
+        "activeSourceId": "auto",
+        "sources": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadSources",
+          "assignTo": "state.sources"
+        }
+      ],
+      "root": {
+        "id": "ms_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "媒体服务器",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "媒体服务器",
+                  "value": "home",
+                  "icon": "source"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "children": [
+          {
+            "id": "ms_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "ms_view_home",
+                "type": "Column",
+                "props": {
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "ms_lbl_servers",
+                    "type": "Text",
+                    "props": {
+                      "text": "新增与管理",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "ms_grp_servers",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "ms_row_add_modal",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "server",
+                          "iconColor": "emerald",
+                          "title": "添加 Emby / Jellyfin / 飞牛服务器",
+                          "trailing": "配置"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "title": "连接个人媒体服务器",
+                            "submitLabel": "保存连接",
+                            "fields": [
+                              {
+                                "field": "kind",
+                                "label": "服务类型 (emby / jellyfin / fnos)",
+                                "placeholder": "emby"
+                              },
+                              {
+                                "field": "title",
+                                "label": "名称",
+                                "placeholder": "例如：客厅 NAS"
+                              },
+                              {
+                                "field": "baseUrl",
+                                "label": "服务器地址",
+                                "placeholder": "https://nas.example:8096"
+                              },
+                              {
+                                "field": "token",
+                                "label": "API Key / 访问令牌",
+                                "placeholder": "输入 Token 或留空"
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "saveServer",
+                                "params": {
+                                  "kind": "${form.kind}",
+                                  "title": "${form.title}",
+                                  "baseUrl": "${form.baseUrl}",
+                                  "token": "${form.token}"
+                                },
+                                "assignTo": "state.sources"
+                              },
+                              {
+                                "type": "toast",
+                                "message": "媒体服务器已保存至本机"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "ms_row_manage",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "purple",
+                          "title": "已接入服务器管理",
+                          "trailing": "管理"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitManageSources"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ms_lbl_server_list",
+                    "type": "Text",
+                    "props": {
+                      "text": "已配置服务器（动态列表）",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "ms_grp_server_list",
+                    "type": "ListGroup",
+                    "bind": "${state.sources}",
+                    "itemTemplate": {
+                      "id": "ms_srv_row",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "nas",
+                        "iconColor": "blue",
+                        "title": "${item.title}",
+                        "subtitle": "${item.url}",
+                        "trailing": "${item.badge}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "setState",
+                          "patch": {
+                            "activeSourceId": "${item.id}"
+                          }
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已选中服务器: ${item.title}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "ms_lbl_footer",
+                    "type": "Text",
+                    "props": {
+                      "text": "支持连接 Emby、飞牛影视 (fnOS) 和 Jellyfin 个人媒体库，服务器账号仅保存在本机。",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "detail": {
+      "title": "媒体播放详情",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "detail": {},
+        "playlists": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchDetail",
+          "assignTo": "state.detail"
+        }
+      ],
+      "root": {
+        "id": "tk_detail_root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "tk_detail_header",
+            "type": "DetailHeader",
+            "props": {
+              "title": "${route.title}",
+              "cover": "${route.cover}",
+              "description": "${state.detail.description}",
+              "year": "${state.detail.year}",
+              "rating": "${state.detail.rating}"
+            }
+          },
+          {
+            "id": "tk_detail_episodes",
+            "type": "EpisodeMatrix",
+            "variant": "pill",
+            "bind": "${state.detail.playlists}",
+            "onClick": [
+              {
+                "type": "playMedia",
+                "mediaType": "video",
+                "url": "${item.url}",
+                "urls": "${item.urls}",
+                "title": "${route.title}",
+                "episodeTitle": "${item.name}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

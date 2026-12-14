@@ -1,20 +1,141 @@
 {
   "category": "video",
-  "total": 8,
+  "total": 13,
+  "updatedAt": "2026-12-14T13:16:29.443Z",
   "rules": [
     {
-      "id": "video:128-author",
-      "name": "海阔视界云简搜索引擎 (全集离线版)",
-      "title": "海阔视界云简搜索引擎 (全集离线版)",
-      "author": "社区作者",
-      "version": "1.1.0",
+      "id": "video:quark-admin",
+      "name": "Quark.简",
+      "title": "Quark.简",
+      "author": "@LoyDgIk & DeepCloud",
+      "version": "35",
       "category": "video",
-      "description": "云盘君简离线完整搜索引擎规则包（含21条可执行搜索源）",
+      "description": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser)、全参数透传多清晰度解析与单行胶囊工具栏",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "recommended",
+      "sortOrder": 200,
+      "roles": [
+        "netdisk-provider",
+        "stream-resolver"
+      ],
+      "protocols": [
+        "quark",
+        "uc"
+      ],
+      "contentHash": "44a427ad87d3",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/quark-admin/rule.json",
+      "versions": [
+        {
+          "version": "35",
+          "contentHash": "44a427ad87d3",
+          "updatedAt": "2026-12-12",
+          "notes": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser)、全参数透传多清晰度解析与单行胶囊工具栏",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/quark-admin/v35.json"
+        }
+      ],
+      "updatedAt": "2026-12-12",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:rule-yunshen",
+      "name": "云深",
+      "title": "云深",
+      "author": "小棉袄🌞&@LoyDgIk",
+      "version": "201",
+      "category": "video",
+      "description": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "recommended",
+      "sortOrder": 220,
+      "roles": [
+        "searchable-source"
+      ],
+      "contentHash": "b73de8e43af1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-yunshen/rule.json",
+      "versions": [
+        {
+          "version": "201",
+          "contentHash": "b73de8e43af1",
+          "updatedAt": "2026-12-14",
+          "notes": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-yunshen/v201-b73de8.json"
+        },
+        {
+          "version": "201",
+          "contentHash": "c576c81506f7",
+          "updatedAt": "2026-12-12",
+          "notes": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-yunshen/v201.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:dmghk",
+      "name": "动漫共和国",
+      "title": "动漫共和国",
+      "author": "DeepCloud",
+      "version": "11",
+      "category": "video",
+      "description": "动漫共和国官方精选番剧、日漫国漫与剧场版超清原画在线播放，支持21:9大屏沉浸轮播与最高画质稳定原画专线",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/128-author/rule.json",
-      "contentHash": "75e7f10a4647",
-      "updatedAt": "2026-12-01",
+      "recommendTier": "recommended",
+      "sortOrder": 250,
+      "contentHash": "a9b315fc5324",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/dmghk/rule.json",
+      "versions": [
+        {
+          "version": "11",
+          "contentHash": "a9b315fc5324",
+          "updatedAt": "2026-11-06",
+          "notes": "动漫共和国官方精选番剧、日漫国漫与剧场版超清原画在线播放，支持21:9大屏沉浸轮播与最高画质稳定原画专线",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/dmghk/v11.json"
+        }
+      ],
+      "updatedAt": "2026-11-06",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:ysc-vod-matrix",
+      "name": "影仓",
+      "title": "影仓",
+      "author": "Lightconer & DeepCloud",
+      "version": "4",
+      "category": "video",
+      "description": "多源直连聚合影视，支持流式搜索与秒播",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "recommended",
+      "sortOrder": 270,
+      "roles": [
+        "searchable-source"
+      ],
+      "contentHash": "13e84c306a26",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
+      "versions": [
+        {
+          "version": "4",
+          "contentHash": "13e84c306a26",
+          "updatedAt": "2026-12-14",
+          "notes": "多源直连聚合影视，支持流式搜索与秒播",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/ysc-vod-matrix/v4-13e84c.json"
+        },
+        {
+          "version": "4",
+          "contentHash": "4bc68a0a02b0",
+          "updatedAt": "2026-12-04",
+          "notes": "多源直连聚合影视，支持流式搜索与秒播",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/ysc-vod-matrix/v4.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
       "installStatus": "available"
     },
     {
@@ -24,27 +145,23 @@
       "author": "Ai+其他规则文件修改版",
       "version": "8",
       "category": "video",
-      "description": "初次提交",
+      "description": "4K 高清影视资源点播站（含播放进度记忆修复）",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 610,
+      "contentHash": "ef796cbac236",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/4k-ai/rule.json",
-      "contentHash": "c5e8d363f930",
+      "versions": [
+        {
+          "version": "8",
+          "contentHash": "ef796cbac236",
+          "updatedAt": "2026-11-14",
+          "notes": "4K 高清影视资源点播站（含播放进度记忆修复）",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/4k-ai/v8.json"
+        }
+      ],
       "updatedAt": "2026-11-14",
-      "installStatus": "available"
-    },
-    {
-      "id": "video:4k-author",
-      "name": "影探4K",
-      "title": "影探4K",
-      "author": "海豚🐬",
-      "version": "20261111",
-      "category": "video",
-      "description": "首次提交",
-      "sourceType": "community",
-      "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/4k-author/rule.json",
-      "contentHash": "3b90d40e9e14",
-      "updatedAt": "2026-11-13",
       "installStatus": "available"
     },
     {
@@ -54,27 +171,50 @@
       "author": "社区作者",
       "version": "1.0.0",
       "category": "video",
-      "description": "初次提交",
+      "description": "爱瓜影视多源点播聚合规则，支持分类筛选与快速搜片",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 630,
+      "contentHash": "ddc27cb62689",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/6-author/rule.json",
-      "contentHash": "e52177162d41",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "contentHash": "ddc27cb62689",
+          "updatedAt": "2026-11-14",
+          "notes": "爱瓜影视多源点播聚合规则，支持分类筛选与快速搜片",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/6-author/v1.0.0.json"
+        }
+      ],
       "updatedAt": "2026-11-14",
       "installStatus": "available"
     },
     {
-      "id": "video:dmghk",
-      "name": "动漫共和国",
-      "title": "动漫共和国",
-      "author": "DeepCloud",
-      "version": "10",
+      "id": "video:cy-deepcloud",
+      "name": "哔哩.cy",
+      "title": "哔哩.cy",
+      "author": "侠名",
+      "version": "20250527",
       "category": "video",
-      "description": "动漫共和国官方精选番剧、日漫国漫与剧场版超清原画在线播放，支持21:9大屏沉浸轮播与最高画质稳定原画专线",
+      "description": "哔哩生态影视/番剧/UP 主内容聚合浏览与高清解析规则",
+      "icon": "hiker://files/rules/cy/tubiao/bilibili.svg",
       "sourceType": "community",
       "assetKind": "hiker_rule",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/dmghk/rule.json",
-      "contentHash": "79fd2bdce5fc",
-      "updatedAt": "2026-11-06",
+      "recommendTier": "standard",
+      "sortOrder": 640,
+      "contentHash": "9bcdcef5d794",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/cy-deepcloud/rule.json",
+      "versions": [
+        {
+          "version": "20250527",
+          "contentHash": "9bcdcef5d794",
+          "updatedAt": "2026-12-02",
+          "notes": "哔哩生态影视/番剧/UP 主内容聚合浏览与高清解析规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/cy-deepcloud/v20250527.json"
+        }
+      ],
+      "updatedAt": "2026-12-02",
       "installStatus": "available"
     },
     {
@@ -87,9 +227,147 @@
       "description": "枫叶影院影视聚合小程序，支持首页热播、分类浏览、搜索与多线路高清解析播放",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 650,
+      "contentHash": "403f1d3fd2b3",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/fengye-cinema/rule.json",
-      "contentHash": "fc4514cc8111",
+      "versions": [
+        {
+          "version": "v202611137",
+          "contentHash": "403f1d3fd2b3",
+          "updatedAt": "2026-11-12",
+          "notes": "枫叶影院影视聚合小程序，支持首页热播、分类浏览、搜索与多线路高清解析播放",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/fengye-cinema/vv202611137.json"
+        }
+      ],
       "updatedAt": "2026-11-12",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:mino-author",
+      "name": "MINO",
+      "title": "MINO",
+      "author": "狗浩啊",
+      "version": "3",
+      "category": "video",
+      "description": "MINO 高清影视站点浏览与站内搜索播放规则",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 670,
+      "contentHash": "efc35a6fce8a",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/mino-author/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "efc35a6fce8a",
+          "updatedAt": "2026-12-14",
+          "notes": "MINO 高清影视站点浏览与站内搜索播放规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/mino-author/v3-efc35a.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "b999ff4f22e7",
+          "updatedAt": "2026-12-10",
+          "notes": "MINO 高清影视站点浏览与站内搜索播放规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/mino-author/v3.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:rule-0-ai",
+      "name": "全看网",
+      "title": "全看网",
+      "author": "0℃AI",
+      "version": "0",
+      "category": "video",
+      "description": "全看网影视点播与站内检索聚合规则",
+      "icon": "https://acc.szfx.top/file/a1bb285ec0a7549def84e800873b7508",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 680,
+      "contentHash": "e3437210273b",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-0-ai/rule.json",
+      "versions": [
+        {
+          "version": "0",
+          "contentHash": "e3437210273b",
+          "updatedAt": "2026-11-13",
+          "notes": "全看网影视点播与站内检索聚合规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-0-ai/v0.json"
+        }
+      ],
+      "updatedAt": "2026-11-13",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:rule-author",
+      "name": "闪剧",
+      "title": "闪剧",
+      "author": "爱妃",
+      "version": "2",
+      "category": "video",
+      "description": "闪剧综合影视与短剧聚合点播规则",
+      "icon": "#ff6354ef",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 690,
+      "contentHash": "c3e8d64a7496",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-author/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "c3e8d64a7496",
+          "updatedAt": "2026-12-14",
+          "notes": "闪剧综合影视与短剧聚合点播规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-author/v2-c3e8d6.json"
+        },
+        {
+          "version": "2",
+          "contentHash": "c47480093de7",
+          "updatedAt": "2026-12-11",
+          "notes": "闪剧综合影视与短剧聚合点播规则",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-author/v2.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:rule-xiao",
+      "name": "毒舌电影",
+      "title": "毒舌电影",
+      "author": "xiao",
+      "version": "1",
+      "category": "video",
+      "description": "修复 cdndefend 动态求解与网络自愈管道",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 700,
+      "contentHash": "3ef576ea5d30",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-xiao/rule.json",
+      "versions": [
+        {
+          "version": "1",
+          "contentHash": "3ef576ea5d30",
+          "updatedAt": "2026-12-14",
+          "notes": "修复 cdndefend 动态求解与网络自愈管道",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-xiao/v1-3ef576.json"
+        },
+        {
+          "version": "1",
+          "contentHash": "cb375c26a4a1",
+          "updatedAt": "2026-11-17",
+          "notes": "修复 cdndefend 动态求解与网络自愈管道",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-xiao/v1.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
       "installStatus": "available"
     },
     {
@@ -103,25 +381,27 @@
       "icon": "https://www.hello8oo6shuf.com/favicon.ico",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 710,
+      "contentHash": "76b5c3df7f70",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/t9-cinema/rule.json",
-      "contentHash": "38b30ff5ca26",
-      "updatedAt": "2026-11-12",
-      "installStatus": "available"
-    },
-    {
-      "id": "video:ysc-vod-matrix",
-      "name": "影仓",
-      "title": "影仓",
-      "author": "Lightconer & DeepCloud",
-      "version": "3",
-      "category": "video",
-      "description": "基于十仓与 80+ 二级子仓穿透实测精选的 11 路高速 M3U8 直连聚合影院（流式首包秒出、死源熔断对冲、11 大频道精准分类与静默竞速播放）",
-      "sourceType": "community",
-      "assetKind": "deep_app",
-      "engine": "deep-dsl-v1",
-      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/ysc-vod-matrix/rule.json",
-      "contentHash": "f5c2c526c4cc",
-      "updatedAt": "2026-12-09",
+      "versions": [
+        {
+          "version": "202611121",
+          "contentHash": "76b5c3df7f70",
+          "updatedAt": "2026-12-14",
+          "notes": "T9影院影视聚合小程序，支持首页推荐、分类筛选、全站搜索与多线路高清播放",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/t9-cinema/v202611121-76b5c3.json"
+        },
+        {
+          "version": "202611121",
+          "contentHash": "b40355905cc5",
+          "updatedAt": "2026-11-12",
+          "notes": "T9影院影视聚合小程序，支持首页推荐、分类筛选、全站搜索与多线路高清播放",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/t9-cinema/v202611121.json"
+        }
+      ],
+      "updatedAt": "2026-12-14",
       "installStatus": "available"
     }
   ]

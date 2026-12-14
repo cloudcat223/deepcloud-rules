@@ -1,0 +1,19 @@
+{
+  "id": "video:mino-author",
+  "versions": [
+    {
+      "version": "3",
+      "contentHash": "efc35a6fce8a",
+      "updatedAt": "2026-12-14",
+      "notes": "MINO 高清影视站点浏览与站内搜索播放规则",
+      "file": "v3-efc35a.json"
+    },
+    {
+      "version": "3",
+      "contentHash": "b999ff4f22e7",
+      "updatedAt": "2026-12-10",
+      "notes": "MINO 高清影视站点浏览与站内搜索播放规则",
+      "file": "v3.json"
+    }
+  ]
+}

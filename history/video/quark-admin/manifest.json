@@ -1,0 +1,12 @@
+{
+  "id": "video:quark-admin",
+  "versions": [
+    {
+      "version": "35",
+      "contentHash": "44a427ad87d3",
+      "updatedAt": "2026-12-12",
+      "notes": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser)、全参数透传多清晰度解析与单行胶囊工具栏",
+      "file": "v35.json"
+    }
+  ]
+}

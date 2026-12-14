@@ -13,5 +13,7 @@
     "常驻守护",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-04"
+  "updatedAt": "2026-12-04",
+  "recommendTier": "core",
+  "sortOrder": 110
 }

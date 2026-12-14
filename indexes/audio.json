@@ -1,7 +1,38 @@
 {
   "category": "audio",
-  "total": 1,
+  "total": 3,
+  "updatedAt": "2026-12-14T13:16:29.443Z",
   "rules": [
+    {
+      "id": "audio:zhenyin-music",
+      "name": "枕音",
+      "title": "枕音",
+      "author": "deepcloud",
+      "version": "3",
+      "category": "audio",
+      "description": "原生 DeepApp 音乐播放器与无损歌曲聚合检索工具",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "recommended",
+      "sortOrder": 260,
+      "roles": [
+        "searchable-source"
+      ],
+      "contentHash": "c4f58014f98e",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/zhenyin-music/rule.json",
+      "versions": [
+        {
+          "version": "3",
+          "contentHash": "c4f58014f98e",
+          "updatedAt": "2026-12-07",
+          "notes": "原生 DeepApp 音乐播放器与无损歌曲聚合检索工具",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/audio/zhenyin-music/v3.json"
+        }
+      ],
+      "updatedAt": "2026-12-07",
+      "installStatus": "available"
+    },
     {
       "id": "audio:rule-author",
       "name": "生活需要音乐",
@@ -9,12 +40,51 @@
       "author": "社区作者",
       "version": "0",
       "category": "audio",
-      "description": "初次提交通用",
+      "description": "社区音乐发现与在线试听规则（支持歌单浏览与关键词搜歌）",
+      "icon": "https://android-artworks.25pp.com/fs08/2024/04/07/7/110_225c0251d8960eef66618f3c50ca9fa5_con_130x130.png",
       "sourceType": "community",
       "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 510,
+      "contentHash": "31319bbb439b",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-author/rule.json",
-      "contentHash": "114253365d83",
+      "versions": [
+        {
+          "version": "0",
+          "contentHash": "31319bbb439b",
+          "updatedAt": "2026-11-14",
+          "notes": "社区音乐发现与在线试听规则（支持歌单浏览与关键词搜歌）",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/audio/rule-author/v0.json"
+        }
+      ],
       "updatedAt": "2026-11-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "audio:rule-deepcloud",
+      "name": "皮卡丘音乐站",
+      "title": "皮卡丘音乐站",
+      "author": "CharlesPikachu + DeepCloud",
+      "version": "6",
+      "category": "audio",
+      "description": "多平台聚合音乐试听与歌词/高品质音源检索站",
+      "icon": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 520,
+      "contentHash": "c9e28b3f79c1",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/rule-deepcloud/rule.json",
+      "versions": [
+        {
+          "version": "6",
+          "contentHash": "c9e28b3f79c1",
+          "updatedAt": "2026-12-07",
+          "notes": "多平台聚合音乐试听与歌词/高品质音源检索站",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/audio/rule-deepcloud/v6.json"
+        }
+      ],
+      "updatedAt": "2026-12-07",
       "installStatus": "available"
     }
   ]

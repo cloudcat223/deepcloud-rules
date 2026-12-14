@@ -14,5 +14,7 @@
     "工具包",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-11"
+  "updatedAt": "2026-12-11",
+  "recommendTier": "core",
+  "sortOrder": 80
 }

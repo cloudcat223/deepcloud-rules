@@ -5,7 +5,7 @@
   "app": {
     "id": "toolkit-env-detector",
     "name": "运行环境检测",
-    "version": 9,
+    "version": 10,
     "entryPage": "home",
     "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、依赖下载、按需安装与路径配置能力"
   },
@@ -456,24 +456,34 @@
                             "page": "detail",
                             "params": {
                               "runtimeId": "java",
-                              "pageTitle": "Java / Jar 运行环境",
-                              "headline": "Java / Android Jar 运行时",
-                              "subtitle": "用于桌面 Java 调试与 Android TVBox .jar 插件",
-                              "description": "Android 端可直接调用原生 .jar 加载通道；桌面端可自动探测本机 JDK 17/21（java 与 javac），也可从下方下载地址拉取绿色版 JDK/JRE 压缩包或从本机文件安装。",
-                              "fileHint": "支持绿色版 JDK / JRE .zip 压缩包或 bin/java 可执行文件",
-                              "urlPlaceholder": "https://mirror.example/jdk-runtime.zip",
-                              "defaultUrl": "https://gh-proxy.com/https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip",
+                              "pageTitle": "Java / TVBox 运行环境",
+                              "headline": "Java / TVBox 外置受管运行时",
+                              "subtitle": "用于桌面端 TVBox .jar / .dex 蜘蛛与海阔 Java 反射",
+                              "description": "Android 端可直接调用原生 .jar 加载通道；桌面端推荐安装下方的 TVBox 受管全套清单（Temurin JRE 17 + dex2jar + 垫片 + 依赖库，免装本机 JDK / javac），也支持导入本地 .zip 包或配置系统 JDK。",
+                              "fileHint": "支持受管运行时清单 .json / 绿色版 JDK·JRE .zip 压缩包或 bin/java 可执行文件",
+                              "urlPlaceholder": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/tvbox-runtime-manifest.json",
+                              "defaultUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/tvbox-runtime-manifest.json",
                               "supportsDeps": false,
                               "presets": [
                                 {
-                                  "label": "Eclipse Temurin JRE 21 Windows x64（gh-proxy 加速）",
-                                  "subtitle": "开源绿色运行时包（含 bin/java.exe）",
-                                  "value": "https://gh-proxy.com/https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip"
+                                  "label": "TVBox / Hiker 受管全套包（gh-proxy 国内高速加速）",
+                                  "subtitle": "推荐：从 Mowen559/lib 清单自动校验安装 JRE、dex2jar、垫片与公共依赖库",
+                                  "value": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/tvbox-runtime-manifest.json"
                                 },
                                 {
-                                  "label": "Eclipse Temurin JRE 21 Windows x64（官方）",
-                                  "subtitle": "GitHub Releases 直连",
-                                  "value": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip"
+                                  "label": "TVBox / Hiker 受管全套包（Fastly jsDelivr CDN）",
+                                  "subtitle": "备用 CDN 节点",
+                                  "value": "https://fastly.jsdelivr.net/gh/Mowen559/lib@main/tvbox/tvbox-runtime-manifest.json"
+                                },
+                                {
+                                  "label": "TVBox / Hiker 受管全套包（GitHub 直连）",
+                                  "subtitle": "海外网络或代理直连",
+                                  "value": "https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/tvbox-runtime-manifest.json"
+                                },
+                                {
+                                  "label": "Eclipse Temurin JRE 21 Windows x64（gh-proxy 加速）",
+                                  "subtitle": "仅安装标准开源绿色运行时包（含 bin/java.exe）",
+                                  "value": "https://gh-proxy.com/https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip"
                                 },
                                 {
                                   "label": "Eclipse Temurin JDK 21 Windows x64（含 javac）",
@@ -481,7 +491,7 @@
                                   "value": "https://gh-proxy.com/https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip"
                                 }
                               ],
-                              "footerNote": "安装或指定自定义路径后会自动关联 java 可执行程序并重新探测；注意 Android TVBox DEX .jar 仅移动端原生兼容。"
+                              "footerNote": "桌面端安装全套包后即标绿「外置受管 JRE · 免 javac」，直接支持 TVBox .jar/.dex 与海阔 Java 反射；含原生 ARM .so 加固的特殊源请配对局域网 Android 协同节点。"
                             }
                           }
                         ]

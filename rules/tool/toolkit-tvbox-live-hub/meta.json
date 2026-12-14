@@ -14,5 +14,7 @@
     "本地导入",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-09"
+  "updatedAt": "2026-12-09",
+  "recommendTier": "core",
+  "sortOrder": 40
 }

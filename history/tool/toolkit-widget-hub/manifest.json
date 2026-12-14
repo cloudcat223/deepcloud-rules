@@ -1,0 +1,12 @@
+{
+  "id": "tool:toolkit-widget-hub",
+  "versions": [
+    {
+      "version": "3",
+      "contentHash": "6606430c1020",
+      "updatedAt": "2026-12-04",
+      "notes": "提供第三方脚本组件运行和自定义页面展示能力",
+      "file": "v3.json"
+    }
+  ]
+}

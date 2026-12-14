@@ -3,6 +3,8 @@
   "author": "社区作者",
   "version": "1.0.0",
   "category": "video",
-  "description": "初次提交",
-  "updatedAt": "2026-11-14"
+  "description": "爱瓜影视多源点播聚合规则，支持分类筛选与快速搜片",
+  "updatedAt": "2026-11-14",
+  "recommendTier": "standard",
+  "sortOrder": 630
 }

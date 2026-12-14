@@ -6,6 +6,13 @@
   "version": 4,
   "author": "Lightconer & DeepCloud",
   "description": "多源直连聚合影视，支持流式搜索与秒播",
-  "tags": ["影视", "流式聚合", "无感秒播", "DeepDSL"],
-  "updatedAt": "2026-12-04"
+  "tags": [
+    "影视",
+    "流式聚合",
+    "无感秒播",
+    "DeepDSL"
+  ],
+  "updatedAt": "2026-12-14",
+  "recommendTier": "recommended",
+  "sortOrder": 270
 }

@@ -1,0 +1,12 @@
+{
+  "id": "audio:rule-deepcloud",
+  "versions": [
+    {
+      "version": "6",
+      "contentHash": "c9e28b3f79c1",
+      "updatedAt": "2026-12-07",
+      "notes": "多平台聚合音乐试听与歌词/高品质音源检索站",
+      "file": "v6.json"
+    }
+  ]
+}

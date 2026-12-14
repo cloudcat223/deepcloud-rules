@@ -1,0 +1,19 @@
+{
+  "id": "video:rule-xiao",
+  "versions": [
+    {
+      "version": "1",
+      "contentHash": "3ef576ea5d30",
+      "updatedAt": "2026-12-14",
+      "notes": "修复 cdndefend 动态求解与网络自愈管道",
+      "file": "v1-3ef576.json"
+    },
+    {
+      "version": "1",
+      "contentHash": "cb375c26a4a1",
+      "updatedAt": "2026-11-17",
+      "notes": "修复 cdndefend 动态求解与网络自愈管道",
+      "file": "v1.json"
+    }
+  ]
+}

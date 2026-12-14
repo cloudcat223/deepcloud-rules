@@ -1,0 +1,12 @@
+{
+  "id": "video:fengye-cinema",
+  "versions": [
+    {
+      "version": "v202611137",
+      "contentHash": "403f1d3fd2b3",
+      "updatedAt": "2026-11-12",
+      "notes": "枫叶影院影视聚合小程序，支持首页热播、分类浏览、搜索与多线路高清解析播放",
+      "file": "vv202611137.json"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "毒舌电影",
+  "author": "xiao",
+  "version": "2",
+  "category": "video",
+  "description": "修复 cdndefend 动态求解与网络自愈管道",
+  "updatedAt": "2026-12-14",
+  "recommendTier": "standard",
+  "sortOrder": 700
+}

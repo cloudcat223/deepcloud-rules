@@ -3,7 +3,9 @@
   "author": "爱妃",
   "version": "2",
   "category": "video",
-  "description": "更新规则分组并递增版本",
-  "updatedAt": "2026-12-11",
-  "contributor": "兵临城下"
+  "description": "闪剧综合影视与短剧聚合点播规则",
+  "updatedAt": "2026-12-14",
+  "contributor": "兵临城下",
+  "recommendTier": "standard",
+  "sortOrder": 690
 }

@@ -1,0 +1,12 @@
+{
+  "id": "tool:toolkit-media-server",
+  "versions": [
+    {
+      "version": "2",
+      "contentHash": "1131f5b67c85",
+      "updatedAt": "2026-12-04",
+      "notes": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
+      "file": "v2.json"
+    }
+  ]
+}

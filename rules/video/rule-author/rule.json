@@ -16,5 +16,6 @@
   "icon": "#ff6354ef",
   "rule_group": "影视",
   "ua": "mobile",
-  "searchFind": "js:$.require('sj').search()"
+  "searchFind": "js:$.require('sj').search()",
+  "group": "影视"
 }

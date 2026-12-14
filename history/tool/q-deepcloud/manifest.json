@@ -1,0 +1,19 @@
+{
+  "id": "tool:q-deepcloud",
+  "versions": [
+    {
+      "version": "25090800",
+      "contentHash": "bc3b40a80389",
+      "updatedAt": "2026-12-14",
+      "notes": "通用模板工具箱规则，支持自定义搜源拼装与快速扩展调试",
+      "file": "v25090800-bc3b40.json"
+    },
+    {
+      "version": "25090800",
+      "contentHash": "ae3df2b2761e",
+      "updatedAt": "2026-12-02",
+      "notes": "通用模板工具箱规则，支持自定义搜源拼装与快速扩展调试",
+      "file": "v25090800.json"
+    }
+  ]
+}

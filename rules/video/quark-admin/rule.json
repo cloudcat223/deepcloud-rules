@@ -5,7 +5,7 @@
   "app": {
     "id": "quark-admin",
     "name": "Quark.简",
-    "version": 34,
+    "version": 35,
     "entryPage": "shareBrowser",
     "author": "@LoyDgIk & DeepCloud",
     "description": "夸克/UC 网盘生态子程序 (netdisk-provider)：支持分享目录无限递归下钻 (shareBrowser)、后台递归清洗剧集 (flattenEpisodes) 与单集直链播放"
@@ -36,6 +36,10 @@
       "description": "将 Quark.简 原生 play 模块输出转为标准 PlayResult",
       "returns": "PlayResult",
       "code": "const rows = Array.isArray(input) ? input : [];\nconst first = rows[0] || {};\nconst extra = (first && typeof first.extra === 'object') ? first.extra : {};\nreturn {\n  url: String(first.url || ''),\n  headers: extra.headers || {},\n  error: String(extra.error || '')\n};"
+    },
+    "sanitizePlayResult": {
+      "description": "剥离分轨冗余 headers 防止 __credentialRef 污染 Cookie，保留顶层 headers 与错误信息",
+      "code": "const src = (input && typeof input === 'object' && !Array.isArray(input)) ? input : {};\nconst u = String(src.url || '');\nconst cleanUrls = Array.isArray(src.urls)\n  ? src.urls.map((it) => (it && typeof it === 'object') ? { name: String(it.name || it.label || ''), url: String(it.url || '') } : it).filter((it) => it && (typeof it === 'string' ? it : it.url))\n  : undefined;\nreturn {\n  ...src,\n  ...(cleanUrls ? { urls: cleanUrls } : {}),\n  url: u,\n  error: u ? String(src.error || '') : String(src.error || '未能解析播放直链，请检查网盘登录状态')\n};"
     }
   },
   "pipelines": {
@@ -64,6 +68,10 @@
       "description": "将 Quark.简 原生 play 模块输出转为标准 PlayResult",
       "returns": "PlayResult",
       "code": "const rows = Array.isArray(input) ? input : [];\nconst first = rows[0] || {};\nconst extra = (first && typeof first.extra === 'object') ? first.extra : {};\nreturn {\n  url: String(first.url || ''),\n  headers: extra.headers || {},\n  error: String(extra.error || '')\n};"
+    },
+    "sanitizePlayResult": {
+      "description": "剥离分轨冗余 headers 防止 __credentialRef 污染 Cookie，保留顶层 headers 与错误信息",
+      "code": "const src = (input && typeof input === 'object' && !Array.isArray(input)) ? input : {};\nconst u = String(src.url || '');\nconst cleanUrls = Array.isArray(src.urls)\n  ? src.urls.map((it) => (it && typeof it === 'object') ? { name: String(it.name || it.label || ''), url: String(it.url || '') } : it).filter((it) => it && (typeof it === 'string' ? it : it.url))\n  : undefined;\nreturn {\n  ...src,\n  ...(cleanUrls ? { urls: cleanUrls } : {}),\n  url: u,\n  error: u ? String(src.error || '') : String(src.error || '未能解析播放直链，请检查网盘登录状态')\n};"
     }
   },
   "pipelines": {
@@ -101,7 +109,6 @@
     },
     "resolveFilePlay": {
       "description": "使用同源网盘分享会话解析指定 fid 直链并在提取后清理临时转存 (PlayResult)",
-      "outputContract": "PlayResult",
       "steps": [
         {
           "op": "hostQuery",
@@ -112,13 +119,17 @@
           "fid": "${params.fid}",
           "shareFidToken": "${params.shareFidToken}",
           "stoken": "${params.stoken}",
+          "pdirFid": "${params.pdirFid}",
           "passcode": "${params.pwd}"
+        },
+        {
+          "op": "callFunction",
+          "fn": "sanitizePlayResult"
         }
       ]
     },
     "resolveSharePlay": {
       "description": "兼容 stream-resolver 的单链接默认播放解析",
-      "outputContract": "PlayResult",
       "steps": [
         {
           "op": "hostQuery",
@@ -127,6 +138,10 @@
           "action": "resolveShare",
           "url": "${params.url}",
           "passcode": "${params.pwd}"
+        },
+        {
+          "op": "callFunction",
+          "fn": "sanitizePlayResult"
         }
       ]
     }
@@ -140,7 +155,12 @@
         "entries": []
       },
       "onLoad": [
-        { "type": "fetchPipeline", "pipeline": "listShareDir", "assignTo": "state.entries" }
+        {
+          "type": "fetchPipeline",
+          "when": { "value": "${route.url}", "notEmpty": true },
+          "pipeline": "listShareDir",
+          "assignTo": "state.entries"
+        }
       ],
       "root": {
         "id": "quark-browser-page",
@@ -148,8 +168,57 @@
         "props": { "title": "夸克网盘" },
         "children": [
           {
+            "id": "quark-direct-guide-box",
+            "type": "Box",
+            "visibleWhen": { "value": "${route.url}", "empty": true },
+            "props": { "padding": 16, "radius": 14 },
+            "children": [
+              {
+                "id": "quark-direct-guide-col",
+                "type": "Column",
+                "props": { "gap": 10 },
+                "children": [
+                  { "id": "quark-guide-title", "type": "Text", "props": { "text": "Quark.简 · 夸克 / UC 网盘解析", "size": 18, "weight": "bold" } },
+                  { "id": "quark-guide-desc", "type": "Text", "props": { "text": "本插件既会由「云深」等规则自动后台调用，也可在下方直接粘贴夸克或 UC 分享链接进行目录浏览与选集清洗。", "size": 13 } },
+                  {
+                    "id": "quark-guide-account-btn",
+                    "type": "ActionButton",
+                    "props": { "label": "登录夸克/UC 账号", "icon": "cloud" },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "app": "toolkit-netdisk-accounts",
+                        "page": "home",
+                        "fallback": [
+                          { "type": "toast", "message": "请先在规则市场安装「网盘服务」插件并登录账号" }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "quark-direct-search",
+            "type": "SearchBar",
+            "visibleWhen": { "value": "${route.url}", "empty": true },
+            "props": { "placeholder": "粘贴夸克/UC 分享链接（如 https://pan.quark.cn/s/...）" },
+            "onSubmit": [
+              {
+                "type": "navigate",
+                "page": "shareBrowser",
+                "params": {
+                  "url": "${event.keyword}",
+                  "title": "网盘分享目录"
+                }
+              }
+            ]
+          },
+          {
             "id": "quark-toolbar-box",
             "type": "Box",
+            "visibleWhen": { "value": "${route.url}", "notEmpty": true },
             "children": [
               {
                 "id": "quark-toolbar",
@@ -161,7 +230,14 @@
                     "type": "ActionButton",
                     "props": { "label": "账号", "icon": "cloud" },
                     "onClick": [
-                      { "type": "navigate", "app": "toolkit-netdisk-accounts", "page": "home" }
+                      {
+                        "type": "navigate",
+                        "app": "toolkit-netdisk-accounts",
+                        "page": "home",
+                        "fallback": [
+                          { "type": "toast", "message": "请先在规则市场安装「网盘服务」" }
+                        ]
+                      }
                     ]
                   },
                   {
@@ -209,6 +285,7 @@
             "id": "quark-entry-list",
             "type": "DataList",
             "variant": "compact",
+            "visibleWhen": { "value": "${route.url}", "notEmpty": true },
             "bind": "${state.entries}",
             "props": { "emptyText": "当前目录为空，或请先前往「网盘服务」登录夸克账号" },
             "onClick": [
@@ -236,7 +313,10 @@
                   "pdirFid": "${item.pdirFid}",
                   "pwd": "${item.pwd}"
                 },
-                "assignTo": "state.playResult"
+                "assignTo": "state.playResult",
+                "onError": [
+                  { "type": "toast", "message": "播放解析失败：${event.message || '请检查网盘登录状态'}" }
+                ]
               },
               {
                 "type": "playMedia",
@@ -306,7 +386,10 @@
                   "pdirFid": "${item.pdirFid}",
                   "pwd": "${item.pwd}"
                 },
-                "assignTo": "state.playResult"
+                "assignTo": "state.playResult",
+                "onError": [
+                  { "type": "toast", "message": "播放解析失败：${event.message || '请检查网盘登录状态'}" }
+                ]
               },
               {
                 "type": "playMedia",

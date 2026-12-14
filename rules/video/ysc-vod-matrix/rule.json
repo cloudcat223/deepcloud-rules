@@ -19,7 +19,9 @@
     "episodeVariant": "soft",
     "density": "default"
   },
-  "roles": ["searchable-source"],
+  "roles": [
+    "searchable-source"
+  ],
   "exports": {
     "pipelines": {
       "search": {
@@ -45,21 +47,56 @@
           "sources": [
             {
               "id": "hhzy",
-              "categoryMap": { "": "", "1": "2", "2": "1", "3": "27", "4": "17", "38": "38", "28": "16", "6": "9", "7": "11", "8": "10", "9": "12" },
+              "categoryMap": {
+                "1": "2",
+                "2": "1",
+                "3": "27",
+                "4": "17",
+                "6": "9",
+                "7": "11",
+                "8": "10",
+                "9": "12",
+                "28": "16",
+                "38": "38",
+                "": ""
+              },
               "urls": [
                 "https://hhzyapi.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
               ]
             },
             {
               "id": "zy360",
-              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "38": "46", "28": "27", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "categoryMap": {
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "28": "27",
+                "38": "46",
+                "": ""
+              },
               "urls": [
                 "https://360zy.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
               ]
             },
             {
               "id": "hnzy",
-              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "28": "20", "6": "5", "7": "6", "8": "7", "9": "8" },
+              "categoryMap": {
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "6": "5",
+                "7": "6",
+                "8": "7",
+                "9": "8",
+                "28": "20",
+                "": ""
+              },
               "urls": [
                 "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}",
                 "https://www.hongniuzy3.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
@@ -67,7 +104,17 @@
             },
             {
               "id": "wjzy",
-              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "categoryMap": {
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "": ""
+              },
               "urls": [
                 "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}",
                 "https://api.wujinapi.net/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
@@ -75,49 +122,129 @@
             },
             {
               "id": "ffzy",
-              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "38": "36", "28": "20", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "categoryMap": {
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "28": "20",
+                "38": "36",
+                "": ""
+              },
               "urls": [
                 "http://ffzy.tv/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
               ]
             },
             {
               "id": "sdzy",
-              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "38": "36", "28": "20", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "categoryMap": {
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "28": "20",
+                "38": "36",
+                "": ""
+              },
               "urls": [
                 "http://sdzyapi.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
               ]
             },
             {
               "id": "bdzy",
-              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "28": "21", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "categoryMap": {
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "28": "21",
+                "": ""
+              },
               "urls": [
                 "https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
               ]
             },
             {
               "id": "yyzy",
-              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "6": "5", "7": "6", "8": "7", "9": "8" },
+              "categoryMap": {
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "6": "5",
+                "7": "6",
+                "8": "7",
+                "9": "8",
+                "": ""
+              },
               "urls": [
                 "https://api.yyzy-tv.vip/inc/apijson.php?ac=videolist&pg=${state.page}&t=${source.category}"
               ]
             },
             {
               "id": "bfzy",
-              "categoryMap": { "": "", "1": "20", "2": "30", "3": "45", "4": "39", "38": "58", "28": "28", "6": "21", "7": "22", "8": "25", "9": "24" },
+              "categoryMap": {
+                "1": "20",
+                "2": "30",
+                "3": "45",
+                "4": "39",
+                "6": "21",
+                "7": "22",
+                "8": "25",
+                "9": "24",
+                "28": "28",
+                "38": "58",
+                "": ""
+              },
               "urls": [
                 "https://app.bfzyapi.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
               ]
             },
             {
               "id": "tyzy",
-              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "28": "20", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "categoryMap": {
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "28": "20",
+                "": ""
+              },
               "urls": [
                 "http://tyyszy.com/api.php/provide/vod?ac=videolist&pg=${state.page}&t=${source.category}"
               ]
             },
             {
               "id": "lzizy",
-              "categoryMap": { "": "", "1": "1", "2": "2", "3": "3", "4": "4", "38": "36", "28": "20", "6": "6", "7": "7", "8": "8", "9": "9" },
+              "categoryMap": {
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "28": "20",
+                "38": "36",
+                "": ""
+              },
               "urls": [
                 "https://lzizy1.com/api.php/provide/vod/?ac=videolist&pg=${state.page}&t=${source.category}"
               ]
@@ -159,8 +286,18 @@
             "User-Agent": "okhttp/4.12.0"
           },
           "sources": [
-            { "id": "hhzy", "urls": ["https://hhzyapi.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
-            { "id": "zy360", "urls": ["https://360zy.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
+            {
+              "id": "hhzy",
+              "urls": [
+                "https://hhzyapi.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "zy360",
+              "urls": [
+                "https://360zy.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"
+              ]
+            },
             {
               "id": "hnzy",
               "urls": [
@@ -175,13 +312,48 @@
                 "https://api.wujinapi.net/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"
               ]
             },
-            { "id": "ffzy", "urls": ["http://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
-            { "id": "sdzy", "urls": ["http://sdzyapi.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
-            { "id": "bdzy", "urls": ["https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
-            { "id": "yyzy", "urls": ["https://api.yyzy-tv.vip/inc/apijson.php?ac=videolist&wd=${params.keyword}&pg=1"] },
-            { "id": "bfzy", "urls": ["https://app.bfzyapi.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] },
-            { "id": "tyzy", "urls": ["http://tyyszy.com/api.php/provide/vod?ac=videolist&wd=${params.keyword}&pg=1"] },
-            { "id": "lzizy", "urls": ["https://lzizy1.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"] }
+            {
+              "id": "ffzy",
+              "urls": [
+                "http://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "sdzy",
+              "urls": [
+                "http://sdzyapi.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "bdzy",
+              "urls": [
+                "https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "yyzy",
+              "urls": [
+                "https://api.yyzy-tv.vip/inc/apijson.php?ac=videolist&wd=${params.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "bfzy",
+              "urls": [
+                "https://app.bfzyapi.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "tyzy",
+              "urls": [
+                "http://tyyszy.com/api.php/provide/vod?ac=videolist&wd=${params.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "lzizy",
+              "urls": [
+                "https://lzizy1.com/api.php/provide/vod/?ac=videolist&wd=${params.keyword}&pg=1"
+              ]
+            }
           ],
           "extract": {
             "root": "$.list[*]",
@@ -219,8 +391,18 @@
             "User-Agent": "okhttp/4.12.0"
           },
           "sources": [
-            { "id": "hhzy", "urls": ["https://hhzyapi.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
-            { "id": "zy360", "urls": ["https://360zy.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
+            {
+              "id": "hhzy",
+              "urls": [
+                "https://hhzyapi.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"
+              ]
+            },
+            {
+              "id": "zy360",
+              "urls": [
+                "https://360zy.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"
+              ]
+            },
             {
               "id": "hnzy",
               "urls": [
@@ -235,13 +417,48 @@
                 "https://api.wujinapi.net/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"
               ]
             },
-            { "id": "ffzy", "urls": ["http://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
-            { "id": "sdzy", "urls": ["http://sdzyapi.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
-            { "id": "bdzy", "urls": ["https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
-            { "id": "yyzy", "urls": ["https://api.yyzy-tv.vip/inc/apijson.php?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
-            { "id": "bfzy", "urls": ["https://app.bfzyapi.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
-            { "id": "tyzy", "urls": ["http://tyyszy.com/api.php/provide/vod?ac=videolist&wd=${state.keyword}&pg=${state.page}"] },
-            { "id": "lzizy", "urls": ["https://lzizy1.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"] }
+            {
+              "id": "ffzy",
+              "urls": [
+                "http://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"
+              ]
+            },
+            {
+              "id": "sdzy",
+              "urls": [
+                "http://sdzyapi.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"
+              ]
+            },
+            {
+              "id": "bdzy",
+              "urls": [
+                "https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"
+              ]
+            },
+            {
+              "id": "yyzy",
+              "urls": [
+                "https://api.yyzy-tv.vip/inc/apijson.php?ac=videolist&wd=${state.keyword}&pg=${state.page}"
+              ]
+            },
+            {
+              "id": "bfzy",
+              "urls": [
+                "https://app.bfzyapi.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"
+              ]
+            },
+            {
+              "id": "tyzy",
+              "urls": [
+                "http://tyyszy.com/api.php/provide/vod?ac=videolist&wd=${state.keyword}&pg=${state.page}"
+              ]
+            },
+            {
+              "id": "lzizy",
+              "urls": [
+                "https://lzizy1.com/api.php/provide/vod/?ac=videolist&wd=${state.keyword}&pg=${state.page}"
+              ]
+            }
           ],
           "extract": {
             "root": "$.list[*]",
@@ -281,8 +498,18 @@
             "User-Agent": "okhttp/4.12.0"
           },
           "sources": [
-            { "id": "hhzy", "urls": ["https://hhzyapi.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
-            { "id": "zy360", "urls": ["https://360zy.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
+            {
+              "id": "hhzy",
+              "urls": [
+                "https://hhzyapi.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "zy360",
+              "urls": [
+                "https://360zy.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"
+              ]
+            },
             {
               "id": "hnzy",
               "urls": [
@@ -297,12 +524,42 @@
                 "https://api.wujinapi.net/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"
               ]
             },
-            { "id": "ffzy", "urls": ["http://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
-            { "id": "sdzy", "urls": ["http://sdzyapi.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
-            { "id": "bdzy", "urls": ["https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
-            { "id": "yyzy", "urls": ["https://api.yyzy-tv.vip/inc/apijson.php?ac=videolist&wd=${source.keyword}&pg=1"] },
-            { "id": "bfzy", "urls": ["https://app.bfzyapi.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] },
-            { "id": "lzizy", "urls": ["https://lzizy1.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"] }
+            {
+              "id": "ffzy",
+              "urls": [
+                "http://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "sdzy",
+              "urls": [
+                "http://sdzyapi.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "bdzy",
+              "urls": [
+                "https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "yyzy",
+              "urls": [
+                "https://api.yyzy-tv.vip/inc/apijson.php?ac=videolist&wd=${source.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "bfzy",
+              "urls": [
+                "https://app.bfzyapi.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"
+              ]
+            },
+            {
+              "id": "lzizy",
+              "urls": [
+                "https://lzizy1.com/api.php/provide/vod/?ac=videolist&wd=${source.keyword}&pg=1"
+              ]
+            }
           ],
           "extract": {
             "root": "$.list[*]",
@@ -326,7 +583,10 @@
   "pages": {
     "home": {
       "title": "影视仓多源直连矩阵",
-      "targets": ["desktop", "mobile"],
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
       "state": {
         "category": "",
         "keyword": "",
@@ -365,17 +625,50 @@
             "props": {
               "activeValue": "${state.category}",
               "options": [
-                { "label": "最新热播", "value": "" },
-                { "label": "连续剧", "value": "2" },
-                { "label": "电影", "value": "1" },
-                { "label": "动漫", "value": "4" },
-                { "label": "综艺", "value": "3" },
-                { "label": "短剧", "value": "38" },
-                { "label": "纪录片", "value": "28" },
-                { "label": "动作片", "value": "6" },
-                { "label": "喜剧片", "value": "7" },
-                { "label": "爱情片", "value": "8" },
-                { "label": "科幻片", "value": "9" }
+                {
+                  "label": "最新热播",
+                  "value": ""
+                },
+                {
+                  "label": "连续剧",
+                  "value": "2"
+                },
+                {
+                  "label": "电影",
+                  "value": "1"
+                },
+                {
+                  "label": "动漫",
+                  "value": "4"
+                },
+                {
+                  "label": "综艺",
+                  "value": "3"
+                },
+                {
+                  "label": "短剧",
+                  "value": "38"
+                },
+                {
+                  "label": "纪录片",
+                  "value": "28"
+                },
+                {
+                  "label": "动作片",
+                  "value": "6"
+                },
+                {
+                  "label": "喜剧片",
+                  "value": "7"
+                },
+                {
+                  "label": "爱情片",
+                  "value": "8"
+                },
+                {
+                  "label": "科幻片",
+                  "value": "9"
+                }
               ]
             },
             "onChange": [
@@ -476,7 +769,10 @@
     },
     "detail": {
       "title": "详情",
-      "targets": ["desktop", "mobile"],
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
       "state": {
         "detail": {}
       },
@@ -526,5 +822,6 @@
         ]
       }
     }
-  }
+  },
+  "group": "影视"
 }

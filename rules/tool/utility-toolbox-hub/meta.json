@@ -13,5 +13,7 @@
     "测速调试",
     "DeepDSL"
   ],
-  "updatedAt": "2026-11-29"
+  "updatedAt": "2026-11-29",
+  "recommendTier": "recommended",
+  "sortOrder": 280
 }

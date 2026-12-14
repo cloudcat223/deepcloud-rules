@@ -1,0 +1,12 @@
+{
+  "id": "tool:toolkit-video-enhancer",
+  "versions": [
+    {
+      "version": "2",
+      "contentHash": "ab0baa972552",
+      "updatedAt": "2026-12-04",
+      "notes": "提供播放器亮度、对比度和饱和度画面调节能力",
+      "file": "v2.json"
+    }
+  ]
+}

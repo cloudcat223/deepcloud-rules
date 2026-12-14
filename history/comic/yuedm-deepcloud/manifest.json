@@ -1,0 +1,12 @@
+{
+  "id": "comic:yuedm-deepcloud",
+  "versions": [
+    {
+      "version": "416",
+      "contentHash": "7e6e245636ae",
+      "updatedAt": "2026-12-14",
+      "notes": "阅动漫新番时间表、日漫国漫分类索引与多线播放规则",
+      "file": "v416.json"
+    }
+  ]
+}

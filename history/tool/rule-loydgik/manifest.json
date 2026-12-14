@@ -1,0 +1,12 @@
+{
+  "id": "tool:rule-loydgik",
+  "versions": [
+    {
+      "version": "183",
+      "contentHash": "a0a0002b8901",
+      "updatedAt": "2026-12-14",
+      "notes": "网盘搜索引擎精简版，支持多源聚合检索与云盘直链播放",
+      "file": "v183.json"
+    }
+  ]
+}

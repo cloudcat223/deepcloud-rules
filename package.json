@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "validate": "node scripts/validate-pr.cjs",
+    "test": "node scripts/run-tests.cjs",
     "build:index": "node scripts/build-index.cjs"
   },
   "keywords": [

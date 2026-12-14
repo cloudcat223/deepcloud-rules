@@ -1,0 +1,12 @@
+{
+  "id": "video:6-author",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "contentHash": "ddc27cb62689",
+      "updatedAt": "2026-11-14",
+      "notes": "爱瓜影视多源点播聚合规则，支持分类筛选与快速搜片",
+      "file": "v1.0.0.json"
+    }
+  ]
+}

@@ -22,5 +22,7 @@
     "DeepDSL"
   ],
   "description": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
-  "updatedAt": "2026-12-10"
+  "updatedAt": "2026-12-10",
+  "recommendTier": "core",
+  "sortOrder": 90
 }

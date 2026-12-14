@@ -3,7 +3,9 @@
   "author": "deepcloud",
   "version": "1.0.0",
   "category": "audio",
-  "description": "音乐提交说明给",
+  "description": "原生 DeepApp 音乐播放器与无损歌曲聚合检索工具",
   "updatedAt": "2026-12-07",
-  "contributor": "deepcloud"
+  "contributor": "deepcloud",
+  "recommendTier": "recommended",
+  "sortOrder": 260
 }

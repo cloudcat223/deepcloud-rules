@@ -1,0 +1,12 @@
+{
+  "id": "tool:media-deepcloud",
+  "versions": [
+    {
+      "version": "2026101402",
+      "contentHash": "3da0d0c61356",
+      "updatedAt": "2026-12-14",
+      "notes": "星集 Media 综合影视与多解析源聚合规则（含 Python 兼容修复）",
+      "file": "v2026101402.json"
+    }
+  ]
+}

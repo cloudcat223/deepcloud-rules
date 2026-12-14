@@ -3,7 +3,9 @@
   "author": "侠名",
   "version": "20250527",
   "category": "video",
-  "description": "首次提交",
+  "description": "哔哩生态影视/番剧/UP 主内容聚合浏览与高清解析规则",
   "updatedAt": "2026-12-02",
-  "contributor": "deepcloud"
+  "contributor": "deepcloud",
+  "recommendTier": "standard",
+  "sortOrder": 640
 }

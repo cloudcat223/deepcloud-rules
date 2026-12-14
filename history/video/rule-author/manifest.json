@@ -1,0 +1,19 @@
+{
+  "id": "video:rule-author",
+  "versions": [
+    {
+      "version": "2",
+      "contentHash": "c3e8d64a7496",
+      "updatedAt": "2026-12-14",
+      "notes": "闪剧综合影视与短剧聚合点播规则",
+      "file": "v2-c3e8d6.json"
+    },
+    {
+      "version": "2",
+      "contentHash": "c47480093de7",
+      "updatedAt": "2026-12-11",
+      "notes": "闪剧综合影视与短剧聚合点播规则",
+      "file": "v2.json"
+    }
+  ]
+}

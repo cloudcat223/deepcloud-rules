@@ -14,5 +14,7 @@
     "自定义页面",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-04"
+  "updatedAt": "2026-12-04",
+  "recommendTier": "standard",
+  "sortOrder": 550
 }

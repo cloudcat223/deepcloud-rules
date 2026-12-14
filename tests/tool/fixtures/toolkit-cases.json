@@ -1,0 +1,89 @@
+[
+  [
+    "toolkit-env-detector",
+    "probeAll",
+    {
+      "items": [
+        {
+          "id": "python",
+          "ready": true
+        }
+      ]
+    }
+  ],
+  [
+    "toolkit-media-server",
+    "search",
+    [
+      {
+        "id": "movie",
+        "title": "Movie"
+      }
+    ]
+  ],
+  [
+    "toolkit-netdisk-accounts",
+    "listAccounts",
+    [
+      {
+        "provider": "fixture",
+        "loggedIn": true
+      }
+    ]
+  ],
+  [
+    "toolkit-netdisk-resolver",
+    "resolvePlayUrl",
+    {
+      "url": "https://media.invalid/a",
+      "headers": {
+        "Cookie": "sensitive-value"
+      }
+    }
+  ],
+  [
+    "toolkit-series-tracker",
+    "isTracked",
+    {
+      "tracked": true
+    }
+  ],
+  [
+    "toolkit-tmdb-scraper",
+    "search",
+    [
+      {
+        "id": "tmdb",
+        "title": "Movie"
+      }
+    ]
+  ],
+  [
+    "toolkit-tvbox-live-hub",
+    "fetchCategories",
+    [
+      {
+        "label": "Movies",
+        "value": "1"
+      }
+    ]
+  ],
+  [
+    "toolkit-video-enhancer",
+    "getConfig",
+    {
+      "brightness": 10,
+      "contrast": 0
+    }
+  ],
+  [
+    "toolkit-widget-hub",
+    "listWidgets",
+    [
+      {
+        "id": "widget",
+        "title": "Widget"
+      }
+    ]
+  ]
+]
