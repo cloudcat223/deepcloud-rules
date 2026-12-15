@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "total": 38,
-  "updatedAt": "2026-12-14T18:03:04.035Z",
+  "total": 39,
+  "updatedAt": "2026-12-15T03:23:43.895Z",
   "rules": [
     {
       "id": "tool:biecuile-shell-template",
@@ -458,6 +458,33 @@
         }
       ],
       "updatedAt": "2026-11-28",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:together-room",
+      "name": "一起听 · 一起看",
+      "title": "一起听 · 一起看",
+      "author": "DeepCloud Community",
+      "version": "1",
+      "category": "tool",
+      "description": "基于 DeepPage DSL v3 微内核 sidebar.panel 扩展点动态挂载的多人同步一起听/一起看面板（房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步）。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 120,
+      "contentHash": "c3ffa3ba8dbe",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/together-room/rule.json",
+      "versions": [
+        {
+          "version": "1",
+          "contentHash": "c3ffa3ba8dbe",
+          "updatedAt": "2026-12-15",
+          "notes": "基于 DeepPage DSL v3 微内核 sidebar.panel 扩展点动态挂载的多人同步一起听/一起看面板（房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步）。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v1.json"
+        }
+      ],
+      "updatedAt": "2026-12-15",
       "installStatus": "available"
     },
     {

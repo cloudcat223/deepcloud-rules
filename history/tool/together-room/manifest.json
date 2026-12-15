@@ -1,0 +1,12 @@
+{
+  "id": "tool:together-room",
+  "versions": [
+    {
+      "version": "1",
+      "contentHash": "c3ffa3ba8dbe",
+      "updatedAt": "2026-12-15",
+      "notes": "基于 DeepPage DSL v3 微内核 sidebar.panel 扩展点动态挂载的多人同步一起听/一起看面板（房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步）。",
+      "file": "v1.json"
+    }
+  ]
+}
