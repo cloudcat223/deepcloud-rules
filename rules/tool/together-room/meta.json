@@ -2,12 +2,17 @@
   "id": "together-room",
   "name": "一起听 · 一起看",
   "title": "一起听 · 一起看",
-  "category": "tool",
+  "category": "capability",
   "engine": "deep-dsl-v1",
-  "version": 1,
+  "version": 2,
   "author": "DeepCloud Community",
-  "description": "基于 DeepPage DSL v3 微内核 sidebar.panel 扩展点动态挂载的多人同步一起听/一起看面板（房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步）。",
+  "capabilityBase": true,
+  "roles": [
+    "system-utility"
+  ],
+  "description": "一起听 · 一起看多人联机同步能力底座：动态挂载至侧边栏与播放器操作栏（不在前台小程序列表展示），支持房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步。",
   "tags": [
+    "能力底座",
     "一起听",
     "一起看",
     "联机同步",

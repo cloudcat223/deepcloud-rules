@@ -1,7 +1,7 @@
 {
   "category": "capability",
-  "total": 13,
-  "updatedAt": "2026-12-15T03:24:08.860Z",
+  "total": 14,
+  "updatedAt": "2026-12-15T03:45:18.636Z",
   "rules": [
     {
       "id": "tool:toolkit-netdisk-accounts",
@@ -383,6 +383,44 @@
         }
       ],
       "updatedAt": "2026-12-04",
+      "installStatus": "available"
+    },
+    {
+      "id": "tool:together-room",
+      "name": "一起听 · 一起看",
+      "title": "一起听 · 一起看",
+      "author": "DeepCloud Community",
+      "version": "2",
+      "category": "capability",
+      "description": "一起听 · 一起看多人联机同步能力底座：动态挂载至侧边栏与播放器操作栏（不在前台小程序列表展示），支持房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步。",
+      "sourceType": "community",
+      "assetKind": "deep_app",
+      "engine": "deep-dsl-v1",
+      "recommendTier": "core",
+      "sortOrder": 120,
+      "capabilityBase": true,
+      "roles": [
+        "system-utility"
+      ],
+      "contentHash": "503dd1b4ec62",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/together-room/rule.json",
+      "versions": [
+        {
+          "version": "2",
+          "contentHash": "503dd1b4ec62",
+          "updatedAt": "2026-12-15",
+          "notes": "一起听 · 一起看多人联机同步能力底座：动态挂载至侧边栏与播放器操作栏（不在前台小程序列表展示），支持房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v2.json"
+        },
+        {
+          "version": "1",
+          "contentHash": "c3ffa3ba8dbe",
+          "updatedAt": "2026-12-15",
+          "notes": "基于 DeepPage DSL v3 微内核 sidebar.panel 扩展点动态挂载的多人同步一起听/一起看面板（房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步）。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v1.json"
+        }
+      ],
+      "updatedAt": "2026-12-15",
       "installStatus": "available"
     },
     {

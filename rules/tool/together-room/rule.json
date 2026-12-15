@@ -3,12 +3,18 @@
   "schemaVersion": "1.0",
   "engine": "deep-dsl-v1",
   "dslContract": "v3",
+  "capabilityBase": true,
+  "roles": [
+    "system-utility"
+  ],
   "app": {
     "id": "together-room",
     "name": "一起听 · 一起看",
-    "version": 1,
+    "version": 2,
     "entryPage": "sidebar_room",
-    "description": "多人同步一起听与一起看房主主控插件，动态注册至侧边栏与播放器操作栏。",
+    "capabilityBase": true,
+    "hiddenInLauncher": true,
+    "description": "多人同步一起听与一起看房主主控能力底座，动态注册至侧边栏与播放器操作栏。",
     "author": "DeepCloud Community",
     "permissions": [
       "host",
@@ -262,7 +268,7 @@
             "type": "Row",
             "props": {
               "gap": 8,
-              "mainAxisAlignment": "spaceBetween"
+              "justify": "between"
             },
             "children": [
               {
@@ -277,14 +283,52 @@
               {
                 "id": "tr_refresh_btn",
                 "type": "ActionButton",
+                "variant": "soft",
                 "props": {
                   "label": "刷新",
-                  "variant": "tonal"
+                  "icon": "refresh"
                 },
                 "onClick": [
                   {
                     "type": "fetchPipeline",
                     "pipeline": "listRooms",
+                    "assignTo": "state.roomSnapshot"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tr_subtitle",
+            "type": "Text",
+            "props": {
+              "text": "房主同步控制全局播放与规则直链推送，成员端自动跟随并可发弹幕互动",
+              "size": "xs",
+              "tone": "muted"
+            }
+          },
+          {
+            "id": "tr_error_card",
+            "type": "ListGroup",
+            "visibleWhen": {
+              "value": "${room.lastError}",
+              "notEmpty": true
+            },
+            "children": [
+              {
+                "id": "tr_error_row",
+                "type": "ListRow",
+                "props": {
+                  "icon": "bolt",
+                  "iconColor": "amber",
+                  "title": "服务或操作提示",
+                  "subtitle": "${room.lastError}",
+                  "trailing": "关闭"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "clearNotice",
                     "assignTo": "state.roomSnapshot"
                   }
                 ]
@@ -368,16 +412,16 @@
                   "id": "tr_room_session_actions",
                   "type": "Row",
                   "props": {
-                    "gap": 8,
-                    "wrap": true
+                    "gap": 8
                   },
                   "children": [
                     {
                       "id": "tr_gen_invite_btn",
                       "type": "ActionButton",
+                      "variant": "soft",
                       "props": {
                         "label": "复制邀请码",
-                        "variant": "tonal"
+                        "icon": "copy"
                       },
                       "onClick": [
                         {
@@ -394,9 +438,10 @@
                     {
                       "id": "tr_leave_btn",
                       "type": "ActionButton",
+                      "variant": "outline",
                       "props": {
                         "label": "离开房间",
-                        "variant": "outlined"
+                        "icon": "logout"
                       },
                       "onClick": [
                         {
@@ -409,10 +454,12 @@
                     {
                       "id": "tr_close_btn",
                       "type": "ActionButton",
+                      "variant": "outline",
                       "visibleWhen": "${room.isHost}",
                       "props": {
                         "label": "解散房间",
-                        "variant": "danger"
+                        "icon": "delete",
+                        "tone": "danger"
                       },
                       "onClick": [
                         {
@@ -444,10 +491,11 @@
                     {
                       "id": "tr_host_sync_btn",
                       "type": "ActionButton",
+                      "variant": "primary",
                       "visibleWhen": "${room.canSyncActiveMedia}",
                       "props": {
-                        "label": "同步当前规则播放到房间 (${room.activeRuleMedia.title})",
-                        "variant": "primary"
+                        "label": "同步当前播放 (${room.activeRuleMedia.title})",
+                        "icon": "play"
                       },
                       "onClick": [
                         {
@@ -465,16 +513,16 @@
                       "id": "tr_host_controls_row",
                       "type": "Row",
                       "props": {
-                        "gap": 8,
-                        "wrap": true
+                        "gap": 8
                       },
                       "children": [
                         {
                           "id": "tr_host_play_btn",
                           "type": "ActionButton",
+                          "variant": "soft",
                           "props": {
                             "label": "统一播放",
-                            "variant": "tonal"
+                            "icon": "play"
                           },
                           "onClick": [
                             {
@@ -487,9 +535,10 @@
                         {
                           "id": "tr_host_pause_btn",
                           "type": "ActionButton",
+                          "variant": "soft",
                           "props": {
                             "label": "统一暂停",
-                            "variant": "tonal"
+                            "icon": "pause"
                           },
                           "onClick": [
                             {
@@ -502,9 +551,10 @@
                         {
                           "id": "tr_host_next_btn",
                           "type": "ActionButton",
+                          "variant": "soft",
                           "props": {
                             "label": "下一首",
-                            "variant": "tonal"
+                            "icon": "skip_next"
                           },
                           "onClick": [
                             {
@@ -531,7 +581,8 @@
                       "type": "Text",
                       "props": {
                         "text": "成员跟随模式：播放进度、启停与切集均由房主统一控制",
-                        "size": "sm"
+                        "size": "xs",
+                        "tone": "muted"
                       }
                     },
                     {
@@ -544,9 +595,10 @@
                         {
                           "id": "tr_toggle_follow_btn",
                           "type": "ActionButton",
+                          "variant": "soft",
                           "props": {
                             "label": "切换跟播同步",
-                            "variant": "tonal"
+                            "icon": "tune"
                           },
                           "onClick": [
                             {
@@ -559,9 +611,10 @@
                         {
                           "id": "tr_member_stage_btn",
                           "type": "ActionButton",
+                          "variant": "primary",
                           "props": {
                             "label": "进入播放舞台",
-                            "variant": "primary"
+                            "icon": "play"
                           },
                           "onClick": [
                             {
@@ -692,16 +745,16 @@
                   "id": "tr_lobby_actions",
                   "type": "Row",
                   "props": {
-                    "gap": 8,
-                    "wrap": true
+                    "gap": 8
                   },
                   "children": [
                     {
                       "id": "tr_create_audio_btn",
                       "type": "ActionButton",
+                      "variant": "primary",
                       "props": {
-                        "label": "+ 新建一起听",
-                        "variant": "primary"
+                        "label": "新建一起听",
+                        "icon": "headphones"
                       },
                       "onClick": [
                         {
@@ -728,9 +781,10 @@
                     {
                       "id": "tr_create_video_btn",
                       "type": "ActionButton",
+                      "variant": "soft",
                       "props": {
-                        "label": "+ 新建一起看",
-                        "variant": "tonal"
+                        "label": "新建一起看",
+                        "icon": "live_tv"
                       },
                       "onClick": [
                         {
@@ -757,9 +811,10 @@
                     {
                       "id": "tr_join_invite_btn",
                       "type": "ActionButton",
+                      "variant": "outline",
                       "props": {
                         "label": "口令加房",
-                        "variant": "outlined"
+                        "icon": "key"
                       },
                       "onClick": [
                         {
@@ -793,6 +848,33 @@
                     "size": "sm",
                     "weight": "semibold"
                   }
+                },
+                {
+                  "id": "tr_empty_rooms_group",
+                  "type": "ListGroup",
+                  "visibleWhen": {
+                    "value": "${room.hasRooms}",
+                    "eq": false
+                  },
+                  "children": [
+                    {
+                      "id": "tr_empty_rooms_row",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "groups",
+                        "title": "当前暂无活跃房间",
+                        "subtitle": "点击上方「新建一起听」或「新建一起看」创建房间，或输入好友分享的口令加入",
+                        "trailing": "刷新"
+                      },
+                      "onClick": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "listRooms",
+                          "assignTo": "state.roomSnapshot"
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "id": "tr_rooms_repeat",
