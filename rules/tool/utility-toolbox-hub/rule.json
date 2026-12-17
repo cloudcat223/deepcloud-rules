@@ -122,7 +122,7 @@
                           "icon": "link",
                           "iconColor": "amber",
                           "title": "导入剪贴板口令或规则",
-                          "subtitle": "支持 dcapp1: 原生微应用与传统海阔口令"
+                          "subtitle": "支持 dcapp1: 原生微应用与标准规则口令"
                         },
                         "onClick": [
                           {

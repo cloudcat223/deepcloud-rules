@@ -4,15 +4,15 @@
   "title": "通用组件库",
   "category": "capability",
   "engine": "deep-dsl-v1",
-  "version": 4,
+  "version": 5,
   "author": "DeepCloud Community",
-  "description": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
+  "description": "提供海报、筛选、表格、图表、进度条、二维码、多控件表单与多态弹窗等全端通用组件演示与积木复用",
   "tags": [
     "工具包",
     "通用组件库",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-16",
   "recommendTier": "standard",
   "sortOrder": 540,
   "capabilityBase": true

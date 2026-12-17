@@ -4,22 +4,23 @@
   "title": "一起听 · 一起看",
   "category": "capability",
   "engine": "deep-dsl-v1",
-  "version": 2,
+  "version": 4,
   "author": "DeepCloud Community",
   "capabilityBase": true,
   "roles": [
     "system-utility"
   ],
-  "description": "一起听 · 一起看多人联机同步能力底座：动态挂载至侧边栏与播放器操作栏（不在前台小程序列表展示），支持房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步。",
+  "description": "一起听 · 一起看多人联机同步能力底座：支持零消耗永久固定私人房、公开大厅房自动分流、DCPARTY1 加密口令、规则定位二阶段网盘接力、房主主控与弹幕互动。",
   "tags": [
     "能力底座",
     "一起听",
     "一起看",
+    "永久房间",
     "联机同步",
     "侧边栏插件",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "recommendTier": "core",
   "sortOrder": 120
 }

@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 39,
-  "updatedAt": "2026-12-15T03:45:18.636Z",
+  "updatedAt": "2026-12-16T13:44:48.791Z",
   "rules": [
     {
       "id": "tool:biecuile-shell-template",
@@ -465,9 +465,9 @@
       "name": "一起听 · 一起看",
       "title": "一起听 · 一起看",
       "author": "DeepCloud Community",
-      "version": "2",
+      "version": "4",
       "category": "capability",
-      "description": "一起听 · 一起看多人联机同步能力底座：动态挂载至侧边栏与播放器操作栏（不在前台小程序列表展示），支持房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步。",
+      "description": "一起听 · 一起看多人联机同步能力底座：支持零消耗永久固定私人房、公开大厅房自动分流、DCPARTY1 加密口令、规则定位二阶段网盘接力、房主主控与弹幕互动。",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
@@ -477,9 +477,65 @@
       "roles": [
         "system-utility"
       ],
-      "contentHash": "503dd1b4ec62",
+      "contentHash": "d0925bf5e4bf",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/together-room/rule.json",
       "versions": [
+        {
+          "version": "4",
+          "contentHash": "d0925bf5e4bf",
+          "updatedAt": "2026-12-16",
+          "notes": "一起听 · 一起看多人联机同步能力底座：支持零消耗永久固定私人房、公开大厅房自动分流、DCPARTY1 加密口令、规则定位二阶段网盘接力、房主主控与弹幕互动。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v4-d0925b.json"
+        },
+        {
+          "version": "4",
+          "contentHash": "62b3b9094d34",
+          "updatedAt": "2026-12-16",
+          "notes": "一起听 · 一起看多人联机同步能力底座：支持零消耗永久固定私人房、公开大厅房自动分流、DCPARTY1 加密口令、规则定位二阶段网盘接力、房主主控与弹幕互动。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v4.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "77038a3a4641",
+          "updatedAt": "2026-12-15",
+          "notes": "一起听 · 一起看多人联机同步能力底座：支持零消耗永久固定私人房、公开大厅房自动分流、DCPARTY1 加密口令、规则定位二阶段网盘接力、房主主控与弹幕互动。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v3-77038a.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "34e634930fe7",
+          "updatedAt": "2026-12-15",
+          "notes": "一起听 · 一起看多人联机同步能力底座：支持零消耗永久固定私人房、公开大厅房自动分流、DCPARTY1 加密口令、规则定位二阶段网盘接力、房主主控与弹幕互动。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v3-34e634.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "f73f73f16eae",
+          "updatedAt": "2026-12-15",
+          "notes": "一起听 · 一起看多人联机同步能力底座：支持零消耗永久固定私人房、公开大厅房自动分流、DCPARTY1 加密口令、规则定位二阶段网盘接力、房主主控与弹幕互动。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v3-f73f73.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "a294e36e558e",
+          "updatedAt": "2026-12-15",
+          "notes": "一起听 · 一起看多人联机同步能力底座：支持零消耗永久固定私人房、公开大厅房自动分流、DCPARTY1 加密口令、规则定位二阶段网盘接力、房主主控与弹幕互动。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v3-a294e3.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "427373d1a9a8",
+          "updatedAt": "2026-12-15",
+          "notes": "一起听 · 一起看多人联机同步能力底座：支持零消耗永久固定私人房、公开大厅房自动分流、DCPARTY1 加密口令、规则定位二阶段网盘接力、房主主控与弹幕互动。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v3-427373.json"
+        },
+        {
+          "version": "3",
+          "contentHash": "63fd5392c483",
+          "updatedAt": "2026-12-15",
+          "notes": "一起听 · 一起看多人联机同步能力底座：支持零消耗永久固定私人房、公开大厅房自动分流、DCPARTY1 加密口令、规则定位二阶段网盘接力、房主主控与弹幕互动。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v3.json"
+        },
         {
           "version": "2",
           "contentHash": "503dd1b4ec62",
@@ -495,7 +551,7 @@
           "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v1.json"
         }
       ],
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "installStatus": "available"
     },
     {
@@ -904,9 +960,9 @@
       "name": "通用组件库",
       "title": "通用组件库",
       "author": "DeepCloud Community",
-      "version": "4",
+      "version": "5",
       "category": "capability",
-      "description": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
+      "description": "提供海报、筛选、表格、图表、进度条、二维码、多控件表单与多态弹窗等全端通用组件演示与积木复用",
       "sourceType": "community",
       "assetKind": "deep_app",
       "engine": "deep-dsl-v1",
@@ -916,9 +972,16 @@
       "roles": [
         "widget-provider"
       ],
-      "contentHash": "44c989028d7c",
+      "contentHash": "dddc838027b6",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-ui-kit/rule.json",
       "versions": [
+        {
+          "version": "5",
+          "contentHash": "dddc838027b6",
+          "updatedAt": "2026-12-16",
+          "notes": "提供海报、筛选、表格、图表、进度条、二维码、多控件表单与多态弹窗等全端通用组件演示与积木复用",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-ui-kit/v5.json"
+        },
         {
           "version": "4",
           "contentHash": "44c989028d7c",
@@ -934,7 +997,7 @@
           "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-ui-kit/v4.json"
         }
       ],
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-16",
       "installStatus": "available"
     },
     {

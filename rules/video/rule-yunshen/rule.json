@@ -113,7 +113,7 @@
       ]
     },
     "search": {
-      "description": "分批执行导入的海阔搜源规则（aliSimpleRules.json），支持下滑加载更多源并流式推送结果",
+      "description": "分批执行导入的扩展搜源规则（aliSimpleRules.json），支持下滑加载更多源并流式推送结果",
       "outputContract": "MediaItem[]",
       "steps": [
         {
@@ -945,7 +945,7 @@
             "variant": "compact",
             "bind": "${state.results}",
             "props": {
-              "emptyText": "未搜到结果：可直接粘贴夸克/UC分享链接，或点击上方兼容老海阔搜源"
+              "emptyText": "未搜到结果：可直接粘贴夸克/UC分享链接，或点击上方兼容扩展搜源"
             },
             "onClick": [
               {

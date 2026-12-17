@@ -458,7 +458,7 @@
                               "runtimeId": "java",
                               "pageTitle": "Java / TVBox 运行环境",
                               "headline": "Java / TVBox 外置受管运行时",
-                              "subtitle": "用于桌面端 TVBox .jar / .dex 蜘蛛与海阔 Java 反射",
+                              "subtitle": "用于桌面端 TVBox .jar / .dex 蜘蛛与 Java 反射",
                               "description": "Android 端可直接调用原生 .jar 加载通道；桌面端推荐安装下方的 TVBox 受管全套清单（Temurin JRE 17 + dex2jar + 垫片 + 依赖库，免装本机 JDK / javac），也支持导入本地 .zip 包或配置系统 JDK。",
                               "fileHint": "支持受管运行时清单 .json / 绿色版 JDK·JRE .zip 压缩包或 bin/java 可执行文件",
                               "urlPlaceholder": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/tvbox-runtime-manifest.json",
@@ -491,7 +491,7 @@
                                   "value": "https://gh-proxy.com/https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip"
                                 }
                               ],
-                              "footerNote": "桌面端安装全套包后即标绿「外置受管 JRE · 免 javac」，直接支持 TVBox .jar/.dex 与海阔 Java 反射；含原生 ARM .so 加固的特殊源请配对局域网 Android 协同节点。"
+                              "footerNote": "桌面端安装全套包后即标绿「外置受管 JRE · 免 javac」，直接支持 TVBox .jar/.dex 与 Java 反射；含原生 ARM .so 加固的特殊源请配对局域网 Android 协同节点。"
                             }
                           }
                         ]
