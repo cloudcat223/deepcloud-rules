@@ -1,0 +1,351 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-python-spider",
+    "name": "Python 爬虫运行服务",
+    "version": 2,
+    "entryPage": "home",
+    "description": "提供 Python 爬虫脚本执行和片源解析能力",
+    "author": "DeepCloud Community",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "Python 脚本服务快速开始",
+      "summary": "使用自己提供的 Python 规则脚本，检查依赖和返回结果后即可参与内容搜索。",
+      "steps": [
+        {
+          "title": "准备脚本",
+          "description": "导入或管理本地 Python 脚本，并确认脚本遵循当前服务的调用约定。",
+          "checklist": [
+            "仅添加自己信任的脚本"
+          ]
+        },
+        {
+          "title": "检查依赖与探活",
+          "description": "在服务页面查看 Python 路径、依赖状态和脚本探活结果；需要安装运行时请前往运行环境检测底座。"
+        },
+        {
+          "title": "验证搜索结果",
+          "description": "先用脚本探活确认连通，再从搜索页验证返回条目和详情解析。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "searchable-source"
+  ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "python-spider-search",
+        "role": "searchable-source",
+        "pipeline": "pythonSearch",
+        "description": "Python Spider 跨源片源检索",
+        "priority": 72
+      }
+    ]
+  },
+  "exports": {
+    "pipelines": {
+      "invoke": {
+        "description": "通过 pythonSpider 原语执行爬虫方法"
+      },
+      "probe": {
+        "description": "对 Python 爬虫执行真实连通与首屏探活"
+      },
+      "inspect": {
+        "description": "静态 AST 语法与缺失三方库诊断"
+      },
+      "pythonSearch": {
+        "description": "使用 pythonSpider 执行关键词检索并映射标准片单"
+      },
+      "pythonDetail": {
+        "description": "使用 pythonSpider + parsePlaylists 提取详情与 $$$ 播放线"
+      },
+      "pythonPlay": {
+        "description": "调用 playerContent 并转交 stream-resolver 解析分享链接"
+      }
+    }
+  },
+  "pipelines": {
+    "invoke": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "invoke",
+          "pyPath": "${params.pyPath}",
+          "method": "${params.method}",
+          "args": "${params.args}",
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        }
+      ]
+    },
+    "probe": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "probe",
+          "pyPath": "${params.pyPath}",
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        }
+      ]
+    },
+    "inspect": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "inspect",
+          "pyPath": "${params.pyPath}"
+        }
+      ]
+    },
+    "pythonSearch": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "invoke",
+          "pyPath": "${params.pyPath}",
+          "method": "searchContent",
+          "args": "${params.args}",
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list[*]",
+          "fields": {
+            "id": "vod_id||id",
+            "title": "vod_name||title",
+            "cover": "vod_pic||cover",
+            "banner": "vod_pic||cover",
+            "badge": "vod_remarks||badge",
+            "url": "vod_id||id"
+          }
+        }
+      ]
+    },
+    "pythonDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "invoke",
+          "pyPath": "${params.pyPath}",
+          "method": "detailContent",
+          "args": "${params.args}",
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list",
+          "single": true,
+          "fields": {
+            "id": "vod_id",
+            "title": "vod_name",
+            "cover": "vod_pic",
+            "description": "vod_content",
+            "playFrom": "vod_play_from",
+            "playUrl": "vod_play_url"
+          }
+        },
+        {
+          "op": "parsePlaylists",
+          "fromField": "playFrom",
+          "urlField": "playUrl",
+          "groupDelimiter": "$$$",
+          "episodeDelimiter": "#",
+          "kvDelimiter": "$"
+        }
+      ]
+    },
+    "pythonPlay": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "pythonSpider",
+          "action": "invoke",
+          "pyPath": "${params.pyPath}",
+          "method": "playerContent",
+          "args": "${params.args}",
+          "extend": "${params.ext}",
+          "vaultNamespace": "netdisk"
+        },
+        {
+          "op": "callRole",
+          "role": "stream-resolver",
+          "pipeline": "resolveSharePlay",
+          "params": {
+            "url": "${response.data.url}"
+          },
+          "fallback": "${response.data}"
+        }
+      ]
+    },
+    "loadSources": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tvboxLive",
+          "action": "listSources"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "Python 爬虫运行服务",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home"
+      },
+      "root": {
+        "id": "py_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "Python 爬虫",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "Python 爬虫",
+                  "value": "home",
+                  "icon": "source"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "children": [
+          {
+            "id": "py_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "py_view_home",
+                "type": "Column",
+                "props": {
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "py_lbl_python",
+                    "type": "Text",
+                    "props": {
+                      "text": "Python 爬虫",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "py_grp_python",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "py_row_file",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "file",
+                          "iconColor": "blue",
+                          "title": "导入爬虫文件",
+                          "trailing": "选择 .py"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitImportFiles"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "py_row_dir",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "folder",
+                          "iconColor": "amber",
+                          "title": "导入爬虫目录",
+                          "trailing": "选择目录"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitImportFolder"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "py_row_env",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "tune",
+                          "iconColor": "emerald",
+                          "title": "运行环境检测",
+                          "trailing": "检查"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitEnvDetector"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "py_row_manage",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "purple",
+                          "title": "已导入爬虫管理",
+                          "trailing": "管理"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitManageSources"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "py_lbl_footer",
+                    "type": "Text",
+                    "props": {
+                      "text": "支持导入本地 Python 爬虫脚本并结合网盘服务完成片源检索和播放解析。",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

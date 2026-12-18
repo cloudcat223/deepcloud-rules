@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "2",
+      "contentHash": "608507d3268b",
+      "updatedAt": "2026-12-04",
+      "notes": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
+      "file": "v2-608507.json"
+    },
+    {
+      "version": "2",
       "contentHash": "41d44e59270a",
       "updatedAt": "2026-12-04",
       "notes": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",

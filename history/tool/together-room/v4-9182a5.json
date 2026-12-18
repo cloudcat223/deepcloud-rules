@@ -1,0 +1,2086 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "dslContract": "v3",
+  "capabilityBase": true,
+  "roles": [
+    "system-utility"
+  ],
+  "app": {
+    "id": "together-room",
+    "name": "一起听 · 一起看",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "一起听看快速开始",
+      "summary": "创建或加入同步房间，邀请参与者后共享播放列表并同步播放进度。",
+      "steps": [
+        {
+          "title": "准备房间",
+          "description": "进入房间页创建固定房间或使用邀请信息加入房间。",
+          "checklist": ["确认参与者使用兼容的客户端"]
+        },
+        {
+          "title": "邀请并共享内容",
+          "description": "通过房间邀请功能添加参与者，再选择可访问的媒体加入共享列表。"
+        },
+        {
+          "title": "同步播放",
+          "description": "开始播放后查看成员与同步状态；网络变化时可重新连接房间。",
+          "actionId": "open-capability"
+        }
+      ]
+    },
+    "version": 4,
+    "entryPage": "sidebar_room",
+    "capabilityBase": true,
+    "hiddenInLauncher": true,
+    "description": "多人同步一起听与一起看能力底座，支持零消耗固定房、共享列表与实时消息互动。",
+    "author": "DeepCloud Community",
+    "permissions": [
+      "host",
+      "network"
+    ],
+    "onboardingGuide": {
+      "version": 1,
+      "title": "一起听看快速开始",
+      "summary": "创建或加入同步房间，邀请参与者后共享播放列表并同步播放进度。",
+      "steps": [
+        {
+          "title": "准备房间",
+          "description": "进入房间页创建固定房间或使用邀请信息加入房间。",
+          "checklist": [
+            "确认参与者使用兼容的客户端"
+          ]
+        },
+        {
+          "title": "邀请并共享内容",
+          "description": "通过房间邀请功能添加参与者，再选择可访问的媒体加入共享列表。"
+        },
+        {
+          "title": "同步播放",
+          "description": "开始播放后查看成员与同步状态；网络变化时可重新连接房间。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
+  },
+  "contributes": {
+    "slots": [
+      {
+        "id": "together_sidebar",
+        "slot": "sidebar.panel",
+        "label": "一起听·看",
+        "icon": "groups",
+        "entryPage": "sidebar_room",
+        "order": 15
+      },
+      {
+        "id": "together_media_entry",
+        "slot": "player.controlBar",
+        "label": "一起听看",
+        "icon": "groups",
+        "when": "!room.inRoom && mediaType == 'video'",
+        "order": 18,
+        "actions": [
+          {
+            "type": "openModal",
+            "page": "quick_invite_modal",
+            "title": "一起听看邀请"
+          }
+        ]
+      },
+      {
+        "id": "together_room_count_btn",
+        "slot": "player.controlBar",
+        "label": "${room.memberCount}/${room.maxMembers}人",
+        "icon": "groups",
+        "when": "room.inRoom",
+        "order": 19,
+        "actions": [
+          {
+            "type": "openModal",
+            "page": "quick_invite_modal",
+            "title": "一起听·看房间"
+          }
+        ]
+      },
+      {
+        "id": "together_public_share_badge",
+        "slot": "player.controlBar",
+        "label": "公开中",
+        "icon": "public",
+        "when": "room.isHost && room.isShared",
+        "order": 21,
+        "actions": [
+          {
+            "type": "openModal",
+            "page": "quick_invite_modal",
+            "title": "公开共享房间"
+          }
+        ]
+      },
+      {
+        "id": "open_together_panel",
+        "slot": "player.moreMenu",
+        "label": "一起听·看邀请",
+        "icon": "groups",
+        "order": 25,
+        "actions": [
+          {
+            "type": "openModal",
+            "page": "quick_invite_modal",
+            "title": "一起听·看邀请"
+          }
+        ]
+      }
+    ]
+  },
+  "pipelines": {
+    "listRooms": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "list"
+        }
+      ]
+    },
+    "snapshotRoom": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "snapshot"
+        }
+      ]
+    },
+    "createPublicRoomByType": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "create",
+          "roomType": "${state.pendingPublicType}",
+          "publicLobby": true,
+          "roomName": "${form.roomName}"
+        }
+      ]
+    },
+    "joinRoom": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "join",
+          "roomId": "${item.roomId}"
+        }
+      ]
+    },
+    "enterBookmark": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "enterBookmark",
+          "bookmarkId": "${item.bookmarkId}"
+        }
+      ]
+    },
+    "pinBookmark": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "pinBookmark",
+          "bookmarkId": "${item.bookmarkId}"
+        }
+      ]
+    },
+    "deleteBookmark": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "deleteBookmark",
+          "bookmarkId": "${item.bookmarkId}"
+        }
+      ]
+    },
+    "copyBookmarkInvite": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "copyBookmarkInvite",
+          "inviteToken": "${item.inviteToken}"
+        }
+      ]
+    },
+    "setRelayEndpoint": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "setRelayEndpoint",
+          "endpoint": "${form.endpoint}"
+        }
+      ]
+    },
+    "retryRuleLocator": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "retryRuleLocator"
+        }
+      ]
+    },
+    "joinInvite": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "joinByInvite",
+          "inviteCode": "${form.inviteCode}"
+        }
+      ]
+    },
+    "joinShare": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "joinByInvite",
+          "inviteCode": "${item.inviteToken}"
+        }
+      ]
+    },
+    "publishShare": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "publishShare"
+        }
+      ]
+    },
+    "revokeShare": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "revokeShare"
+        }
+      ]
+    },
+    "leaveRoom": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "leave"
+        }
+      ]
+    },
+    "closeRoom": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "close"
+        }
+      ]
+    },
+    "createInvite": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "createInvite"
+        }
+      ]
+    },
+    "syncActive": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "syncActiveMedia"
+        }
+      ]
+    },
+    "ensureDefault": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "ensureDefault"
+        }
+      ]
+    },
+    "kickMember": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "kickMember",
+          "memberName": "${item.nickname}"
+        }
+      ]
+    },
+    "hostPlay": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "hostPlayback",
+          "playbackAction": "PLAY"
+        }
+      ]
+    },
+    "hostPause": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "hostPlayback",
+          "playbackAction": "PAUSE"
+        }
+      ]
+    },
+    "hostNext": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "next"
+        }
+      ]
+    },
+    "hostJump": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "jump",
+          "trackId": "${item.trackId}"
+        }
+      ]
+    },
+    "sendChat": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "sendChat",
+          "content": "${form.chatInput}"
+        }
+      ]
+    },
+    "toggleFollow": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "toggleFollow"
+        }
+      ]
+    },
+    "openStage": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "openActiveStage"
+        }
+      ]
+    },
+    "clearNotice": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "clearNotice"
+        }
+      ]
+    },
+    "setDefaultControlMode": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "togetherRoom",
+          "action": "setRelayEndpoint",
+          "endpoint": "${state.roomSnapshot.customEndpoint}",
+          "controlMode": "${state.pendingControlMode}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "sidebar_room": {
+      "title": "一起听 · 一起看",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "roomSnapshot": {},
+        "pendingPublicType": "AUDIO",
+        "manageBookmarks": false,
+        "activeLobbyTab": "shares"
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "listRooms",
+          "assignTo": "state.roomSnapshot"
+        }
+      ],
+      "root": {
+        "id": "tr_root_col",
+        "type": "Column",
+        "props": {
+          "gap": 10
+        },
+        "children": [
+          {
+            "id": "tr_header_row",
+            "type": "Row",
+            "props": {
+              "gap": 6,
+              "justify": "between"
+            },
+            "children": [
+              {
+                "id": "tr_title",
+                "type": "Text",
+                "props": {
+                  "text": "一起听 · 一起看",
+                  "size": "lg",
+                  "weight": "bold",
+                  "maxLines": 1
+                }
+              },
+              {
+                "id": "tr_header_actions",
+                "type": "Row",
+                "props": {
+                  "gap": 6
+                },
+                "children": [
+                  {
+                    "id": "tr_relay_cfg_btn",
+                    "type": "ActionButton",
+                    "variant": "icon",
+                    "props": {
+                      "label": "一起听看设置",
+                      "icon": "settings",
+                      "iconOnly": true
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "together_settings"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tr_refresh_btn",
+                    "type": "ActionButton",
+                    "variant": "icon",
+                    "props": {
+                      "label": "刷新",
+                      "icon": "refresh",
+                      "iconOnly": true
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "listRooms",
+                        "assignTo": "state.roomSnapshot"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tr_expand_workspace_btn",
+                    "type": "ActionButton",
+                    "variant": "icon",
+                    "props": {
+                      "label": "独立大窗打开",
+                      "icon": "open_in_full",
+                      "iconOnly": true
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "sidebar_room"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tr_subtitle",
+            "type": "Text",
+            "props": {
+              "text": "固定房永久保存书签，支持共享列表邀看与直播消息互动",
+              "size": "xs",
+              "tone": "muted",
+              "maxLines": 2
+            }
+          },
+          {
+            "id": "tr_error_card",
+            "type": "ListGroup",
+            "visibleWhen": {
+              "value": "${room.lastError}",
+              "notEmpty": true
+            },
+            "children": [
+              {
+                "id": "tr_error_row",
+                "type": "ListRow",
+                "props": {
+                  "icon": "bolt",
+                  "iconColor": "amber",
+                  "title": "服务或操作提示",
+                  "subtitle": "${room.lastError}",
+                  "trailing": "关闭"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "clearNotice",
+                    "assignTo": "state.roomSnapshot"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tr_missing_rule_card",
+            "type": "ListGroup",
+            "visibleWhen": {
+              "value": "${room.missingRuleName}",
+              "notEmpty": true
+            },
+            "children": [
+              {
+                "id": "tr_missing_rule_row",
+                "type": "ListRow",
+                "props": {
+                  "icon": "extension",
+                  "iconColor": "rose",
+                  "title": "缺少来源规则：${room.missingRuleName}",
+                  "subtitle": "请先前往规则仓库安装该规则，再点击此处重试接力播放",
+                  "trailing": "重试接力"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "retryRuleLocator",
+                    "assignTo": "state.roomSnapshot"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tr_closed_notice_card",
+            "type": "ListGroup",
+            "visibleWhen": {
+              "value": "${room.closedNotice}",
+              "notEmpty": true
+            },
+            "children": [
+              {
+                "id": "tr_closed_notice_row",
+                "type": "ListRow",
+                "props": {
+                  "icon": "info",
+                  "iconColor": "blue",
+                  "title": "房间状态提示",
+                  "subtitle": "${room.closedNotice}",
+                  "trailing": "清除"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "clearNotice",
+                    "assignTo": "state.roomSnapshot"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tr_room_switch",
+            "type": "If",
+            "props": {
+              "condition": "${room.inRoom}"
+            },
+            "thenChild": {
+              "id": "tr_in_room_col",
+              "type": "Column",
+              "props": {
+                "gap": 12
+              },
+              "children": [
+                {
+                  "id": "tr_active_info_group",
+                  "type": "ListGroup",
+                  "children": [
+                    {
+                      "id": "tr_active_room_row",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "groups",
+                        "iconColor": "indigo",
+                        "title": "${room.roomName}",
+                        "subtitle": "${room.transportLabel} · ${room.roomTypeLabel} · ${room.memberCount}/4人",
+                        "trailing": "${room.controlModeLabel}"
+                      }
+                    },
+                    {
+                      "id": "tr_active_media_row",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "play",
+                        "iconColor": "primary",
+                        "title": "${room.currentMedia.title}",
+                        "subtitle": "${room.currentMedia.ruleTitle} · ${room.currentMedia.pickedByName}",
+                        "trailing": "打开舞台"
+                      },
+                      "onClick": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "openStage",
+                          "assignTo": "state.roomSnapshot"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "tr_room_session_actions",
+                  "type": "Row",
+                  "props": {
+                    "gap": 8
+                  },
+                  "children": [
+                    {
+                      "id": "tr_gen_invite_btn",
+                      "type": "ActionButton",
+                      "variant": "soft",
+                      "props": {
+                        "label": "邀请好友",
+                        "icon": "copy"
+                      },
+                      "onClick": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "createInvite",
+                          "assignTo": "state.roomSnapshot"
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已复制邀看文案与房间口令"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "tr_publish_share_btn",
+                      "type": "ActionButton",
+                      "variant": "primary",
+                      "visibleWhen": "${room.isHost}",
+                      "props": {
+                        "label": "共享房间",
+                        "icon": "share"
+                      },
+                      "onClick": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "publishShare",
+                          "assignTo": "state.roomSnapshot"
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已发布到房间共享列表"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "tr_revoke_share_btn",
+                      "type": "ActionButton",
+                      "variant": "outline",
+                      "visibleWhen": "${room.isCurrentRoomShared}",
+                      "props": {
+                        "label": "撤回共享",
+                        "icon": "close"
+                      },
+                      "onClick": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "revokeShare",
+                          "assignTo": "state.roomSnapshot"
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已从共享列表撤回"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "tr_leave_btn",
+                      "type": "ActionButton",
+                      "variant": "outline",
+                      "props": {
+                        "label": "离开",
+                        "icon": "logout"
+                      },
+                      "onClick": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "leaveRoom",
+                          "assignTo": "state.roomSnapshot"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "tr_close_btn",
+                      "type": "ActionButton",
+                      "variant": "outline",
+                      "visibleWhen": "${room.isHost}",
+                      "props": {
+                        "label": "结束聚会",
+                        "icon": "delete",
+                        "tone": "danger"
+                      },
+                      "onClick": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "closeRoom",
+                          "assignTo": "state.roomSnapshot"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "tr_host_panel",
+                  "type": "Column",
+                  "visibleWhen": "${room.isHost}",
+                  "style": {
+                    "surface": "glass",
+                    "border": "hairline",
+                    "radius": "lg",
+                    "padding": "md"
+                  },
+                  "props": {
+                    "gap": 10
+                  },
+                  "children": [
+                    {
+                      "id": "tr_host_title",
+                      "type": "Text",
+                      "props": {
+                        "text": "房主主控台",
+                        "size": "sm",
+                        "weight": "bold"
+                      }
+                    },
+                    {
+                      "id": "tr_host_subtitle",
+                      "type": "Text",
+                      "props": {
+                        "text": "支持规则直链与语义定位双轨同步，点击即可向全房推送当前片单",
+                        "size": "xs",
+                        "tone": "muted",
+                        "maxLines": 2
+                      }
+                    },
+                    {
+                      "id": "tr_host_sync_btn",
+                      "type": "ActionButton",
+                      "variant": "primary",
+                      "visibleWhen": "${room.canSyncActiveMedia}",
+                      "props": {
+                        "label": "推送播放 · ${room.activeRuleMedia.title}",
+                        "icon": "play"
+                      },
+                      "onClick": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "syncActive",
+                          "assignTo": "state.roomSnapshot"
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已同步当前规则音视频到房间"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "tr_host_controls_row",
+                      "type": "Row",
+                      "props": {
+                        "gap": 8
+                      },
+                      "children": [
+                        {
+                          "id": "tr_host_play_btn",
+                          "type": "ActionButton",
+                          "variant": "soft",
+                          "props": {
+                            "label": "统一播放",
+                            "icon": "play"
+                          },
+                          "onClick": [
+                            {
+                              "type": "fetchPipeline",
+                              "pipeline": "hostPlay",
+                              "assignTo": "state.roomSnapshot"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "tr_host_pause_btn",
+                          "type": "ActionButton",
+                          "variant": "soft",
+                          "props": {
+                            "label": "统一暂停",
+                            "icon": "pause"
+                          },
+                          "onClick": [
+                            {
+                              "type": "fetchPipeline",
+                              "pipeline": "hostPause",
+                              "assignTo": "state.roomSnapshot"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "tr_host_next_btn",
+                          "type": "ActionButton",
+                          "variant": "soft",
+                          "visibleWhen": {
+                            "value": "${room.transportMode}",
+                            "eq": "CLOUD"
+                          },
+                          "props": {
+                            "label": "下一首",
+                            "icon": "skip_next"
+                          },
+                          "onClick": [
+                            {
+                              "type": "fetchPipeline",
+                              "pipeline": "hostNext",
+                              "assignTo": "state.roomSnapshot"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "tr_member_panel",
+                  "type": "Column",
+                  "visibleWhen": "${room.isMemberReadOnly}",
+                  "props": {
+                    "gap": 8
+                  },
+                  "children": [
+                    {
+                      "id": "tr_member_tip",
+                      "type": "Text",
+                      "props": {
+                        "text": "当前状态：${room.controlModeLabel}（若房主网盘直链失效可点击接力重解）",
+                        "size": "xs",
+                        "tone": "muted"
+                      }
+                    },
+                    {
+                      "id": "tr_member_row",
+                      "type": "Row",
+                      "props": {
+                        "gap": 8
+                      },
+                      "children": [
+                        {
+                          "id": "tr_toggle_follow_btn",
+                          "type": "ActionButton",
+                          "variant": "soft",
+                          "props": {
+                            "label": "切换跟播",
+                            "icon": "tune"
+                          },
+                          "onClick": [
+                            {
+                              "type": "fetchPipeline",
+                              "pipeline": "toggleFollow",
+                              "assignTo": "state.roomSnapshot"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "tr_retry_locator_btn",
+                          "type": "ActionButton",
+                          "variant": "outline",
+                          "visibleWhen": "${room.canRetryRuleLocator}",
+                          "props": {
+                            "label": "规则接力",
+                            "icon": "auto_fix_high"
+                          },
+                          "onClick": [
+                            {
+                              "type": "fetchPipeline",
+                              "pipeline": "retryRuleLocator",
+                              "assignTo": "state.roomSnapshot"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "tr_member_stage_btn",
+                          "type": "ActionButton",
+                          "variant": "primary",
+                          "props": {
+                            "label": "进入舞台",
+                            "icon": "play"
+                          },
+                          "onClick": [
+                            {
+                              "type": "fetchPipeline",
+                              "pipeline": "openStage",
+                              "assignTo": "state.roomSnapshot"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "tr_chat_form",
+                  "type": "Form",
+                  "props": {
+                    "title": "房间弹幕 / 聊天",
+                    "submitLabel": "发送弹幕"
+                  },
+                  "onSubmit": [
+                    {
+                      "type": "fetchPipeline",
+                      "pipeline": "sendChat",
+                      "assignTo": "state.roomSnapshot"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "id": "tr_chat_input",
+                      "type": "Input",
+                      "props": {
+                        "field": "chatInput",
+                        "label": "发送消息",
+                        "placeholder": "发条弹幕一起讨论..."
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "tr_chat_list_title",
+                  "type": "Text",
+                  "props": {
+                    "text": "最近互动消息",
+                    "size": "sm",
+                    "weight": "semibold"
+                  }
+                },
+                {
+                  "id": "tr_chat_repeat",
+                  "type": "Repeat",
+                  "bind": "${room.chatMessages}",
+                  "itemTemplate": {
+                    "id": "tr_chat_row_tpl",
+                    "type": "ListRow",
+                    "props": {
+                      "icon": "chat",
+                      "title": "${item.nickname}",
+                      "subtitle": "${item.content}",
+                      "trailing": "${item.timestamp}"
+                    }
+                  }
+                },
+                {
+                  "id": "tr_queue_title",
+                  "type": "Text",
+                  "visibleWhen": {
+                    "value": "${room.transportMode}",
+                    "eq": "CLOUD"
+                  },
+                  "props": {
+                    "text": "房间队列",
+                    "size": "sm",
+                    "weight": "semibold"
+                  }
+                },
+                {
+                  "id": "tr_queue_repeat",
+                  "type": "Repeat",
+                  "visibleWhen": {
+                    "value": "${room.transportMode}",
+                    "eq": "CLOUD"
+                  },
+                  "bind": "${room.queue}",
+                  "itemTemplate": {
+                    "id": "tr_queue_row_tpl",
+                    "type": "ListRow",
+                    "props": {
+                      "icon": "queue_music",
+                      "title": "${item.title}",
+                      "subtitle": "${item.artist} · 点播: ${item.pickedByName}",
+                      "trailing": "${item.mediaKind}"
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "hostJump",
+                        "assignTo": "state.roomSnapshot"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "tr_members_title",
+                  "type": "Text",
+                  "props": {
+                    "text": "在线成员",
+                    "size": "sm",
+                    "weight": "semibold"
+                  }
+                },
+                {
+                  "id": "tr_members_repeat",
+                  "type": "Repeat",
+                  "bind": "${room.members}",
+                  "itemTemplate": {
+                    "id": "tr_member_row_tpl",
+                    "type": "ListRow",
+                    "props": {
+                      "icon": "person",
+                      "title": "${item.nickname}",
+                      "subtitle": "${item.userId}"
+                    }
+                  }
+                }
+              ]
+            },
+            "elseChild": {
+              "id": "tr_lobby_col",
+              "type": "Column",
+              "props": {
+                "gap": 10
+              },
+              "children": [
+                {
+                  "id": "tr_lobby_actions",
+                  "type": "Row",
+                  "props": {
+                    "gap": 8
+                  },
+                  "children": [
+                    {
+                      "id": "tr_create_together_btn",
+                      "type": "ActionButton",
+                      "variant": "primary",
+                      "props": {
+                        "label": "发起一起听看",
+                        "icon": "groups"
+                      },
+                      "onClick": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "ensureDefault",
+                          "assignTo": "state.roomSnapshot"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "tr_lobby_tabs",
+                  "type": "TopTabs",
+                  "bind": "${state.activeLobbyTab}",
+                  "props": {
+                    "activeValue": "${state.activeLobbyTab}"
+                  },
+                  "children": [
+                    {
+                      "id": "tr_tab_shares",
+                      "type": "Column",
+                      "props": {
+                        "viewKey": "shares",
+                        "title": "共享看",
+                        "gap": 8
+                      },
+                      "children": [
+                        {
+                          "id": "tr_shares_title",
+                          "type": "Row",
+                          "props": {
+                            "gap": 8,
+                            "justify": "between"
+                          },
+                          "children": [
+                            {
+                              "id": "tr_shares_title_text",
+                              "type": "Text",
+                              "props": {
+                                "text": "房间列表",
+                                "size": "sm",
+                                "weight": "semibold"
+                              }
+                            },
+                            {
+                              "id": "tr_join_invite_btn",
+                              "type": "ActionButton",
+                              "variant": "outline",
+                              "props": {
+                                "label": "口令加房",
+                                "icon": "key"
+                              },
+                              "onClick": [
+                                {
+                                  "type": "openModal",
+                                  "title": "输入房间口令",
+                                  "message": "可粘贴永久口令、云端短码或包含房间口令的邀请文本",
+                                  "submitLabel": "立即加入",
+                                  "fields": [
+                                    {
+                                      "field": "inviteCode",
+                                      "label": "房间口令",
+                                      "placeholder": "粘贴 DCPARTY1、6位短码或完整邀请文本"
+                                    }
+                                  ],
+                                  "onSubmit": [
+                                    {
+                                      "type": "fetchPipeline",
+                                      "pipeline": "joinInvite",
+                                      "assignTo": "state.roomSnapshot"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "tr_empty_shares_group",
+                          "type": "ListGroup",
+                          "visibleWhen": {
+                            "value": "${room.hasRoomShares}",
+                            "eq": false
+                          },
+                          "children": [
+                            {
+                              "id": "tr_empty_shares_row",
+                              "type": "ListRow",
+                              "props": {
+                                "icon": "live_tv",
+                                "title": "暂无好友共享房间",
+                                "subtitle": "房主在房间或播放器点「邀请/共享」即展示在此",
+                                "trailing": "刷新"
+                              },
+                              "onClick": [
+                                {
+                                  "type": "fetchPipeline",
+                                  "pipeline": "listRooms",
+                                  "assignTo": "state.roomSnapshot"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "tr_shares_repeat",
+                          "type": "Repeat",
+                          "visibleWhen": "${room.hasRoomShares}",
+                          "bind": "${room.roomShares}",
+                          "itemTemplate": {
+                            "id": "tr_share_row_tpl",
+                            "type": "ListRow",
+                            "props": {
+                              "icon": "live_tv",
+                              "iconColor": "rose",
+                              "title": "${item.displayTitle}",
+                              "subtitle": "${item.subtitle}",
+                              "trailing": "一起看"
+                            },
+                            "onClick": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "joinShare",
+                                "assignTo": "state.roomSnapshot"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "tr_tab_bookmarks",
+                      "type": "Column",
+                      "props": {
+                        "viewKey": "bookmarks",
+                        "title": "固定房",
+                        "gap": 8
+                      },
+                      "children": [
+                        {
+                          "id": "tr_bookmarks_header",
+                          "type": "Row",
+                          "props": {
+                            "gap": 8,
+                            "justify": "between"
+                          },
+                          "children": [
+                            {
+                              "id": "tr_bookmarks_title",
+                              "type": "Text",
+                              "props": {
+                                "text": "我的固定房间（永久书签）",
+                                "size": "sm",
+                                "weight": "semibold"
+                              }
+                            },
+                            {
+                              "id": "tr_bookmarks_manage_btn",
+                              "type": "ActionButton",
+                              "variant": "ghost",
+                              "visibleWhen": "${room.hasBookmarks}",
+                              "props": {
+                                "label": "管理/置顶",
+                                "icon": "edit"
+                              },
+                              "onClick": [
+                                {
+                                  "type": "setState",
+                                  "patch": {
+                                    "manageBookmarks": true
+                                  },
+                                  "when": {
+                                    "value": "${state.manageBookmarks}",
+                                    "eq": false
+                                  }
+                                },
+                                {
+                                  "type": "setState",
+                                  "patch": {
+                                    "manageBookmarks": false
+                                  },
+                                  "when": "${state.manageBookmarks}"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "tr_empty_bookmarks_group",
+                          "type": "ListGroup",
+                          "visibleWhen": {
+                            "value": "${room.hasBookmarks}",
+                            "eq": false
+                          },
+                          "children": [
+                            {
+                              "id": "tr_empty_bookmarks_row",
+                              "type": "ListRow",
+                              "props": {
+                                "icon": "bookmark_border",
+                                "title": "暂无固定房间",
+                                "subtitle": "上方建房或输口令后自动收藏于此",
+                                "trailing": "零消耗"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "tr_bookmarks_mode_switch",
+                          "type": "If",
+                          "visibleWhen": "${room.hasBookmarks}",
+                          "props": {
+                            "condition": "${state.manageBookmarks}"
+                          },
+                          "thenChild": {
+                            "id": "tr_bookmarks_manage_repeat",
+                            "type": "Repeat",
+                            "bind": "${room.bookmarks}",
+                            "itemTemplate": {
+                              "id": "tr_bookmark_manage_row",
+                              "type": "ListRow",
+                              "props": {
+                                "icon": "settings",
+                                "title": "${item.roomName}",
+                                "subtitle": "${item.subtitle}",
+                                "trailing": "操作"
+                              },
+                              "onClick": [
+                                {
+                                  "type": "openModal",
+                                  "mode": "select",
+                                  "title": "管理固定房间：${item.roomName}",
+                                  "options": [
+                                    {
+                                      "label": "立即进入房间",
+                                      "value": "enter"
+                                    },
+                                    {
+                                      "label": "复制永久口令",
+                                      "value": "copy"
+                                    },
+                                    {
+                                      "label": "置顶 / 取消置顶",
+                                      "value": "pin"
+                                    },
+                                    {
+                                      "label": "删除此固定房书签",
+                                      "value": "delete"
+                                    }
+                                  ],
+                                  "onSelect": [
+                                    {
+                                      "type": "fetchPipeline",
+                                      "pipeline": "enterBookmark",
+                                      "assignTo": "state.roomSnapshot",
+                                      "when": {
+                                        "value": "${event.value}",
+                                        "eq": "enter"
+                                      }
+                                    },
+                                    {
+                                      "type": "fetchPipeline",
+                                      "pipeline": "copyBookmarkInvite",
+                                      "assignTo": "state.roomSnapshot",
+                                      "when": {
+                                        "value": "${event.value}",
+                                        "eq": "copy"
+                                      }
+                                    },
+                                    {
+                                      "type": "toast",
+                                      "message": "已复制永久房间口令",
+                                      "when": {
+                                        "value": "${event.value}",
+                                        "eq": "copy"
+                                      }
+                                    },
+                                    {
+                                      "type": "fetchPipeline",
+                                      "pipeline": "pinBookmark",
+                                      "assignTo": "state.roomSnapshot",
+                                      "when": {
+                                        "value": "${event.value}",
+                                        "eq": "pin"
+                                      }
+                                    },
+                                    {
+                                      "type": "fetchPipeline",
+                                      "pipeline": "deleteBookmark",
+                                      "assignTo": "state.roomSnapshot",
+                                      "when": {
+                                        "value": "${event.value}",
+                                        "eq": "delete"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "elseChild": {
+                            "id": "tr_bookmarks_repeat",
+                            "type": "Repeat",
+                            "bind": "${room.bookmarks}",
+                            "itemTemplate": {
+                              "id": "tr_bookmark_row_tpl",
+                              "type": "ListRow",
+                              "props": {
+                                "icon": "bookmark",
+                                "title": "${item.roomName}",
+                                "subtitle": "${item.subtitle}",
+                                "trailing": "进入"
+                              },
+                              "onClick": [
+                                {
+                                  "type": "fetchPipeline",
+                                  "pipeline": "enterBookmark",
+                                  "assignTo": "state.roomSnapshot"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "tr_tab_lobby",
+                      "type": "Column",
+                      "props": {
+                        "viewKey": "lobby",
+                        "title": "大厅",
+                        "gap": 8
+                      },
+                      "children": [
+                        {
+                          "id": "tr_lobby_head_row",
+                          "type": "Row",
+                          "props": {
+                            "gap": 8,
+                            "justify": "between"
+                          },
+                          "children": [
+                            {
+                              "id": "tr_lobby_title",
+                              "type": "Text",
+                              "props": {
+                                "text": "公开大厅房间",
+                                "size": "sm",
+                                "weight": "semibold"
+                              }
+                            },
+                            {
+                              "id": "tr_public_create_btn",
+                              "type": "ActionButton",
+                              "variant": "soft",
+                              "props": {
+                                "label": "新建公开",
+                                "icon": "add"
+                              },
+                              "onClick": [
+                                {
+                                  "type": "openModal",
+                                  "mode": "select",
+                                  "title": "选择公开大厅房类型",
+                                  "options": [
+                                    {
+                                      "label": "公开一起听（音乐/有声队列）",
+                                      "value": "AUDIO"
+                                    },
+                                    {
+                                      "label": "公开一起看（影视广场房间）",
+                                      "value": "VIDEO"
+                                    }
+                                  ],
+                                  "onSelect": [
+                                    {
+                                      "type": "setState",
+                                      "patch": {
+                                        "pendingPublicType": "${event.value}"
+                                      }
+                                    },
+                                    {
+                                      "type": "openModal",
+                                      "title": "创建公开大厅房间",
+                                      "message": "该房间将展示在大厅列表中，所有人退出后自动销毁",
+                                      "submitLabel": "创建并公开",
+                                      "fields": [
+                                        {
+                                          "field": "roomName",
+                                          "label": "房间名称",
+                                          "placeholder": "例如：广场一起听音乐 / 热门电影房"
+                                        }
+                                      ],
+                                      "onSubmit": [
+                                        {
+                                          "type": "fetchPipeline",
+                                          "pipeline": "createPublicRoomByType",
+                                          "assignTo": "state.roomSnapshot"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "tr_empty_rooms_group",
+                          "type": "ListGroup",
+                          "visibleWhen": {
+                            "value": "${room.hasRooms}",
+                            "eq": false
+                          },
+                          "children": [
+                            {
+                              "id": "tr_empty_rooms_row",
+                              "type": "ListRow",
+                              "props": {
+                                "icon": "groups",
+                                "title": "当前暂无公开大厅房间",
+                                "subtitle": "可点右上角「新建公开」或在「固定房」永久留存",
+                                "trailing": "刷新"
+                              },
+                              "onClick": [
+                                {
+                                  "type": "fetchPipeline",
+                                  "pipeline": "listRooms",
+                                  "assignTo": "state.roomSnapshot"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "tr_rooms_repeat",
+                          "type": "Repeat",
+                          "bind": "${room.rooms}",
+                          "itemTemplate": {
+                            "id": "tr_lobby_room_tpl",
+                            "type": "ListRow",
+                            "props": {
+                              "icon": "live_tv",
+                              "title": "${item.roomName}",
+                              "subtitle": "${item.roomTypeLabel} · 房主 ${item.ownerName} · ${item.memberCount}/${item.maxMembers}人",
+                              "trailing": "加入"
+                            },
+                            "onClick": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "joinRoom",
+                                "assignTo": "state.roomSnapshot"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "quick_invite_modal": {
+      "title": "一起听·看邀请",
+      "state": {
+        "roomSnapshot": {}
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "ensureDefault",
+          "assignTo": "state.roomSnapshot"
+        }
+      ],
+      "root": {
+        "id": "qi_root",
+        "type": "Column",
+        "props": {
+          "gap": 10
+        },
+        "children": [
+          {
+            "id": "qi_notice_group",
+            "type": "ListGroup",
+            "visibleWhen": {
+              "value": "${room.lastError}",
+              "neq": ""
+            },
+            "children": [
+              {
+                "id": "qi_notice_row",
+                "type": "ListRow",
+                "props": {
+                  "icon": "bolt",
+                  "iconTone": "amber",
+                  "title": "提示信息",
+                  "subtitle": "${room.lastError}",
+                  "trailing": "关闭"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "clearNotice",
+                    "assignTo": "state.roomSnapshot"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "qi_status_card",
+            "type": "ListGroup",
+            "children": [
+              {
+                "id": "qi_status_row",
+                "type": "ListRow",
+                "props": {
+                  "icon": "groups",
+                  "iconTone": "indigo",
+                  "title": "${room.roomName}",
+                  "subtitle": "在线 ${room.memberCount}/${room.maxMembers} 人（最多 4 人） · ${room.transportLabel}",
+                  "trailing": "${room.roomTypeLabel}"
+                }
+              }
+            ]
+          },
+          {
+            "id": "qi_host_controls",
+            "type": "Column",
+            "visibleWhen": {
+              "value": "${room.isHost}",
+              "eq": true
+            },
+            "props": {
+              "gap": 8
+            },
+            "children": [
+              {
+                "id": "qi_host_cta_row",
+                "type": "Row",
+                "props": {
+                  "gap": 8,
+                  "wrap": false
+                },
+                "children": [
+                  {
+                    "id": "qi_copy_invite_btn",
+                    "type": "ActionButton",
+                    "variant": "primary",
+                    "props": {
+                      "label": "复制口令邀好友",
+                      "icon": "copy",
+                      "flex": 1
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "createInvite",
+                        "assignTo": "state.roomSnapshot"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已复制私密邀请口令，发给好友在口令加房粘贴即可加入（上限4人）"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "qi_publish_public_btn",
+                    "type": "ActionButton",
+                    "variant": "soft",
+                    "visibleWhen": {
+                      "value": "${room.isShared}",
+                      "eq": false
+                    },
+                    "props": {
+                      "label": "分享到公开房间",
+                      "icon": "share",
+                      "flex": 1
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "publishShare",
+                        "assignTo": "state.roomSnapshot"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "qi_revoke_public_btn",
+                    "type": "ActionButton",
+                    "variant": "outline",
+                    "visibleWhen": {
+                      "value": "${room.isShared}",
+                      "eq": true
+                    },
+                    "props": {
+                      "label": "已公开 · 点此撤回",
+                      "icon": "check",
+                      "flex": 1
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "revokeShare",
+                        "assignTo": "state.roomSnapshot"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已从公开房间列表撤回"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "qi_host_ops_row",
+                "type": "Row",
+                "props": {
+                  "gap": 8,
+                  "wrap": false
+                },
+                "children": [
+                  {
+                    "id": "qi_sync_media_btn",
+                    "type": "ActionButton",
+                    "variant": "soft",
+                    "props": {
+                      "label": "同步当前播放",
+                      "icon": "sync",
+                      "flex": 1
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "syncActive",
+                        "assignTo": "state.roomSnapshot"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已将当前音视频进度同步到房间"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "qi_host_exit_row",
+                "type": "Row",
+                "props": {
+                  "gap": 8,
+                  "wrap": false
+                },
+                "children": [
+                  {
+                    "id": "qi_host_leave_btn",
+                    "type": "ActionButton",
+                    "variant": "outline",
+                    "props": {
+                      "label": "退出房间（保留书签）",
+                      "icon": "logout",
+                      "flex": 1
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "leaveRoom",
+                        "assignTo": "state.roomSnapshot"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "qi_host_close_btn",
+                    "type": "ActionButton",
+                    "variant": "outline",
+                    "props": {
+                      "label": "解散聚会",
+                      "icon": "power",
+                      "flex": 1
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "closeRoom",
+                        "assignTo": "state.roomSnapshot"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "qi_member_controls",
+            "type": "Row",
+            "visibleWhen": {
+              "value": "${room.isMemberReadOnly}",
+              "eq": true
+            },
+            "props": {
+              "gap": 8,
+              "wrap": false
+            },
+            "children": [
+              {
+                "id": "qi_member_follow_btn",
+                "type": "ActionButton",
+                "variant": "soft",
+                "props": {
+                  "label": "切换跟播状态",
+                  "icon": "sync",
+                  "flex": 1
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "toggleFollow",
+                    "assignTo": "state.roomSnapshot"
+                  }
+                ]
+              },
+              {
+                "id": "qi_member_leave_btn",
+                "type": "ActionButton",
+                "variant": "outline",
+                "props": {
+                  "label": "退出房间",
+                  "icon": "logout",
+                  "flex": 1
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "leaveRoom",
+                    "assignTo": "state.roomSnapshot"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "qi_members_title",
+            "type": "Text",
+            "visibleWhen": {
+              "value": "${room.inRoom}",
+              "eq": true
+            },
+            "props": {
+              "text": "当前成员 (${room.memberCount}/${room.maxMembers})",
+              "size": "sm",
+              "weight": "semibold"
+            }
+          },
+          {
+            "id": "qi_members_repeat",
+            "type": "Repeat",
+            "bind": "${room.members}",
+            "itemTemplate": {
+              "id": "qi_member_row_tpl",
+              "type": "ListRow",
+              "props": {
+                "icon": "person",
+                "title": "${item.nickname}",
+                "subtitle": "${item.roleLabel}",
+                "trailing": "${item.actionLabel}"
+              },
+              "onClick": [
+                {
+                  "type": "fetchPipeline",
+                  "pipeline": "kickMember",
+                  "assignTo": "state.roomSnapshot"
+                }
+              ]
+            }
+          },
+          {
+            "id": "qi_more_rooms_group",
+            "type": "ListGroup",
+            "children": [
+              {
+                "id": "qi_more_rooms_row",
+                "type": "ListRow",
+                "props": {
+                  "icon": "groups",
+                  "title": "切换其他房间或口令加房",
+                  "subtitle": "浏览好友公开共享列表、固定房书签与大厅",
+                  "trailing": "进入"
+                },
+                "onClick": [
+                  {
+                    "type": "navigate",
+                    "page": "sidebar_room"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "together_settings": {
+      "title": "一起听看设置",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "roomSnapshot": {},
+        "pendingControlMode": "HOST_ONLY"
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "snapshotRoom",
+          "assignTo": "state.roomSnapshot"
+        }
+      ],
+      "root": {
+        "id": "ts_root",
+        "type": "Column",
+        "props": {
+          "gap": 12
+        },
+        "children": [
+          {
+            "id": "ts_header",
+            "type": "Row",
+            "props": {
+              "gap": 8,
+              "justify": "between"
+            },
+            "children": [
+              {
+                "id": "ts_back_btn",
+                "type": "ActionButton",
+                "variant": "icon",
+                "props": {
+                  "label": "返回",
+                  "icon": "arrow_back",
+                  "iconOnly": true
+                },
+                "onClick": [
+                  {
+                    "type": "navigate",
+                    "page": "sidebar_room"
+                  }
+                ]
+              },
+              {
+                "id": "ts_title",
+                "type": "Text",
+                "props": {
+                  "text": "一起听看设置",
+                  "size": "lg",
+                  "weight": "bold",
+                  "maxLines": 1
+                }
+              },
+              {
+                "id": "ts_refresh_btn",
+                "type": "ActionButton",
+                "variant": "icon",
+                "props": {
+                  "label": "刷新",
+                  "icon": "refresh",
+                  "iconOnly": true
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "snapshotRoom",
+                    "assignTo": "state.roomSnapshot"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ts_help",
+            "type": "Text",
+            "props": {
+              "text": "这些选项用于创建固定房；实时播放同步与消息转发由 SyncPlay 房间承载。",
+              "size": "xs",
+              "tone": "muted",
+              "maxLines": 3
+            }
+          },
+          {
+            "id": "ts_settings_group",
+            "type": "ListGroup",
+            "children": [
+              {
+                "id": "ts_control_mode_row",
+                "type": "ListRow",
+                "props": {
+                  "icon": "tune",
+                  "title": "新房控播模式",
+                  "subtitle": "${state.roomSnapshot.defaultControlModeLabel}",
+                  "trailing": "设置"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "mode": "select",
+                    "title": "新房控播模式",
+                    "message": "该默认值用于之后创建的固定房。",
+                    "options": [
+                      {
+                        "label": "仅房主控播",
+                        "value": "HOST_ONLY",
+                        "subtitle": "其他成员跟随房主播放状态"
+                      },
+                      {
+                        "label": "协同共控",
+                        "value": "CO_CONTROL",
+                        "subtitle": "成员可共同控制播放"
+                      }
+                    ],
+                    "onSelect": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "pendingControlMode": "${event.value}"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "setDefaultControlMode",
+                        "assignTo": "state.roomSnapshot"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "新房控播模式已保存"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "ts_relay_endpoint_row",
+                "type": "ListRow",
+                "props": {
+                  "icon": "hub",
+                  "title": "SyncPlay 节点",
+                  "subtitle": "${state.roomSnapshot.effectiveEndpoint}",
+                  "trailing": "设置"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "title": "SyncPlay 节点设置",
+                    "message": "留空使用默认节点，也可填写自建 SyncPlay 服务器地址。",
+                    "submitLabel": "保存配置",
+                    "fields": [
+                      {
+                        "field": "endpoint",
+                        "label": "自定义节点地址",
+                        "defaultValue": "${state.roomSnapshot.customEndpoint}",
+                        "placeholder": "留空使用默认线路，或填写 example.com:8996"
+                      }
+                    ],
+                    "onSubmit": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "setRelayEndpoint",
+                        "assignTo": "state.roomSnapshot"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "SyncPlay 节点配置已保存"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

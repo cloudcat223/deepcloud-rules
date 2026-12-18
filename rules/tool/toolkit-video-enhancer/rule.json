@@ -29,7 +29,30 @@
     "version": 2,
     "entryPage": "home",
     "description": "提供播放器亮度、对比度和饱和度画面调节能力",
-    "author": "DeepCloud Community"
+    "author": "DeepCloud Community",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "播放画面调节指引",
+      "summary": "调整播放器画面的亮度、对比度、饱和度等参数，并查看全局效果。",
+      "steps": [
+        {
+          "title": "查看当前参数",
+          "description": "打开底座查看当前画面均衡设置，确认调节对象是播放器画面而非视频源文件。"
+        },
+        {
+          "title": "微调并验证",
+          "description": "逐项调整画面参数并在视频播放中观察效果；如画面不自然，可恢复默认值。",
+          "checklist": [
+            "一次只调整少量参数，方便比较"
+          ]
+        },
+        {
+          "title": "完成设置",
+          "description": "应用设置后返回播放器检查结果，后续可随时再次打开本底座。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
   },
   "styleRecipe": {
     "preset": "editorial",

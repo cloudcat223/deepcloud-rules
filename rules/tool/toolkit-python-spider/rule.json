@@ -29,7 +29,30 @@
     "version": 2,
     "entryPage": "home",
     "description": "提供 Python 爬虫脚本执行和片源解析能力",
-    "author": "DeepCloud Community"
+    "author": "DeepCloud Community",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "Python 脚本服务快速开始",
+      "summary": "使用自己提供的 Python 规则脚本，检查依赖和返回结果后即可参与内容搜索。",
+      "steps": [
+        {
+          "title": "准备脚本",
+          "description": "导入或管理本地 Python 脚本，并确认脚本遵循当前服务的调用约定。",
+          "checklist": [
+            "仅添加自己信任的脚本"
+          ]
+        },
+        {
+          "title": "检查依赖与探活",
+          "description": "在服务页面查看 Python 路径、依赖状态和脚本探活结果；需要安装运行时请前往运行环境检测底座。"
+        },
+        {
+          "title": "验证搜索结果",
+          "description": "先用脚本探活确认连通，再从搜索页验证返回条目和详情解析。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
   },
   "styleRecipe": {
     "preset": "editorial",

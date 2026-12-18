@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "2",
+      "contentHash": "e10ba285509d",
+      "updatedAt": "2026-12-04",
+      "notes": "提供 TMDB 海报简介自动刮削和热门榜单能力",
+      "file": "v2-e10ba2.json"
+    },
+    {
+      "version": "2",
       "contentHash": "2d6832d0af29",
       "updatedAt": "2026-12-04",
       "notes": "提供 TMDB 海报简介自动刮削和热门榜单能力",

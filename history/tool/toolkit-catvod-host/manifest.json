@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "3",
+      "contentHash": "d8456118e937",
+      "updatedAt": "2026-12-11",
+      "notes": "提供 CatVod 猫源导入运行和片源播放解析能力",
+      "file": "v3-d84561.json"
+    },
+    {
+      "version": "3",
       "contentHash": "ec87ca66ae0b",
       "updatedAt": "2026-12-11",
       "notes": "提供 CatVod 猫源导入运行和片源播放解析能力",

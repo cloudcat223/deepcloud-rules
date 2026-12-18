@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "3",
+      "contentHash": "cb1b3ae799b4",
+      "updatedAt": "2026-12-09",
+      "notes": "提供剧集追更记录管理与更新检查能力",
+      "file": "v3-cb1b3a.json"
+    },
+    {
+      "version": "3",
       "contentHash": "0d273c4740e7",
       "updatedAt": "2026-12-09",
       "notes": "提供剧集追更记录管理与更新检查能力",

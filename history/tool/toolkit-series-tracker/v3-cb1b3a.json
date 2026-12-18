@@ -1,0 +1,375 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-series-tracker",
+    "name": "剧集追更服务",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "剧集追更快速开始",
+      "summary": "收藏正在追看的剧集并检查更新，在列表中回到最近可看的集数。",
+      "steps": [
+        {
+          "title": "添加追更条目",
+          "description": "从影视详情页将剧集加入追更，或在追更列表中管理已有条目。",
+          "checklist": ["确认剧集标题和当前进度"]
+        },
+        {
+          "title": "检查更新状态",
+          "description": "刷新追更列表并查看更新提示；可按需调整已看集数或移除不再关注的条目。"
+        },
+        {
+          "title": "继续观看",
+          "description": "选择追更条目返回详情页，按最新集数继续播放。",
+          "actionId": "open-capability"
+        }
+      ]
+    },
+    "version": 3,
+    "entryPage": "home",
+    "description": "提供剧集追更记录管理与更新检查能力",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "剧集追更快速开始",
+      "summary": "收藏正在追看的剧集并检查更新，在列表中回到最近可看的集数。",
+      "steps": [
+        {
+          "title": "添加追更条目",
+          "description": "从影视详情页将剧集加入追更，或在追更列表中管理已有条目。",
+          "checklist": [
+            "确认剧集标题和当前进度"
+          ]
+        },
+        {
+          "title": "检查更新状态",
+          "description": "刷新追更列表并查看更新提示；可按需调整已看集数或移除不再关注的条目。"
+        },
+        {
+          "title": "继续观看",
+          "description": "选择追更条目返回详情页，按最新集数继续播放。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "tracker-provider"
+  ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "tracker-load",
+        "role": "tracker-provider",
+        "pipeline": "loadTracking",
+        "description": "读取本机剧集追更列表",
+        "priority": 90
+      },
+      {
+        "id": "tracker-is",
+        "role": "tracker-provider",
+        "pipeline": "isTracked",
+        "description": "检测影视条目追更状态",
+        "priority": 90
+      },
+      {
+        "id": "tracker-toggle",
+        "role": "tracker-provider",
+        "pipeline": "toggleTrack",
+        "description": "加入或移出追更列表",
+        "priority": 90
+      },
+      {
+        "id": "tracker-updates",
+        "role": "tracker-provider",
+        "pipeline": "checkUpdates",
+        "description": "检查追更剧集新集数更新",
+        "priority": 90
+      },
+      {
+        "id": "tracker-remove",
+        "role": "tracker-provider",
+        "pipeline": "removeTracked",
+        "description": "移除单条追更记录",
+        "priority": 90
+      },
+      {
+        "id": "tracker-clear",
+        "role": "tracker-provider",
+        "pipeline": "clearTracked",
+        "description": "清空全部追更记录",
+        "priority": 90
+      }
+    ]
+  },
+  "exports": {
+    "pipelines": {
+      "loadTracking": {
+        "description": "读取本地追更中剧集清单"
+      },
+      "isTracked": {
+        "description": "检查指定影视条目是否处于追更状态"
+      },
+      "toggleTrack": {
+        "description": "加入或移出追更清单并返回最新状态文本"
+      },
+      "checkUpdates": {
+        "description": "向原资源检查追更剧集新集数更新"
+      },
+      "removeTracked": {
+        "description": "移除单条追更记录并返回更新后清单"
+      },
+      "clearTracked": {
+        "description": "清空全部追更记录"
+      }
+    }
+  },
+  "pipelines": {
+    "loadTracking": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "list",
+          "appId": "${params.appId}"
+        }
+      ]
+    },
+    "isTracked": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "isTracked",
+          "appId": "${params.appId}",
+          "sourceId": "${params.sourceId}",
+          "itemId": "${params.itemId}"
+        }
+      ]
+    },
+    "toggleTrack": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "toggle",
+          "appId": "${params.appId}",
+          "sourceId": "${params.sourceId}",
+          "itemId": "${params.itemId}",
+          "title": "${params.title}",
+          "cover": "${params.cover}",
+          "badge": "${params.badge}",
+          "episodeCount": "${params.episodeCount}"
+        }
+      ]
+    },
+    "checkUpdates": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "checkUpdates"
+        }
+      ]
+    },
+    "removeTracked": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "remove",
+          "appId": "${params.appId}",
+          "returnList": "${params.returnList}",
+          "entryId": "${params.entryId}",
+          "itemId": "${params.itemId}"
+        }
+      ]
+    },
+    "clearTracked": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "clear",
+          "appId": "${params.appId}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "剧集追更服务",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "items": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadTracking",
+          "assignTo": "state.items"
+        }
+      ],
+      "root": {
+        "id": "trk_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "追更管理",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "追更管理",
+                  "value": "home",
+                  "icon": "tracking"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "children": [
+          {
+            "id": "trk_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "trk_view_home",
+                "type": "Column",
+                "props": {
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "trk_lbl_tracker",
+                    "type": "Text",
+                    "props": {
+                      "text": "追更工具",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "trk_grp_tracker",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "trk_row_check",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "badge",
+                          "iconColor": "emerald",
+                          "title": "检查剧集更新",
+                          "trailing": "立即检查"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "checkUpdates",
+                            "assignTo": "state.items"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已完成追更剧集更新检查"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "trk_row_manage",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "purple",
+                          "title": "批量管理数据源",
+                          "trailing": "管理"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitManageSources"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "trk_lbl_tracked_items",
+                    "type": "Text",
+                    "props": {
+                      "text": "我的追更列表",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "trk_grp_tracked_items",
+                    "type": "ListGroup",
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "trk_item_row",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "tracking",
+                        "iconColor": "blue",
+                        "title": "${item.title}",
+                        "subtitle": "${item.subtitle}",
+                        "trailing": "${item.badge}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "fetchPipeline",
+                          "pipeline": "removeTracked",
+                          "params": {
+                            "entryId": "${item.id}",
+                            "itemId": "${item.id}",
+                            "returnList": true
+                          },
+                          "assignTo": "state.items"
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已移除追更: ${item.title}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "trk_lbl_footer",
+                    "type": "Text",
+                    "props": {
+                      "text": "统一记录和管理追更中的剧集并检测更新，数据仅保存在本机。",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

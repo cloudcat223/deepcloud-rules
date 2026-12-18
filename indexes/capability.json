@@ -1,7 +1,7 @@
 {
   "category": "capability",
   "total": 15,
-  "updatedAt": "2026-12-18T15:18:18.264Z",
+  "updatedAt": "2026-12-18T16:49:41.524Z",
   "rules": [
     {
       "id": "tool:toolkit-bootstrap-hub",
@@ -51,9 +51,16 @@
       "roles": [
         "stream-resolver"
       ],
-      "contentHash": "2fe1b3ecfd1c",
+      "contentHash": "9f064e123a2f",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-accounts/rule.json",
       "versions": [
+        {
+          "version": "3",
+          "contentHash": "9f064e123a2f",
+          "updatedAt": "2026-12-04",
+          "notes": "提供网盘扫码登录网页登录能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-netdisk-accounts/v3-9f064e.json"
+        },
         {
           "version": "3",
           "contentHash": "2fe1b3ecfd1c",
@@ -96,9 +103,16 @@
       "roles": [
         "stream-resolver"
       ],
-      "contentHash": "466670afe2d8",
+      "contentHash": "95429f29fdfd",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-netdisk-resolver/rule.json",
       "versions": [
+        {
+          "version": "3",
+          "contentHash": "95429f29fdfd",
+          "updatedAt": "2026-12-04",
+          "notes": "提供网盘目录浏览、分享直链解析和 WebDAV 挂载能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-netdisk-resolver/v3-95429f.json"
+        },
         {
           "version": "3",
           "contentHash": "466670afe2d8",
@@ -142,9 +156,16 @@
         "searchable-source",
         "catalog-provider"
       ],
-      "contentHash": "6ffe51eabc74",
+      "contentHash": "ca28f19f2ca0",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tvbox-live-hub/rule.json",
       "versions": [
+        {
+          "version": "15",
+          "contentHash": "ca28f19f2ca0",
+          "updatedAt": "2026-12-09",
+          "notes": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-tvbox-live-hub/v15-ca28f1.json"
+        },
         {
           "version": "15",
           "contentHash": "6ffe51eabc74",
@@ -188,9 +209,16 @@
         "metadata-provider",
         "searchable-source"
       ],
-      "contentHash": "2d6832d0af29",
+      "contentHash": "e10ba285509d",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-tmdb-scraper/rule.json",
       "versions": [
+        {
+          "version": "2",
+          "contentHash": "e10ba285509d",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 TMDB 海报简介自动刮削和热门榜单能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-tmdb-scraper/v2-e10ba2.json"
+        },
         {
           "version": "2",
           "contentHash": "2d6832d0af29",
@@ -233,9 +261,16 @@
       "roles": [
         "tracker-provider"
       ],
-      "contentHash": "0d273c4740e7",
+      "contentHash": "cb1b3ae799b4",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-series-tracker/rule.json",
       "versions": [
+        {
+          "version": "3",
+          "contentHash": "cb1b3ae799b4",
+          "updatedAt": "2026-12-09",
+          "notes": "提供剧集追更记录管理与更新检查能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-series-tracker/v3-cb1b3a.json"
+        },
         {
           "version": "3",
           "contentHash": "0d273c4740e7",
@@ -338,9 +373,16 @@
         "searchable-source",
         "stream-resolver"
       ],
-      "contentHash": "ec87ca66ae0b",
+      "contentHash": "d8456118e937",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-catvod-host/rule.json",
       "versions": [
+        {
+          "version": "3",
+          "contentHash": "d8456118e937",
+          "updatedAt": "2026-12-11",
+          "notes": "提供 CatVod 猫源导入运行和片源播放解析能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-catvod-host/v3-d84561.json"
+        },
         {
           "version": "3",
           "contentHash": "ec87ca66ae0b",
@@ -396,9 +438,16 @@
         "thunder",
         "ed2k"
       ],
-      "contentHash": "c3cfd591431d",
+      "contentHash": "3022065be2ed",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-magnet-player/rule.json",
       "versions": [
+        {
+          "version": "2",
+          "contentHash": "3022065be2ed",
+          "updatedAt": "2026-12-10",
+          "notes": "磁力/种子主动自注册扩展 (magnet-provider)：解析 magnet/thunder/ed2k 内全量视频与多集文件并边下边播",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-magnet-player/v2-302206.json"
+        },
         {
           "version": "2",
           "contentHash": "c3cfd591431d",
@@ -441,9 +490,16 @@
       "roles": [
         "searchable-source"
       ],
-      "contentHash": "41d44e59270a",
+      "contentHash": "608507d3268b",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-media-server/rule.json",
       "versions": [
+        {
+          "version": "2",
+          "contentHash": "608507d3268b",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-media-server/v2-608507.json"
+        },
         {
           "version": "2",
           "contentHash": "41d44e59270a",
@@ -486,9 +542,16 @@
       "roles": [
         "searchable-source"
       ],
-      "contentHash": "3724b07387b4",
+      "contentHash": "23b205f7d2e7",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-python-spider/rule.json",
       "versions": [
+        {
+          "version": "2",
+          "contentHash": "23b205f7d2e7",
+          "updatedAt": "2026-12-04",
+          "notes": "提供 Python 爬虫脚本执行和片源解析能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-python-spider/v2-23b205.json"
+        },
         {
           "version": "2",
           "contentHash": "3724b07387b4",
@@ -531,9 +594,16 @@
       "roles": [
         "system-utility"
       ],
-      "contentHash": "d2c58db20236",
+      "contentHash": "9182a57a42f7",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/together-room/rule.json",
       "versions": [
+        {
+          "version": "4",
+          "contentHash": "9182a57a42f7",
+          "updatedAt": "2026-12-16",
+          "notes": "一起听 · 一起看多人联机同步能力底座：支持零消耗永久固定私人房、公开大厅房自动分流、DCPARTY1 加密口令、规则定位二阶段网盘接力、房主主控与弹幕互动。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v4-9182a5.json"
+        },
         {
           "version": "4",
           "contentHash": "d2c58db20236",
@@ -606,6 +676,13 @@
         },
         {
           "version": "2",
+          "contentHash": "073e55aed160",
+          "updatedAt": "2026-12-15",
+          "notes": "一起听 · 一起看多人联机同步能力底座：动态挂载至侧边栏与播放器操作栏（不在前台小程序列表展示），支持房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/together-room/v2-073e55.json"
+        },
+        {
+          "version": "2",
           "contentHash": "503dd1b4ec62",
           "updatedAt": "2026-12-15",
           "notes": "一起听 · 一起看多人联机同步能力底座：动态挂载至侧边栏与播放器操作栏（不在前台小程序列表展示），支持房主主控、口令邀请、当前规则音视频直链推送、房间聊天弹幕与队列同步。",
@@ -665,6 +742,13 @@
         },
         {
           "version": "4",
+          "contentHash": "2c90920b9e06",
+          "updatedAt": "2026-12-04",
+          "notes": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-ui-kit/v4-2c9092.json"
+        },
+        {
+          "version": "4",
           "contentHash": "44c989028d7c",
           "updatedAt": "2026-12-04",
           "notes": "提供海报、列表、详情页、分类栏和提交表单等标准组件预览与模板复用能力",
@@ -699,9 +783,16 @@
         "widget-provider",
         "searchable-source"
       ],
-      "contentHash": "ca0395daef07",
+      "contentHash": "5fbead4e623d",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-widget-hub/rule.json",
       "versions": [
+        {
+          "version": "3",
+          "contentHash": "5fbead4e623d",
+          "updatedAt": "2026-12-04",
+          "notes": "提供第三方脚本组件运行和自定义页面展示能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-widget-hub/v3-5fbead.json"
+        },
         {
           "version": "3",
           "contentHash": "ca0395daef07",
@@ -744,9 +835,16 @@
       "roles": [
         "system-utility"
       ],
-      "contentHash": "279b60c9c1e2",
+      "contentHash": "cd5944c54dd7",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-video-enhancer/rule.json",
       "versions": [
+        {
+          "version": "2",
+          "contentHash": "cd5944c54dd7",
+          "updatedAt": "2026-12-04",
+          "notes": "提供播放器亮度、对比度和饱和度画面调节能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-video-enhancer/v2-cd5944.json"
+        },
         {
           "version": "2",
           "contentHash": "279b60c9c1e2",

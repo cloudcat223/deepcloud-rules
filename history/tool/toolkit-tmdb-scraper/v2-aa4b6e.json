@@ -1,0 +1,479 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-tmdb-scraper",
+    "name": "影视元数据刮削",
+    "version": 2,
+    "entryPage": "home",
+    "description": "提供 TMDB 海报简介自动刮削和热门榜单能力",
+    "author": "DeepCloud Community",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "影视资料刮削指引",
+      "summary": "通过片名或详情页查询影视元数据，检查匹配项后应用海报和简介。",
+      "steps": [
+        {
+          "title": "选择查询入口",
+          "description": "在底座中搜索影视名称，或从影视详情页发起元数据补全。",
+          "checklist": [
+            "核对影片名称和上映年份"
+          ]
+        },
+        {
+          "title": "确认匹配结果",
+          "description": "比较标题、年份和海报，再选择最匹配的条目，避免把资料应用到同名作品。"
+        },
+        {
+          "title": "应用影视资料",
+          "description": "确认后查看海报、简介和剧集信息是否更新；需要时可重新搜索修正匹配。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "metadata-provider",
+    "searchable-source"
+  ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "tmdb-enrich-detail",
+        "role": "metadata-provider",
+        "pipeline": "enrichDetail",
+        "description": "TMDB 影视元数据自动刮削与剧集多线路收敛",
+        "priority": 90
+      },
+      {
+        "id": "tmdb-trending-feed",
+        "role": "metadata-provider",
+        "pipeline": "trending",
+        "description": "TMDB 今日/热门影视趋势榜单",
+        "priority": 90
+      },
+      {
+        "id": "tmdb-search-source",
+        "role": "searchable-source",
+        "pipeline": "search",
+        "description": "TMDB 全库影视关键词检索",
+        "priority": 65
+      }
+    ]
+  },
+  "exports": {
+    "pipelines": {
+      "getConfig": {
+        "description": "读取本地 TMDB API Key 与反代配置状态"
+      },
+      "saveConfig": {
+        "description": "保存用户自定义的 TMDB Key 与代理配置"
+      },
+      "enrichDetail": {
+        "description": "基于文件名/片名与本地手动绑定对详情执行非破坏元数据刮削"
+      },
+      "trending": {
+        "description": "拉取 TMDB 流行趋势榜（trending_all / movie / tv）"
+      },
+      "fetchCategories": {
+        "description": "获取 TMDB 榜单与发现分类"
+      },
+      "fetchHome": {
+        "description": "拉取 TMDB 流行趋势或高分片单"
+      },
+      "search": {
+        "description": "TMDB 关键词影视检索导出管道"
+      },
+      "discover": {
+        "description": "TMDB 条件筛选发现片单"
+      },
+      "scrapeFilename": {
+        "description": "文件名 SxxExx 清洗与 TMDB 自动匹配刮削"
+      },
+      "matchTitle": {
+        "description": "片名手动校对并返回 TMDB 候选列表"
+      },
+      "fetchDetail": {
+        "description": "获取 TMDB 详情、演职表与相似影片"
+      }
+    }
+  },
+  "pipelines": {
+    "getConfig": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "getConfig"
+        }
+      ]
+    },
+    "saveConfig": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "saveConfig",
+          "apiKey": "${params.apiKey}",
+          "apiProxy": "${params.apiProxy}",
+          "imageProxy": "${params.imageProxy}",
+          "language": "${params.language}"
+        }
+      ]
+    },
+    "enrichDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "enrichDetail",
+          "detail": "${params.detail}",
+          "unifyPlaylists": "${params.unifyPlaylists}",
+          "id": "${params.id}",
+          "title": "${params.title}",
+          "cover": "${params.cover}",
+          "backdrop": "${params.backdrop}",
+          "referer": "${params.referer}",
+          "year": "${params.year}",
+          "rating": "${params.rating}",
+          "description": "${params.description}",
+          "sourceId": "${params.sourceId}",
+          "sourceType": "${params.sourceType}",
+          "detailUrl": "${params.detailUrl}",
+          "badge": "${params.badge}"
+        }
+      ]
+    },
+    "trending": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "trending",
+          "category": "${params.category}",
+          "page": "${params.page}"
+        }
+      ]
+    },
+    "fetchCategories": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "categories"
+        }
+      ]
+    },
+    "fetchHome": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "list",
+          "category": "${state.category}",
+          "page": "${state.page}"
+        }
+      ]
+    },
+    "search": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "search",
+          "keyword": "${params.keyword}",
+          "mediaType": "${params.mediaType}",
+          "page": "${params.page}"
+        }
+      ]
+    },
+    "discover": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "discover",
+          "mediaType": "${params.mediaType}",
+          "sortBy": "${params.sortBy}",
+          "genre": "${params.genre}",
+          "page": "${params.page}"
+        }
+      ]
+    },
+    "scrapeFilename": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "scrapeFilename",
+          "filename": "${params.filename}",
+          "year": "${params.year}",
+          "mediaType": "${params.mediaType}"
+        }
+      ]
+    },
+    "matchTitle": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "matchTitle",
+          "title": "${params.title}",
+          "year": "${params.year}",
+          "mediaType": "${params.mediaType}"
+        }
+      ]
+    },
+    "fetchDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "detail",
+          "id": "${route.id}",
+          "tmdbId": "${route.tmdbId}",
+          "mediaType": "${route.mediaType}"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "影视元数据刮削",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "category": "trending_all",
+        "page": 1,
+        "config": {
+          "apiKeyMasked": ""
+        }
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "getConfig",
+          "assignTo": "state.config"
+        }
+      ],
+      "root": {
+        "id": "tmdb_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "TMDB 刮削",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "TMDB 刮削",
+                  "value": "home",
+                  "icon": "search"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "children": [
+          {
+            "id": "tmdb_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "tmdb_view_home",
+                "type": "Column",
+                "props": {
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "tmdb_lbl_tmdb",
+                    "type": "Text",
+                    "props": {
+                      "text": "TMDB 刮削",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "tmdb_grp_tmdb",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "tmdb_row_config_modal",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "key",
+                          "iconColor": "indigo",
+                          "title": "录入 TMDB API Key 与代理",
+                          "trailing": "${state.config.apiKeyMasked}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "title": "配置个人 TMDB 凭据（仅保存本机）",
+                            "submitLabel": "保存配置",
+                            "fields": [
+                              {
+                                "field": "apiKey",
+                                "label": "TMDB v3 API Key",
+                                "placeholder": "输入您自己的 TMDB API Key"
+                              },
+                              {
+                                "field": "apiProxy",
+                                "label": "API 反代地址（可选）",
+                                "placeholder": "https://tmdb-proxy.example"
+                              },
+                              {
+                                "field": "imageProxy",
+                                "label": "海报反代地址（可选）",
+                                "placeholder": "https://img-proxy.example"
+                              },
+                              {
+                                "field": "language",
+                                "label": "首选语言",
+                                "placeholder": "zh-CN"
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "saveConfig",
+                                "params": {
+                                  "apiKey": "${form.apiKey}",
+                                  "apiProxy": "${form.apiProxy}",
+                                  "imageProxy": "${form.imageProxy}",
+                                  "language": "${form.language}"
+                                },
+                                "assignTo": "state.saveRes"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "getConfig",
+                                "assignTo": "state.config"
+                              },
+                              {
+                                "type": "toast",
+                                "message": "TMDB 配置已保存到本机凭据池"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "tmdb_row_config",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "tune",
+                          "iconColor": "blue",
+                          "title": "打开高级凭据与连通测试面板",
+                          "trailing": "详情"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitConfigTmdb"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "getConfig",
+                            "assignTo": "state.config"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "tmdb_row_match",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "search",
+                          "iconColor": "emerald",
+                          "title": "片名与文件名匹配",
+                          "trailing": "打开"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitTmdbMatch"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tmdb_lbl_footer",
+                    "type": "Text",
+                    "props": {
+                      "text": "为其他小程序提供影视海报、简介自动刮削与热门榜单，API Key 仅保存在本机。",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "detail": {
+      "title": "TMDB 影视详情",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "detail": {}
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchDetail",
+          "assignTo": "state.detail"
+        }
+      ],
+      "root": {
+        "id": "tmdb_detail_root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "tmdb_detail_header",
+            "type": "DetailHeader",
+            "props": {
+              "title": "${state.detail.title}",
+              "cover": "${state.detail.cover}",
+              "description": "${state.detail.description}",
+              "year": "${state.detail.year}",
+              "rating": "${state.detail.rating}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
