@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "10",
+      "contentHash": "2b4cf1cd6e75",
+      "updatedAt": "2026-12-09",
+      "notes": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",
+      "file": "v10-2b4cf1.json"
+    },
+    {
+      "version": "10",
       "contentHash": "aac30b43bb77",
       "updatedAt": "2026-12-09",
       "notes": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、按需下载安装与路径配置能力",

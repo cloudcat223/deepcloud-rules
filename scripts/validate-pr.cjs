@@ -11,6 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { validateCapabilityOnboardingGuide } = require('./capability-onboarding-contract.cjs');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const RULES_DIR = path.join(ROOT_DIR, 'rules');
@@ -59,6 +60,14 @@ function scanRules() {
 
       const ruleJsonPath = path.join(fullPath, 'rule.json');
       const metaJsonPath = path.join(fullPath, 'meta.json');
+      let metaData = null;
+      if (fs.existsSync(metaJsonPath)) {
+        try {
+          metaData = JSON.parse(fs.readFileSync(metaJsonPath, 'utf8'));
+        } catch (err) {
+          issues.push(`[${cat.name}/${slug}] meta.json 不是合法的 JSON: ${err.message}`);
+        }
+      }
 
       if (!fs.existsSync(ruleJsonPath)) {
         issues.push(`[${cat.name}/${slug}] 缺失核心规则文件 rule.json`);
@@ -81,6 +90,10 @@ function scanRules() {
       if (!title) {
         issues.push(`[${cat.name}/${slug}] rule.json 缺失必填字段 title (或 app.name)`);
         continue;
+      }
+
+      for (const issue of validateCapabilityOnboardingGuide(metaData, ruleData)) {
+        issues.push(`[${cat.name}/${slug}] ${issue}`);
       }
 
       // 3. 安全检查 (敏感网络与危险 API)

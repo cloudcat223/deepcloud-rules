@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "3",
+      "contentHash": "2d85721f090a",
+      "updatedAt": "2026-12-04",
+      "notes": "提供网盘扫码登录网页登录能力",
+      "file": "v3-2d8572.json"
+    },
+    {
+      "version": "3",
       "contentHash": "d9094cbd290c",
       "updatedAt": "2026-12-04",
       "notes": "提供网盘扫码登录网页登录能力",

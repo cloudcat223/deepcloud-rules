@@ -7,7 +7,39 @@
     "name": "运行环境检测",
     "version": 10,
     "entryPage": "home",
-    "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、依赖下载、按需安装与路径配置能力"
+    "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、依赖下载、按需安装与路径配置能力",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "运行环境管理指引",
+      "summary": "先检测本机可用运行时，再按需配置或安装；删除入口仅针对影客沙箱管理的安装。",
+      "steps": [
+        {
+          "title": "检测当前环境",
+          "description": "检测 Python、Node.js、Java 和磁力引擎的可用状态，查看哪些能力需要补充。",
+          "checklist": [
+            "检测只读取环境状态，不会自动安装软件"
+          ],
+          "actionId": "probe-runtime"
+        },
+        {
+          "title": "配置运行路径",
+          "description": "如需使用系统安装或自定义位置，可配置可执行文件路径；沙箱外路径只检测和使用，不会被删除。",
+          "actionId": "open-runtime-settings"
+        },
+        {
+          "title": "管理沙箱安装",
+          "description": "进入环境页面按需安装运行时。删除前会再次确认，且只清理影客沙箱内由应用管理的文件。",
+          "checklist": [
+            "确认删除对象来自应用管理安装"
+          ]
+        },
+        {
+          "title": "查看检测结果",
+          "description": "安装或删除后重新检测，确认状态与实际环境一致。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -77,6 +109,9 @@
       },
       "copyText": {
         "description": "复制文本到系统剪贴板"
+      },
+      "uninstall": {
+        "description": "卸载沙箱运行时安装目录并重置关联配置"
       }
     }
   },
@@ -254,6 +289,17 @@
           "action": "copyText",
           "text": "${params.text}",
           "fallbackText": "${params.fallbackText}"
+        }
+      ]
+    },
+    "uninstall": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "uninstall",
+          "runtimeId": "${params.runtimeId}"
         }
       ]
     }
@@ -833,6 +879,48 @@
                 ]
               },
               {
+                "id": "env_act_uninstall",
+                "type": "ListRow",
+                "visibleWhen": "${state.probe.canUninstall}",
+                "props": {
+                  "icon": "delete",
+                  "iconColor": "rose",
+                  "title": "删除卸载",
+                  "subtitle": "删除沙箱内已安装的运行时目录并清理关联配置"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "mode": "confirm",
+                    "title": "确认删除运行时",
+                    "message": "只删除影客应用沙箱中管理的 ${route.runtimeId} 安装目录，并清理指向该目录的配置。系统安装和沙箱外自定义路径不会删除。",
+                    "submitLabel": "确认删除",
+                    "onConfirm": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "uninstall",
+                        "params": {
+                          "runtimeId": "${route.runtimeId}"
+                        },
+                        "assignTo": "state.actionResult"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "${route.runtimeId}"
+                        },
+                        "assignTo": "state.probe"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
                 "id": "env_act_select_preset",
                 "type": "ListRow",
                 "props": {
@@ -1230,6 +1318,48 @@
                     "message": "${state.actionResult.message}"
                   }
                 ]
+              },
+              {
+                "id": "mag_row_thunder_uninstall",
+                "type": "ListRow",
+                "visibleWhen": "${state.probe.thunderCanUninstall}",
+                "props": {
+                  "icon": "delete",
+                  "iconColor": "rose",
+                  "title": "删除卸载",
+                  "subtitle": "清理沙箱中导入的自定义迅雷扩展库"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "mode": "confirm",
+                    "title": "确认删除迅雷扩展库",
+                    "message": "仅删除影客沙箱中的迅雷扩展文件。系统内置组件、外部自定义路径和其他环境配置不会删除。",
+                    "submitLabel": "确认删除",
+                    "onConfirm": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "uninstall",
+                        "params": {
+                          "runtimeId": "thunder"
+                        },
+                        "assignTo": "state.actionResult"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "magnet"
+                        },
+                        "assignTo": "state.probe"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -1300,6 +1430,48 @@
                   {
                     "type": "toast",
                     "message": "${state.actionResult.message}"
+                  }
+                ]
+              },
+              {
+                "id": "mag_row_bt_uninstall",
+                "type": "ListRow",
+                "visibleWhen": "${state.probe.openBtCanUninstall}",
+                "props": {
+                  "icon": "delete",
+                  "iconColor": "rose",
+                  "title": "删除卸载",
+                  "subtitle": "卸载沙箱内的开源 BT 引擎安装文件"
+                },
+                "onClick": [
+                  {
+                    "type": "openModal",
+                    "mode": "confirm",
+                    "title": "确认删除 BT 引擎",
+                    "message": "仅删除影客沙箱中管理的开源 BT 引擎文件。系统安装和沙箱外自定义路径不会删除。",
+                    "submitLabel": "确认删除",
+                    "onConfirm": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "uninstall",
+                        "params": {
+                          "runtimeId": "magnet"
+                        },
+                        "assignTo": "state.actionResult"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "magnet"
+                        },
+                        "assignTo": "state.probe"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
                   }
                 ]
               },

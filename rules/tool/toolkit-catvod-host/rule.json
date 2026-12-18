@@ -7,7 +7,33 @@
     "name": "猫源运行服务",
     "version": 3,
     "entryPage": "home",
-    "description": "提供 CatVod 猫源导入运行和片源播放解析能力"
+    "description": "提供 CatVod 猫源导入运行和片源播放解析能力",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "猫源服务快速开始",
+      "summary": "导入你信任的猫源包，检查运行状态后即可搜索和播放内容。",
+      "steps": [
+        {
+          "title": "准备猫源包",
+          "description": "使用本地导入功能选择自己提供的猫源压缩包或 index.js 文件。",
+          "checklist": [
+            "只导入来源可信的文件"
+          ]
+        },
+        {
+          "title": "检查运行状态",
+          "description": "在服务页查看包解析和运行状态；遇到失败时按提示检查格式与运行环境。",
+          "checklist": [
+            "确认猫源显示已加载"
+          ]
+        },
+        {
+          "title": "搜索与播放",
+          "description": "加载后可从搜索入口查询内容，并在详情页选择解析结果。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
   },
   "styleRecipe": {
     "preset": "editorial",

@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "3",
+      "contentHash": "ff4ccecfe306",
+      "updatedAt": "2026-12-04",
+      "notes": "提供第三方脚本组件运行和自定义页面展示能力",
+      "file": "v3-ff4cce.json"
+    },
+    {
+      "version": "3",
       "contentHash": "1e9a52e3e9c0",
       "updatedAt": "2026-12-04",
       "notes": "提供第三方脚本组件运行和自定义页面展示能力",

@@ -9,7 +9,33 @@
     "version": 15,
     "entryPage": "home",
     "description": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
-    "author": "DeepCloud Community"
+    "author": "DeepCloud Community",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "TVBox 与直播快速开始",
+      "summary": "导入自己选择的 TVBox 配置或 M3U/TXT 直播列表，检查解析结果后进入频道或片库。",
+      "steps": [
+        {
+          "title": "导入订阅或列表",
+          "description": "在底座中添加 TVBox 配置，或导入本地 M3U、M3U8、TXT 直播列表。",
+          "checklist": [
+            "确认地址或文件由你自行选择"
+          ]
+        },
+        {
+          "title": "检查解析结果",
+          "description": "查看仓库、直播分组和频道数量；播放失败时可切换线路或重新加载列表。",
+          "checklist": [
+            "确认频道或影视条目已显示"
+          ]
+        },
+        {
+          "title": "选台并播放",
+          "description": "打开频道列表选择频道，播放期间可从播放器的直播列表切换频道。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -51,8 +77,16 @@
           "title": "导入 TVBox 影视源",
           "submitLabel": "解析并导入",
           "fields": [
-            { "field": "customName", "label": "来源名称（可选）", "placeholder": "例如：主线影视" },
-            { "field": "url", "label": "订阅 / 多仓 / 加密配置地址", "placeholder": "输入 http/https 订阅地址" }
+            {
+              "field": "customName",
+              "label": "来源名称（可选）",
+              "placeholder": "例如：主线影视"
+            },
+            {
+              "field": "url",
+              "label": "订阅 / 多仓 / 加密配置地址",
+              "placeholder": "输入 http/https 订阅地址"
+            }
           ]
         }
       },
@@ -69,9 +103,21 @@
           "title": "导入 M3U / TXT 直播源",
           "submitLabel": "导入直播",
           "fields": [
-            { "field": "customName", "label": "频道名称", "placeholder": "例如：高清直播" },
-            { "field": "url", "label": "直播列表地址", "placeholder": "输入 http/https 直播地址" },
-            { "field": "isLiveOnly", "label": "仅直播 (true/false)", "defaultValue": "true" }
+            {
+              "field": "customName",
+              "label": "频道名称",
+              "placeholder": "例如：高清直播"
+            },
+            {
+              "field": "url",
+              "label": "直播列表地址",
+              "placeholder": "输入 http/https 直播地址"
+            },
+            {
+              "field": "isLiveOnly",
+              "label": "仅直播 (true/false)",
+              "defaultValue": "true"
+            }
           ]
         }
       },

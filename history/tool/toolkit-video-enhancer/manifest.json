@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "2",
+      "contentHash": "eb825a9480b9",
+      "updatedAt": "2026-12-04",
+      "notes": "提供播放器亮度、对比度和饱和度画面调节能力",
+      "file": "v2-eb825a.json"
+    },
+    {
+      "version": "2",
       "contentHash": "ad70365d1dc4",
       "updatedAt": "2026-12-04",
       "notes": "提供播放器亮度、对比度和饱和度画面调节能力",

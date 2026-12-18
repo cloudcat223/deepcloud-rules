@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "2",
+      "contentHash": "52edcfc8668a",
+      "updatedAt": "2026-12-04",
+      "notes": "提供 Python 爬虫脚本执行和片源解析能力",
+      "file": "v2-52edcf.json"
+    },
+    {
+      "version": "2",
       "contentHash": "9dadbe526a4c",
       "updatedAt": "2026-12-04",
       "notes": "提供 Python 爬虫脚本执行和片源解析能力",

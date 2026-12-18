@@ -8,7 +8,30 @@
     "version": 2,
     "entryPage": "home",
     "author": "DeepCloud Community",
-    "description": "磁力与种子云播小程序 (magnet-provider)：支持解析磁力/种子中的全部视频文件、选集播放与底层 BT 引擎切换"
+    "description": "磁力与种子云播小程序 (magnet-provider)：支持解析磁力/种子中的全部视频文件、选集播放与底层 BT 引擎切换",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "磁力云播快速开始",
+      "summary": "提交自己选择的磁力或种子任务，选中视频文件后开始播放。",
+      "steps": [
+        {
+          "title": "准备播放任务",
+          "description": "在磁力云播页面粘贴磁力、Thunder 或种子任务，并等待解析文件列表。",
+          "checklist": [
+            "确认输入链接或文件来源可信"
+          ]
+        },
+        {
+          "title": "选择视频文件",
+          "description": "从解析结果中选择要播放的视频；若当前引擎不可用，可检查运行环境检测底座中的磁力引擎状态。"
+        },
+        {
+          "title": "开始播放",
+          "description": "播放中可返回任务详情切换文件或线路，并在环境底座管理本机引擎。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
   },
   "styleRecipe": {
     "preset": "editorial",

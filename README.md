@@ -115,7 +115,13 @@ rules/
 
 ---
 
-## 六、 免责声明 (Disclaimer)
+## 六、 能力底座首次使用向导
+
+所有 `meta.json` 中声明 `"capabilityBase": true` 的 DeepApp 包，都应在 `rule.json` 的 `app.onboardingGuide` 中提供贴合自身用途的首次使用向导。向导是纯 JSON 文本，`version` 为正整数，包含 `title`、`summary` 和 1–8 个 `steps`；每一步包含 `title`、`description`，可选 `checklist`（最多 5 条）和可选 `actionId`。操作只允许 `open-capability`、`probe-runtime`、`open-runtime-settings`、`import-local-resources`、`open-market`。不要加入脚本、外部 URL、账号凭据或任意宿主调用。没有能力底座标记的普通规则不需要该字段。
+
+运行环境检测底座的卸载操作必须先使用 DSL `openModal` 的 `confirm` 模式取得用户确认，只能清理客户端管理的沙箱安装目录；系统安装与用户自定义路径不得显示为可卸载项目。
+
+## 七、 免责声明 (Disclaimer)
 
 1. **纯技术研究与开源中立定位**：
    - 本仓库收录的所有规则文件（`rule.json`、`meta.json` 等）本质上仅为公开的纯文本脚本、CSS/XPath 选择器、DOM 解析与正则表达式参数配置，仅用于学术交流、编程技术探讨与前端沙箱求值研究。

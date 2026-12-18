@@ -8,7 +8,30 @@
     "version": 2,
     "entryPage": "home",
     "description": "提供 TMDB 海报简介自动刮削和热门榜单能力",
-    "author": "DeepCloud Community"
+    "author": "DeepCloud Community",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "影视资料刮削指引",
+      "summary": "通过片名或详情页查询影视元数据，检查匹配项后应用海报和简介。",
+      "steps": [
+        {
+          "title": "选择查询入口",
+          "description": "在底座中搜索影视名称，或从影视详情页发起元数据补全。",
+          "checklist": [
+            "核对影片名称和上映年份"
+          ]
+        },
+        {
+          "title": "确认匹配结果",
+          "description": "比较标题、年份和海报，再选择最匹配的条目，避免把资料应用到同名作品。"
+        },
+        {
+          "title": "应用影视资料",
+          "description": "确认后查看海报、简介和剧集信息是否更新；需要时可重新搜索修正匹配。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
   },
   "styleRecipe": {
     "preset": "editorial",

@@ -23,7 +23,18 @@ const TOOL_SLUGS = [
   'utility-toolbox-hub',
 ];
 
-test('工具分类下全部 DeepPage DSL v1 模板与工具包格式完备且零预置商业域名', () => {
+test('一起听看能力底座保留 capability 分类并进入能力索引', () => {
+  const dir = path.join(ROOT_DIR, 'rules', 'tool', 'together-room');
+  const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
+  const index = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'rules-index.json'), 'utf8'));
+  const indexed = (index.rules || []).find((rule) => rule.id === 'tool:together-room');
+
+  assert.equal(meta.category, 'capability');
+  assert.equal(indexed?.category, 'capability');
+  assert.equal(indexed?.capabilityBase, true);
+});
+
+test('工具与能力底座 DeepPage DSL v1 模板格式完备且零预置商业域名', () => {
   const index = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'rules-index.json'), 'utf8'));
   const indexMap = new Map((index.rules || []).map((r) => [r.id, r]));
 
@@ -31,9 +42,10 @@ test('工具分类下全部 DeepPage DSL v1 模板与工具包格式完备且零
     const dir = path.join(ROOT_DIR, 'rules', 'tool', slug);
     const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
     const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'rule.json'), 'utf8'));
+    const expectedCategory = slug.startsWith('toolkit-') ? 'capability' : 'tool';
 
     assert.equal(meta.id, slug);
-    assert.equal(meta.category, 'tool');
+    assert.equal(meta.category, expectedCategory);
     assert.equal(meta.engine, 'deep-dsl-v1');
     assert.equal(pkg.kind, 'DeepApp');
     assert.equal(pkg.schemaVersion, '1.0');
@@ -60,6 +72,26 @@ test('工具分类下全部 DeepPage DSL v1 模板与工具包格式完备且零
     assert.ok(indexed, `rules-index.json 缺少 tool:${slug}`);
     assert.equal(indexed.engine, 'deep-dsl-v1');
     assert.equal(indexed.assetKind, 'deep_app');
-    assert.equal(indexed.category, 'tool');
+    assert.equal(indexed.category, expectedCategory);
   }
+});
+
+test('只有运行环境检测底座声明环境探测与路径配置操作', () => {
+  const runtimeActionIds = new Set(['probe-runtime', 'open-runtime-settings']);
+  const declaringBases = [];
+
+  const capabilitySlugs = [
+    ...TOOL_SLUGS.filter((item) => item.startsWith('toolkit-')),
+    'together-room',
+  ];
+  for (const slug of capabilitySlugs) {
+    const rulePath = path.join(ROOT_DIR, 'rules', 'tool', slug, 'rule.json');
+    const pkg = JSON.parse(fs.readFileSync(rulePath, 'utf8'));
+    const actionIds = (pkg.app.onboardingGuide?.steps || [])
+      .map((step) => step.actionId)
+      .filter((actionId) => runtimeActionIds.has(actionId));
+    if (actionIds.length > 0) declaringBases.push(slug);
+  }
+
+  assert.deepEqual(declaringBases, ['toolkit-env-detector']);
 });
