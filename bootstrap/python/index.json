@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "domain": "python",
+  "description": "在此登记可下载到沙箱执行的 Python 爬虫文件清单。scriptPath 相对于 bootstrap/python/ 目录。",
+  "items": []
+}

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "domain": "catvod",
+  "description": "在此登记可由用户选择导入的外部 CatVod 猫源订阅链接。字段：id, title, description, url, backupUrls[], recommended, tags[]。",
+  "items": []
+}

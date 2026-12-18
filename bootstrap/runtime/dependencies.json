@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "domain": "runtime_env",
+  "description": "运行环境依赖清单：支持受管运行时二进制下载（python/node/java/magnet）、pip 镜像与包依赖安装，以及 BT Tracker 订阅。",
+  "items": [
+    {
+      "id": "env-pip-tuna-mirror",
+      "title": "配置 Python pip 国内高速镜像与常用爬虫依赖",
+      "description": "配置清华 PyPI 镜像并准备 curl_cffi / lxml / pycryptodome / requests 等常用依赖",
+      "kind": "pip_packages",
+      "runtimeId": "python",
+      "indexUrl": "https://pypi.tuna.tsinghua.edu.cn/simple",
+      "packages": [
+        "requests",
+        "lxml",
+        "pycryptodome"
+      ],
+      "platforms": [
+        "windows-x64",
+        "macos-arm64",
+        "macos-x64",
+        "linux-x64"
+      ],
+      "recommended": true,
+      "tags": [
+        "Python依赖",
+        "镜像加速"
+      ]
+    },
+    {
+      "id": "env-bt-trackers-best",
+      "title": "开源 BT Tracker 节点精选列表",
+      "description": "同步开源 trackers_best 节点列表以提升磁力边下边播探测成功率",
+      "kind": "trackers",
+      "runtimeId": "magnet",
+      "url": "https://cdn.jsdelivr.net/gh/ngosang/trackerslist@master/trackers_best.txt",
+      "platforms": [
+        "windows-x64",
+        "android-arm64",
+        "macos-arm64",
+        "macos-x64",
+        "linux-x64"
+      ],
+      "recommended": true,
+      "tags": [
+        "磁力加速",
+        "Tracker"
+      ]
+    }
+  ]
+}

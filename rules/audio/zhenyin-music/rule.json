@@ -21,8 +21,47 @@
     "density": "comfortable"
   },
   "roles": [
-    "searchable-source"
+    "searchable-source",
+    "audio-discover",
+    "audio-search",
+    "audio-resolver"
   ],
+  "contributes": {
+    "sources": [
+      {
+        "id": "discover_163",
+        "title": "枕音 · 网易云歌单榜单",
+        "domain": "audio",
+        "roles": ["audio-discover"],
+        "pipeline": "fetchHomePlaylists",
+        "priority": 10
+      },
+      {
+        "id": "kw",
+        "title": "枕音 · 酷我音乐通道",
+        "domain": "audio",
+        "roles": ["audio-search", "audio-resolver"],
+        "pipeline": "searchMusic",
+        "priority": 20
+      },
+      {
+        "id": "wy",
+        "title": "枕音 · 网易云搜歌通道",
+        "domain": "audio",
+        "roles": ["audio-search"],
+        "pipeline": "searchMusic",
+        "priority": 30
+      },
+      {
+        "id": "mg",
+        "title": "枕音 · 咪咕音乐通道",
+        "domain": "audio",
+        "roles": ["audio-search", "audio-resolver"],
+        "pipeline": "searchMusic",
+        "priority": 40
+      }
+    ]
+  },
   "pipelines": {
     "fetchHomePlaylists": {
       "description": "加载首页今日专属热门歌单",
@@ -97,10 +136,10 @@
           "fields": {
             "id": "id",
             "title": "name | trim",
-            "subtitle": "artists[0].name | trim",
-            "artist": "artists[0].name | trim",
-            "cover": "album.picUrl",
-            "badge": "album.name"
+            "subtitle": "artists[0].name || ar[0].name | trim",
+            "artist": "artists[0].name || ar[0].name | trim",
+            "cover": "album.picUrl || al.picUrl",
+            "badge": "album.name || al.name"
           }
         }
       ]
@@ -152,19 +191,20 @@
           "fields": {
             "id": "id",
             "title": "name | trim",
-            "subtitle": "artists[0].name | trim",
-            "artist": "artists[0].name | trim",
-            "cover": "album.picUrl",
-            "badge": "album.name"
+            "subtitle": "artists[0].name || ar[0].name | trim",
+            "artist": "artists[0].name || ar[0].name | trim",
+            "cover": "album.picUrl || al.picUrl",
+            "badge": "album.name || al.name"
           }
         }
       ]
     },
     "searchMusic": {
-      "description": "默认多源并发聚合搜歌（自动合并酷我/网易云/咪咕结果并智能去重排序）",
+      "description": "多源并发聚合搜歌（接受墨海本体启停与排序调度，并自动并入外部音源）",
       "steps": [
         {
           "op": "federate",
+          "augmentRole": "audio-search",
           "mode": "search",
           "keyword": "${state.keyword}",
           "strictMatch": false,
@@ -186,14 +226,14 @@
                   "title": "SONGNAME | trim",
                   "subtitle": "ARTIST | trim",
                   "artist": "ARTIST | trim",
-                  "cover": "hts_MVPIC",
+                  "cover": "hts_MVPIC || web_albumpic_short | resolveUrl('https://img4.kuwo.cn/star/albumcover/')",
                   "badge": "ALBUM"
                 }
               }
             },
             {
               "id": "wy",
-              "url": "https://music.163.com/api/search/get/web?s=${state.keyword}&type=1&limit=15",
+              "url": "https://music.163.com/api/cloudsearch/pc?s=${state.keyword}&type=1&limit=15",
               "headers": {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
                 "Referer": "https://music.163.com/"
@@ -204,10 +244,10 @@
                 "fields": {
                   "id": "id",
                   "title": "name | trim",
-                  "subtitle": "artists[0].name | trim",
-                  "artist": "artists[0].name | trim",
-                  "cover": "album.picUrl",
-                  "badge": "album.name"
+                  "subtitle": "ar[0].name || artists[0].name | trim",
+                  "artist": "ar[0].name || artists[0].name | trim",
+                  "cover": "al.picUrl || album.picUrl",
+                  "badge": "al.name || album.name"
                 }
               }
             },
@@ -317,10 +357,11 @@
       ]
     },
     "resolveSongUrl": {
-      "description": "智能无感直链解析（带酷我ID优先直出高品/无损，否则自动匹配跨源全曲直链）",
+      "description": "智能无感直链解析（支持酷我直取/按名自动匹配兜底、咪咕接口及外部宿主音源平滑降级）",
       "steps": [
         {
           "op": "http",
+          "sourceId": "kw",
           "when": {
             "value": "${params.kwRid}",
             "notEmpty": true
@@ -333,9 +374,77 @@
           "expectJson": true
         },
         {
-          "op": "http",
+          "op": "jsonExtract",
           "when": {
             "value": "${params.kwRid}",
+            "notEmpty": true
+          },
+          "single": true,
+          "root": "$",
+          "fields": {
+            "url": "data.url || url"
+          },
+          "saveAs": "resolved"
+        },
+        {
+          "op": "http",
+          "sourceId": "kw",
+          "when": {
+            "value": "${vars.resolved.url}",
+            "empty": true
+          },
+          "url": "https://search.kuwo.cn/r.s?client=kt&all=${params.title} ${params.artist}&pn=0&rn=1&uid=221260053&ver=kwplayer_ar_9.2.2.1&vipver=1&ft=music&cluster=0&strategy=2012&encoding=utf8&rformat=json&vermerge=1&mobi=1",
+          "method": "GET",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36"
+          },
+          "expectJson": true
+        },
+        {
+          "op": "jsonExtract",
+          "when": {
+            "value": "${vars.resolved.url}",
+            "empty": true
+          },
+          "single": true,
+          "root": "$.abslist[0]",
+          "fields": {
+            "rid": "MUSICRID | regex('(\\d+)', 1)"
+          },
+          "saveAs": "kwHit"
+        },
+        {
+          "op": "http",
+          "sourceId": "kw",
+          "when": {
+            "value": "${vars.kwHit.rid}",
+            "notEmpty": true
+          },
+          "url": "http://nmobi.kuwo.cn/mobi.s?f=web&user=0&source=kwplayerhd_ar_1.1.4.5_tianbao_T1A_qirui.apk&type=convert_url_with_sign&rid=${vars.kwHit.rid}&br=${params.quality}",
+          "method": "GET",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36"
+          },
+          "expectJson": true
+        },
+        {
+          "op": "jsonExtract",
+          "when": {
+            "value": "${vars.kwHit.rid}",
+            "notEmpty": true
+          },
+          "single": true,
+          "root": "$",
+          "fields": {
+            "url": "data.url || url"
+          },
+          "saveAs": "resolved"
+        },
+        {
+          "op": "http",
+          "sourceId": "mg",
+          "when": {
+            "value": "${vars.resolved.url}",
             "empty": true
           },
           "url": "https://oiapi.net/api/MiGu_Music?msg=${params.title} ${params.artist}&br=2&n=1",
@@ -347,10 +456,35 @@
         },
         {
           "op": "jsonExtract",
+          "when": {
+            "value": "${vars.resolved.url}",
+            "empty": true
+          },
           "single": true,
           "root": "$",
           "fields": {
             "url": "data.url || url"
+          },
+          "saveAs": "resolved"
+        },
+        {
+          "op": "callRole",
+          "when": {
+            "value": "${vars.resolved.url}",
+            "empty": true
+          },
+          "role": "audio-resolver",
+          "pipeline": "resolveSongUrl",
+          "mode": "first-success",
+          "params": {
+            "id": "${params.id}",
+            "kwRid": "${params.kwRid}",
+            "title": "${params.title}",
+            "artist": "${params.artist}",
+            "quality": "${params.quality}"
+          },
+          "fallback": {
+            "url": ""
           }
         }
       ]
@@ -648,9 +782,10 @@
                         "resolvePlayPipeline": "resolveSongUrl",
                         "params": {
                           "directSource": "auto",
+                          "kwRid": "${item.kwRid}",
                           "id": "${item.id}",
                           "title": "${item.title}",
-                          "artist": "${item.artist}",
+                          "artist": "${item.artist || item.subtitle}",
                           "quality": "${state.quality}"
                         },
                         "title": "${item.title}",
@@ -848,6 +983,38 @@
                               "text": "珍藏喜欢的歌单",
                               "size": "xs",
                               "tone": "muted"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home_empty_source_guide",
+                    "type": "Section",
+                    "visibleWhen": {
+                      "value": "${state.homeSongs}",
+                      "empty": true
+                    },
+                    "props": {
+                      "title": "当前暂无可用在线音源",
+                      "subtitle": "本地喜欢、最近播放与本机音频均可正常使用，也可前往墨海源中枢启用或导入音源"
+                    },
+                    "children": [
+                      {
+                        "id": "home_empty_source_btn",
+                        "type": "ActionButton",
+                        "props": {
+                          "label": "前往墨海源中枢配置音源",
+                          "icon": "tune",
+                          "variant": "soft"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitManageSources",
+                            "params": {
+                              "domain": "audio"
                             }
                           }
                         ]
@@ -1149,9 +1316,10 @@
                         "resolvePlayPipeline": "resolveSongUrl",
                         "params": {
                           "directSource": "auto",
+                          "kwRid": "${item.kwRid}",
                           "id": "${item.id}",
                           "title": "${item.title}",
-                          "artist": "${item.artist}",
+                          "artist": "${item.artist || item.subtitle}",
                           "quality": "${state.quality}"
                         },
                         "title": "${item.title}",
@@ -1396,9 +1564,10 @@
                         "resolvePlayPipeline": "resolveSongUrl",
                         "params": {
                           "directSource": "auto",
+                          "kwRid": "${item.kwRid}",
                           "id": "${item.id}",
                           "title": "${item.title}",
-                          "artist": "${item.subtitle}",
+                          "artist": "${item.artist || item.subtitle}",
                           "quality": "${state.quality}"
                         },
                         "title": "${item.title}",

@@ -5,6 +5,27 @@
   "app": {
     "id": "toolkit-series-tracker",
     "name": "剧集追更服务",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "剧集追更快速开始",
+      "summary": "收藏正在追看的剧集并检查更新，在列表中回到最近可看的集数。",
+      "steps": [
+        {
+          "title": "添加追更条目",
+          "description": "从影视详情页将剧集加入追更，或在追更列表中管理已有条目。",
+          "checklist": ["确认剧集标题和当前进度"]
+        },
+        {
+          "title": "检查更新状态",
+          "description": "刷新追更列表并查看更新提示；可按需调整已看集数或移除不再关注的条目。"
+        },
+        {
+          "title": "继续观看",
+          "description": "选择追更条目返回详情页，按最新集数继续播放。",
+          "actionId": "open-capability"
+        }
+      ]
+    },
     "version": 3,
     "entryPage": "home",
     "description": "提供剧集追更记录管理与更新检查能力"

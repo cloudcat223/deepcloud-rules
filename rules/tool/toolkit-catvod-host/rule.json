@@ -5,6 +5,28 @@
   "app": {
     "id": "toolkit-catvod-host",
     "name": "猫源运行服务",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "猫源服务快速开始",
+      "summary": "导入你信任的猫源包，检查运行状态后即可搜索和播放内容。",
+      "steps": [
+        {
+          "title": "准备猫源包",
+          "description": "使用本地导入功能选择自己提供的猫源压缩包或 index.js 文件。",
+          "checklist": ["只导入来源可信的文件"]
+        },
+        {
+          "title": "检查运行状态",
+          "description": "在服务页查看包解析和运行状态；遇到失败时按提示检查格式与运行环境。",
+          "checklist": ["确认猫源显示已加载"]
+        },
+        {
+          "title": "搜索与播放",
+          "description": "加载后可从搜索入口查询内容，并在详情页选择解析结果。",
+          "actionId": "open-capability"
+        }
+      ]
+    },
     "version": 3,
     "entryPage": "home",
     "description": "提供 CatVod 猫源导入运行和片源播放解析能力"
@@ -106,6 +128,9 @@
       },
       "checkJarRuntime": {
         "description": "通过 androidJarBridge 查询当前端侧运行 .jar 能力边界"
+      },
+      "probeNodeEnv": {
+        "description": "探测当前平台 Node.js (CatVod) 运行时就绪状态"
       }
     }
   },
@@ -136,6 +161,16 @@
     }
   },
   "pipelines": {
+    "probeNodeEnv": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "probeNode"
+        }
+      ]
+    },
     "importSubscription": {
       "steps": [
         {
@@ -1060,8 +1095,19 @@
       "state": {
         "activeView": "home",
         "lastImport": {},
-        "errorBanner": {}
+        "errorBanner": {},
+        "nodeEnv": {
+          "statusLabel": "检测中...",
+          "capabilitySummary": "正在检测 Node.js (CatVod) 运行环境..."
+        }
       },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "probeNodeEnv",
+          "assignTo": "state.nodeEnv"
+        }
+      ],
       "root": {
         "id": "cat_shell",
         "type": "SidebarShell",
@@ -1187,8 +1233,9 @@
                         "props": {
                           "icon": "tune",
                           "iconColor": "emerald",
-                          "title": "运行环境检测",
-                          "trailing": "Node.js"
+                          "title": "运行环境检测 (Node.js)",
+                          "subtitle": "${state.nodeEnv.capabilitySummary}",
+                          "trailing": "${state.nodeEnv.statusLabel}"
                         },
                         "onClick": [
                           {
@@ -1246,7 +1293,7 @@
                     "id": "cat_lbl_footer",
                     "type": "Text",
                     "props": {
-                      "text": "提供本机 CatVod Node Worker 运行时，兼容标准猫源目录、ZIP 包与远程订阅。规则文件只保存在本机。",
+                      "text": "支持桌面端 Node.js 与 Android 端 nodejs-mobile 沙箱运行，兼容标准猫源目录、ZIP 包与远程订阅。规则文件只保存在本机；若缺失运行时请点击上方「运行环境检测」一键补齐。",
                       "size": "xs",
                       "tone": "muted"
                     }

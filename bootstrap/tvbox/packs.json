@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "domain": "tvbox",
+  "description": "在此登记可由用户选择导入的外部 TVBox 订阅链接。字段：id, title, description, url, backupUrls[], recommended, tags[]。",
+  "items": []
+}

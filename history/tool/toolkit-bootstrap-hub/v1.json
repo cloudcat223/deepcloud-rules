@@ -1,0 +1,136 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "dslContract": "v3",
+  "app": {
+    "id": "toolkit-bootstrap-hub",
+    "name": "初始化数据中心",
+    "version": 1,
+    "entryPage": "home",
+    "description": "五域初始化数据与环境依赖向导能力底座，支持分块选装、后台断点续传与精准卸载。",
+    "author": "DeepCloud Community",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "五域初始化数据与环境配置向导",
+      "summary": "从外部规则仓库拉取 TVBox、CatVod、海阔短口令、Python 文件与运行环境依赖清单，勾选后在后台断点续传完成初始化。",
+      "steps": [
+        {
+          "title": "选择运行环境与依赖",
+          "description": "优先勾选适配当前设备的 Python、Node、受管 JRE 及镜像配置，避免后续解析器缺少环境。",
+          "checklist": [
+            "系统将自动识别桌面与移动端架构",
+            "下载与解压过程支持后台运行与断点续传"
+          ],
+          "actionId": "open-capability"
+        },
+        {
+          "title": "按需勾选四域资源数据",
+          "description": "自由勾选 TVBox 订阅、CatVod 猫源、海阔短口令与 Python 爬虫脚本，随时可按板块或单条卸载。",
+          "checklist": [
+            "重启或断网后可从上次中断位置继续",
+            "全部产物登记账本支持无残留卸载"
+          ],
+          "actionId": "import-local-resources"
+        }
+      ]
+    }
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "system-utility"
+  ],
+  "exports": {
+    "pipelines": {
+      "openWizard": {
+        "description": "打开宿主五域初始化数据引导与卸载管理页面"
+      }
+    }
+  },
+  "pipelines": {
+    "openWizard": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "bootstrap",
+          "action": "summary"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "初始化数据中心",
+      "state": {
+        "summary": {}
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "openWizard",
+          "assignTo": "state.summary"
+        }
+      ],
+      "root": {
+        "id": "bootstrap-hub-page",
+        "type": "Page",
+        "props": {
+          "title": "初始化数据中心"
+        },
+        "children": [
+          {
+            "id": "bootstrap-hub-card",
+            "type": "Box",
+            "style": {
+              "surface": "card",
+              "border": "hairline",
+              "radius": "lg",
+              "padding": "md",
+              "gap": "sm"
+            },
+            "children": [
+              {
+                "id": "bootstrap-hub-title",
+                "type": "Text",
+                "props": {
+                  "text": "五域初始化数据与环境配置",
+                  "size": "lg",
+                  "weight": "bold"
+                }
+              },
+              {
+                "id": "bootstrap-hub-desc",
+                "type": "Text",
+                "props": {
+                  "text": "支持自主勾选 TVBox、CatVod、海阔短口令、Python 文件与环境依赖，支持后台处理、断点继续与一键卸载。",
+                  "size": "xs",
+                  "tone": "muted",
+                  "maxLines": 3
+                }
+              },
+              {
+                "id": "bootstrap-hub-open-btn",
+                "type": "ActionButton",
+                "variant": "primary",
+                "props": {
+                  "label": "打开初始化与卸载向导",
+                  "icon": "bolt"
+                },
+                "onClick": [
+                  {
+                    "type": "openHost",
+                    "target": "dataBootstrapWizard"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

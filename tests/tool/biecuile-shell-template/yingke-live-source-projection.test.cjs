@@ -350,3 +350,44 @@ test('影客 v18 采用沉浸式封面、悬浮胶囊外壳、全分类平铺与
   assert.ok(rule.pages.category);
   assert.equal(rule.pages.category.root.type, 'Page');
 });
+
+test('SidebarShell.onChange 与 home.onLoad 按标签页作用域并行隔离', () => {
+  const onChange = rule.pages.home.root.onChange;
+  assert.equal(onChange[0].type, 'setState');
+  const sourcesBlock = onChange.find(
+    (act) => act.type === 'parallel' && act.when?.eq === 'sources' && act.when?.value === '${event.value}',
+  );
+  assert.ok(sourcesBlock, 'sources 视图应使用独立并行块');
+  const sourcePipelines = sourcesBlock.actions.map((act) => act.pipeline);
+  assert.ok(sourcePipelines.includes('loadSourceCards'));
+  assert.ok(sourcePipelines.includes('loadSources'));
+  for (const heavy of ['loadFavorites', 'loadTracking', 'loadHistory', 'loadNetdiskRows']) {
+    assert.ok(!sourcePipelines.includes(heavy), `sources 视图不应串行阻塞于 ${heavy}`);
+  }
+  const onLoadBatch1 = rule.pages.home.onLoad[0];
+  assert.equal(onLoadBatch1.type, 'parallel');
+  const batch1Pipelines = onLoadBatch1.actions.map((act) => act.pipeline);
+  for (const deferred of ['loadFavorites', 'loadTracking', 'loadHistory', 'loadNetdiskAccounts', 'loadCapabilityProviders']) {
+    assert.ok(!batch1Pipelines.includes(deferred), `首屏 onLoad 不应阻塞于 ${deferred}`);
+  }
+});
+
+test('独立 Python 源逐条保留文件名身份且不聚合为本地 Python 源', () => {
+  const cards = project([
+    { id: 'py_alpha', kind: 'tvbox_py', badge: 'TVBox/Py', title: 'alpha_spider', group: 'TVBox / 爬虫' },
+    { id: 'py_beta', kind: 'tvbox_py', badge: 'TVBox/Py', title: 'beta_spider', group: 'TVBox / 爬虫', subGroup: '本地 Python 源' },
+    { id: 'pack_py', kind: 'tvbox_py', badge: 'TVBox/Py', title: '包内Py站', group: 'TVBox / 爬虫', subGroup: '豆瓣订阅', packId: 'pack_1' },
+    { id: 'pack_cms', kind: 'tvbox_cms', title: '包内CMS', group: 'TVBox / 爬虫', subGroup: '豆瓣订阅', packId: 'pack_1' },
+  ], {});
+
+  const standalone = cards.filter((c) => c.id === 'py_alpha' || c.id === 'py_beta');
+  assert.equal(standalone.length, 2);
+  assert.deepEqual(standalone.map((c) => c.title), ['alpha_spider', 'beta_spider']);
+  assert.deepEqual(standalone.map((c) => c.targetView), ['vod', 'vod']);
+  assert.equal(cards.some((c) => c.title === '本地 Python 源'), false);
+
+  const subCard = cards.find((c) => c.badge === 'TVBOX 订阅');
+  assert.ok(subCard);
+  assert.equal(subCard.title, '豆瓣订阅');
+  assert.equal(subCard.metricLeft, '2 影视');
+});

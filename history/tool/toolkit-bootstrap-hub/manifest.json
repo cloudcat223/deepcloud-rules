@@ -1,0 +1,12 @@
+{
+  "id": "tool:toolkit-bootstrap-hub",
+  "versions": [
+    {
+      "version": "1",
+      "contentHash": "95fa1c9cd602",
+      "updatedAt": "2026-12-18",
+      "notes": "五域初始化数据与运行环境引导能力底座，支持按需勾选 TVBox / CatVod / 海阔口令 / Python 爬虫 / 运行环境依赖，后台断点续传并支持随时卸载。",
+      "file": "v1.json"
+    }
+  ]
+}

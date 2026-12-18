@@ -1,7 +1,7 @@
 {
   "category": "video",
   "total": 13,
-  "updatedAt": "2026-12-16T13:44:48.791Z",
+  "updatedAt": "2026-12-18T15:18:18.264Z",
   "rules": [
     {
       "id": "video:quark-admin",
@@ -50,7 +50,7 @@
       "name": "云深",
       "title": "云深",
       "author": "小棉袄🌞&@LoyDgIk",
-      "version": "201",
+      "version": "203",
       "category": "video",
       "description": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
       "sourceType": "community",
@@ -61,9 +61,23 @@
       "roles": [
         "searchable-source"
       ],
-      "contentHash": "b73de8e43af1",
+      "contentHash": "959119220edd",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/rule-yunshen/rule.json",
       "versions": [
+        {
+          "version": "203",
+          "contentHash": "959119220edd",
+          "updatedAt": "2026-12-14",
+          "notes": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-yunshen/v203.json"
+        },
+        {
+          "version": "202",
+          "contentHash": "d9c9f7693057",
+          "updatedAt": "2026-12-14",
+          "notes": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/rule-yunshen/v202.json"
+        },
         {
           "version": "201",
           "contentHash": "b73de8e43af1",

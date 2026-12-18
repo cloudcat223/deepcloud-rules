@@ -5,6 +5,34 @@
   "app": {
     "id": "toolkit-env-detector",
     "name": "运行环境检测",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "运行环境管理指引",
+      "summary": "先检测本机可用运行时，再按需配置或安装；删除入口仅针对影客沙箱管理的安装。",
+      "steps": [
+        {
+          "title": "检测当前环境",
+          "description": "检测 Python、Node.js、Java 和磁力引擎的可用状态，查看哪些能力需要补充。",
+          "checklist": ["检测只读取环境状态，不会自动安装软件"],
+          "actionId": "probe-runtime"
+        },
+        {
+          "title": "配置运行路径",
+          "description": "如需使用系统安装或自定义位置，可配置可执行文件路径；沙箱外路径只检测和使用，不会被删除。",
+          "actionId": "open-runtime-settings"
+        },
+        {
+          "title": "管理沙箱安装",
+          "description": "进入环境页面按需安装运行时。删除前会再次确认，且只清理影客沙箱内由应用管理的文件。",
+          "checklist": ["确认删除对象来自应用管理安装"]
+        },
+        {
+          "title": "查看检测结果",
+          "description": "安装或删除后重新检测，确认状态与实际环境一致。",
+          "actionId": "open-capability"
+        }
+      ]
+    },
     "version": 10,
     "entryPage": "home",
     "description": "提供 Python、Node.js、Java 与磁力解析引擎环境检测、依赖下载、按需安装与路径配置能力"
@@ -71,6 +99,9 @@
       },
       "installFromFile": {
         "description": "从本机压缩包或二进制文件导入运行时"
+      },
+      "uninstall": {
+        "description": "卸载沙箱运行时安装目录并重置关联配置"
       },
       "setConfig": {
         "description": "更新自定义运行时路径或磁力 HTTP 守护进程地址"
@@ -232,6 +263,17 @@
         }
       ]
     },
+    "uninstall": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "uninstall",
+          "runtimeId": "${params.runtimeId}"
+        }
+      ]
+    },
     "setConfig": {
       "steps": [
         {
@@ -267,6 +309,14 @@
       ],
       "state": {
         "activeView": "home",
+        "report": {
+          "tvboxStatus": "检测中...",
+          "tvboxHint": "正在检测 TVBox (.jar/.py) 运行能力...",
+          "catvodStatus": "检测中...",
+          "catvodHint": "正在检测猫源 (CatVod / Node.js) 能力...",
+          "magnetStatus": "检测中...",
+          "magnetHint": "正在检测磁力解析引擎..."
+        },
         "python": {
           "statusLabel": "检测中..."
         },
@@ -281,6 +331,11 @@
         }
       },
       "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "probeAll",
+          "assignTo": "state.report"
+        },
         {
           "type": "fetchPipeline",
           "pipeline": "probePython",
@@ -337,6 +392,124 @@
                   "gap": 14
                 },
                 "children": [
+                  {
+                    "id": "env_lbl_scenarios",
+                    "type": "Text",
+                    "props": {
+                      "text": "场景一键就绪",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "env_grp_scenarios",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "env_scene_tvbox",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "amber",
+                          "title": "看 TVBox 源 (.jar / .py)",
+                          "subtitle": "${state.report.tvboxHint}",
+                          "trailing": "${state.report.tvboxStatus}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "runtimeId": "java",
+                              "pageTitle": "Java / TVBox 运行环境",
+                              "headline": "Java / TVBox 外置受管运行时",
+                              "subtitle": "用于桌面端 TVBox .jar / .dex 蜘蛛与 Java 反射",
+                              "description": "Android 端已内置原生 .jar 加载通道；桌面端推荐安装下方的 TVBox 受管全套清单（Temurin JRE + dex2jar + 垫片 + 依赖库），无需手工配置本机环境变量。",
+                              "fileHint": "支持受管运行时清单 .json / 绿色版 JDK·JRE .zip 压缩包或 bin/java 可执行文件",
+                              "urlPlaceholder": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/tvbox-runtime-manifest.json",
+                              "defaultUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/tvbox-runtime-manifest.json",
+                              "supportsDeps": false,
+                              "presets": [
+                                {
+                                  "label": "TVBox / Hiker 受管全套包（gh-proxy 国内高速加速）",
+                                  "subtitle": "推荐：自动校验安装 JRE、dex2jar、垫片与公共依赖库",
+                                  "value": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/tvbox-runtime-manifest.json"
+                                },
+                                {
+                                  "label": "TVBox / Hiker 受管全套包（Fastly jsDelivr CDN）",
+                                  "subtitle": "备用 CDN 节点",
+                                  "value": "https://fastly.jsdelivr.net/gh/Mowen559/lib@main/tvbox/tvbox-runtime-manifest.json"
+                                }
+                              ],
+                              "footerNote": "桌面端安装全套包后即就绪；Android 端可直接点击返回并导入 TVBox 订阅使用。"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "env_scene_catvod",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "server",
+                          "iconColor": "emerald",
+                          "title": "看猫源 (CatVod / drpy-node)",
+                          "subtitle": "${state.report.catvodHint}",
+                          "trailing": "${state.report.catvodStatus}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "runtimeId": "node",
+                              "pageTitle": "Node.js 运行环境",
+                              "headline": "Node.js 18+ Worker 运行时",
+                              "subtitle": "用于 CatVod 猫源扩展 (index.js) 与独立 JS 工具",
+                              "description": "猫源（.../index.js.md5）与独立 JS 本地包需要在 Node.js 18+ 环境中执行。下方已默认填入当前平台可用加速地址，点击「下载并安装」即可自动就绪。",
+                              "fileHint": "支持 nodejs-mobile-v18.20.4-android.zip / node-win-x64.zip 或 libnode.so / node.exe",
+                              "urlPlaceholder": "https://gh-proxy.com/https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip",
+                              "defaultUrl": "https://gh-proxy.com/https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip",
+                              "supportsDeps": false,
+                              "presets": [
+                                {
+                                  "label": "Android 版 nodejs-mobile v18.20.4（gh-proxy 加速镜像）",
+                                  "subtitle": "含 arm64-v8a / armeabi-v7a",
+                                  "value": "https://gh-proxy.com/https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
+                                },
+                                {
+                                  "label": "Windows x64 版 Node.js v20.18.1 (.zip)",
+                                  "subtitle": "nodejs.org 官方桌面绿色压缩包",
+                                  "value": "https://nodejs.org/dist/v20.18.1/node-v20.18.1-win-x64.zip"
+                                }
+                              ],
+                              "footerNote": "安装完成后按钮将自动切换为「删除卸载」，如需清理沙箱文件可随时卸载。"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "env_scene_magnet",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "bolt",
+                          "iconColor": "purple",
+                          "title": "磁力与边下边播",
+                          "subtitle": "${state.report.magnetHint}",
+                          "trailing": "${state.report.magnetStatus}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "magnet",
+                            "params": {
+                              "runtimeId": "magnet"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
                   {
                     "id": "env_lbl_runtime",
                     "type": "Text",
@@ -527,6 +700,11 @@
                         "onClick": [
                           {
                             "type": "fetchPipeline",
+                            "pipeline": "probeAll",
+                            "assignTo": "state.report"
+                          },
+                          {
+                            "type": "fetchPipeline",
                             "pipeline": "probePython",
                             "assignTo": "state.python"
                           },
@@ -589,7 +767,11 @@
           "installedText": "检测中...",
           "missingText": "无缺失",
           "capabilitySummary": "正在识别当前平台与运行环境能力...",
-          "note": "正在探测运行环境状态..."
+          "note": "正在探测运行环境状态...",
+          "isBuiltin": false,
+          "canUninstall": false,
+          "showDownloadControls": true,
+          "showLocalImport": true
         },
         "actionResult": {
           "ok": false,
@@ -735,6 +917,7 @@
           {
             "id": "env_detail_url_input",
             "type": "Input",
+            "visibleWhen": "${state.probe.showDownloadControls}",
             "props": {
               "field": "downloadUrl",
               "label": "下载地址或镜像地址（可直接修改）",
@@ -746,6 +929,18 @@
             "id": "env_detail_actions_group",
             "type": "ListGroup",
             "children": [
+              {
+                "id": "env_act_builtin_ready",
+                "type": "ListRow",
+                "visibleWhen": "${state.probe.isBuiltin}",
+                "props": {
+                  "icon": "check",
+                  "iconColor": "emerald",
+                  "title": "已内置就绪",
+                  "subtitle": "该能力已随当前客户端内置提供，无需下载也不支持卸载",
+                  "trailing": "原生可用"
+                }
+              },
               {
                 "id": "env_act_install_deps",
                 "type": "ListRow",
@@ -800,6 +995,7 @@
               {
                 "id": "env_act_download_install",
                 "type": "ListRow",
+                "visibleWhen": "${state.probe.showDownloadControls}",
                 "props": {
                   "icon": "download",
                   "iconColor": "rose",
@@ -833,8 +1029,51 @@
                 ]
               },
               {
+                "id": "env_act_uninstall",
+                "type": "ListRow",
+                "visibleWhen": "${state.probe.canUninstall}",
+                "props": {
+                  "icon": "delete",
+                  "iconColor": "rose",
+                  "title": "删除卸载",
+                  "subtitle": "删除沙箱内已安装的运行时目录并清理关联配置"
+                },
+                "onClick": [
+                  {
+                  "type": "openModal",
+                  "mode": "confirm",
+                  "title": "确认删除运行时",
+                  "message": "只删除影客应用沙箱中管理的 ${route.runtimeId} 安装目录，并清理指向该目录的配置。系统安装和沙箱外自定义路径不会删除。",
+                  "submitLabel": "确认删除",
+                  "onConfirm": [
+                    {
+                      "type": "fetchPipeline",
+                      "pipeline": "uninstall",
+                      "params": {
+                        "runtimeId": "${route.runtimeId}"
+                      },
+                      "assignTo": "state.actionResult"
+                    },
+                    {
+                      "type": "fetchPipeline",
+                      "pipeline": "probeRuntime",
+                      "params": {
+                        "runtimeId": "${route.runtimeId}"
+                      },
+                      "assignTo": "state.probe"
+                    },
+                    {
+                      "type": "toast",
+                      "message": "${state.actionResult.message}"
+                    }
+                  ]
+                  }
+                ]
+              },
+              {
                 "id": "env_act_select_preset",
                 "type": "ListRow",
+                "visibleWhen": "${state.probe.showDownloadControls}",
                 "props": {
                   "icon": "swap",
                   "iconColor": "purple",
@@ -866,6 +1105,7 @@
               {
                 "id": "env_act_file_install",
                 "type": "ListRow",
+                "visibleWhen": "${state.probe.showDownloadControls}",
                 "props": {
                   "icon": "folder",
                   "iconColor": "emerald",
@@ -945,6 +1185,7 @@
               {
                 "id": "env_act_copy_url",
                 "type": "ListRow",
+                "visibleWhen": "${state.probe.showDownloadControls}",
                 "props": {
                   "icon": "copy",
                   "iconColor": "teal",
@@ -1019,7 +1260,12 @@
           "archLabel": "64 位",
           "btArchLabel": "64 位",
           "thunderStatusText": "检测中...",
+          "thunderBuiltin": false,
+          "thunderShowDownload": false,
+          "thunderCanUninstall": false,
           "openBtStatusText": "检测中...",
+          "openBtShowDownload": true,
+          "openBtCanUninstall": false,
           "trackerCount": 71,
           "trackerNote": "检测中..."
         },
@@ -1149,13 +1395,26 @@
                 }
               },
               {
+                "id": "mag_row_thunder_builtin",
+                "type": "ListRow",
+                "visibleWhen": "${state.probe.thunderBuiltin}",
+                "props": {
+                  "icon": "check",
+                  "iconColor": "emerald",
+                  "title": "已内置就绪",
+                  "subtitle": "迅雷原生活动库已随 APK 随附，可直接解析 magnet:// 与 thunder://",
+                  "trailing": "无需下载"
+                }
+              },
+              {
                 "id": "mag_row_thunder_dl",
                 "type": "ListRow",
+                "visibleWhen": "${state.probe.thunderShowDownload}",
                 "props": {
                   "icon": "download",
                   "iconColor": "cyan",
-                  "title": "下载并安装",
-                  "subtitle": "约 3 MB（Android 专用，需外部包地址或从文件导入）",
+                  "title": "从外部 URL 下载安装",
+                  "subtitle": "Android 专用（当前版本未内置时使用外部扩展包地址）",
                   "progressKey": "thunder"
                 },
                 "onClick": [
@@ -1168,8 +1427,8 @@
                       {
                         "field": "url",
                         "label": "压缩包地址",
-                        "defaultValue": "https://mirror.example/thunder-arm64-v8a.zip",
-                        "placeholder": "https://mirror.example/thunder-arm64-v8a.zip"
+                        "defaultValue": "",
+                        "placeholder": "请输入外部 thunder-arm64-v8a.zip 下载地址"
                       }
                     ],
                     "onSubmit": [
@@ -1178,8 +1437,7 @@
                         "pipeline": "downloadAndInstall",
                         "params": {
                           "runtimeId": "thunder",
-                          "url": "${form.url}",
-                          "fallbackUrl": "https://mirror.example/thunder-arm64-v8a.zip"
+                          "url": "${form.url}"
                         },
                         "assignTo": "state.actionResult"
                       },
@@ -1202,6 +1460,7 @@
               {
                 "id": "mag_row_thunder_file",
                 "type": "ListRow",
+                "visibleWhen": "${state.probe.thunderShowDownload}",
                 "props": {
                   "icon": "folder",
                   "iconColor": "emerald",
@@ -1228,6 +1487,48 @@
                   {
                     "type": "toast",
                     "message": "${state.actionResult.message}"
+                  }
+                ]
+              },
+              {
+                "id": "mag_row_thunder_uninstall",
+                "type": "ListRow",
+                "visibleWhen": "${state.probe.thunderCanUninstall}",
+                "props": {
+                  "icon": "delete",
+                  "iconColor": "rose",
+                  "title": "删除卸载",
+                  "subtitle": "清理沙箱中导入的自定义迅雷扩展库"
+                },
+                "onClick": [
+                  {
+                  "type": "openModal",
+                  "mode": "confirm",
+                  "title": "确认删除迅雷扩展库",
+                  "message": "仅删除影客沙箱中的迅雷扩展文件。系统内置组件、外部自定义路径和其他环境配置不会删除。",
+                  "submitLabel": "确认删除",
+                  "onConfirm": [
+                    {
+                      "type": "fetchPipeline",
+                      "pipeline": "uninstall",
+                      "params": {
+                        "runtimeId": "thunder"
+                      },
+                      "assignTo": "state.actionResult"
+                    },
+                    {
+                      "type": "fetchPipeline",
+                      "pipeline": "probeRuntime",
+                      "params": {
+                        "runtimeId": "magnet"
+                      },
+                      "assignTo": "state.probe"
+                    },
+                    {
+                      "type": "toast",
+                      "message": "${state.actionResult.message}"
+                    }
+                  ]
                   }
                 ]
               }
@@ -1271,6 +1572,7 @@
               {
                 "id": "mag_row_bt_dl",
                 "type": "ListRow",
+                "visibleWhen": "${state.probe.openBtShowDownload}",
                 "props": {
                   "icon": "download",
                   "iconColor": "blue",
@@ -1304,8 +1606,51 @@
                 ]
               },
               {
+                "id": "mag_row_bt_uninstall",
+                "type": "ListRow",
+                "visibleWhen": "${state.probe.openBtCanUninstall}",
+                "props": {
+                  "icon": "delete",
+                  "iconColor": "rose",
+                  "title": "删除卸载",
+                  "subtitle": "卸载沙箱内的开源 BT 引擎安装文件"
+                },
+                "onClick": [
+                  {
+                  "type": "openModal",
+                  "mode": "confirm",
+                  "title": "确认删除 BT 引擎",
+                  "message": "仅删除影客沙箱中管理的开源 BT 引擎文件。系统安装和沙箱外自定义路径不会删除。",
+                  "submitLabel": "确认删除",
+                  "onConfirm": [
+                    {
+                      "type": "fetchPipeline",
+                      "pipeline": "uninstall",
+                      "params": {
+                        "runtimeId": "magnet"
+                      },
+                      "assignTo": "state.actionResult"
+                    },
+                    {
+                      "type": "fetchPipeline",
+                      "pipeline": "probeRuntime",
+                      "params": {
+                        "runtimeId": "magnet"
+                      },
+                      "assignTo": "state.probe"
+                    },
+                    {
+                      "type": "toast",
+                      "message": "${state.actionResult.message}"
+                    }
+                  ]
+                  }
+                ]
+              },
+              {
                 "id": "mag_row_bt_preset",
                 "type": "ListRow",
+                "visibleWhen": "${state.probe.openBtShowDownload}",
                 "props": {
                   "icon": "swap",
                   "iconColor": "indigo",
@@ -1363,6 +1708,7 @@
               {
                 "id": "mag_row_bt_file",
                 "type": "ListRow",
+                "visibleWhen": "${state.probe.openBtShowDownload}",
                 "props": {
                   "icon": "folder",
                   "iconColor": "emerald",

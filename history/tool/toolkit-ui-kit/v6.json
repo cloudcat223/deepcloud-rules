@@ -1,0 +1,2412 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "dslContract": "v3",
+  "app": {
+    "id": "toolkit-ui-kit",
+    "name": "通用组件库",
+    "version": 6,
+    "entryPage": "home",
+    "description": "提供海报、筛选、表格、图表、进度条、二维码、多控件表单与多态弹窗等全端通用组件演示与积木复用",
+    "author": "DeepCloud Community"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "widget-provider"
+  ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "ui-kit-list-blocks",
+        "role": "widget-provider",
+        "pipeline": "listBlocks",
+        "description": "列举海报、列表、详情页、分类栏与提交表单标准组件积木",
+        "priority": 95
+      },
+      {
+        "id": "ui-kit-get-block",
+        "role": "widget-provider",
+        "pipeline": "getBlockTemplate",
+        "description": "按 ID 读取可复用 UI 组件积木 JSON 结构",
+        "priority": 95
+      }
+    ],
+    "mcpTools": [
+      {
+        "name": "ui_kit_list_blocks",
+        "description": "获取通用组件库提供的海报、分类栏、列表、详情页和表单标准积木清单",
+        "pipeline": "listBlocks",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "ui_kit_get_block",
+        "description": "按积木 ID 读取标准 UI 组件 JSON 定义（poster-grid / category-filter / data-list / detail-episodes / submit-form）",
+        "pipeline": "getBlockTemplate",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "组件积木 ID，如 poster-grid"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "exports": {
+    "pipelines": {
+      "listBlocks": {
+        "description": "列举全部通用组件库积木摘要"
+      },
+      "getBlockTemplate": {
+        "description": "获取指定标准组件积木 JSON 结构"
+      }
+    }
+  },
+  "pipelines": {
+    "listBlocks": {
+      "description": "返回通用组件库全部标准积木元数据",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "static",
+          "value": [
+            {
+              "id": "poster-grid",
+              "title": "海报网格",
+              "category": "poster",
+              "summary": "分栏标题 + 多列自适应海报卡片，绑定列表数组并跳转详情页。",
+              "recommendedProps": "Grid(columns: { desktop: 5, mobile: 3 }) + MediaCard(poster)",
+              "refSnippet": "{\n  \"id\": \"ref_poster_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"poster-grid\",\n    \"title\": \"海报网格\"\n  }\n}"
+            },
+            {
+              "id": "category-filter",
+              "title": "分类筛选栏",
+              "category": "filter",
+              "summary": "横向胶囊分类切换条，选中后更新 category 状态并刷新列表管道。",
+              "recommendedProps": "FilterBar(variant: pill, options: state.categories)",
+              "refSnippet": "{\n  \"id\": \"ref_category_filter\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"category-filter\",\n    \"title\": \"分类筛选栏\"\n  }\n}"
+            },
+            {
+              "id": "data-list",
+              "title": "渲染列表",
+              "category": "list",
+              "summary": "设置类或文本榜单类动态列表，通过 ListGroup(bind + itemTemplate) 驱动。",
+              "recommendedProps": "ListGroup(bind, itemTemplate: ListRow)",
+              "refSnippet": "{\n  \"id\": \"ref_data_list\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"data-list\",\n    \"title\": \"渲染列表\"\n  }\n}"
+            },
+            {
+              "id": "detail-episodes",
+              "title": "详情页与选集",
+              "category": "detail",
+              "summary": "影视简介头部 + 多线路分集矩阵，点击选集直接触发播放器起播。",
+              "recommendedProps": "DetailHeader + EpisodeMatrix(variant: pill, onClick: playMedia)",
+              "refSnippet": "{\n  \"id\": \"ref_detail_episodes\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"detail-episodes\",\n    \"title\": \"详情页与选集\"\n  }\n}"
+            },
+            {
+              "id": "submit-form",
+              "title": "提交表单",
+              "category": "form",
+              "summary": "声明式配置/搜索/认证提交表单，结合 Input、Select、Switch 与 submitForm 动作。",
+              "recommendedProps": "Form(submitLabel) + Input / Select / Switch + openModal",
+              "refSnippet": "{\n  \"id\": \"ref_submit_form\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"submit-form\",\n    \"title\": \"提交表单\"\n  }\n}"
+            },
+            {
+              "id": "search-bar",
+              "title": "搜索栏",
+              "category": "search",
+              "summary": "标准关键词搜索框，绑定 searchValue 并触发 search 管道。",
+              "recommendedProps": "SearchBar(placeholder, pipeline: search)",
+              "refSnippet": "{\n  \"id\": \"ref_search_bar\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"search-bar\",\n    \"title\": \"搜索栏\"\n  }\n}"
+            },
+            {
+              "id": "empty-state",
+              "title": "空态占位与重试",
+              "category": "feedback",
+              "summary": "无数据或加载失败时的提示文本与一键重试按钮。",
+              "recommendedProps": "Section + Text + ActionButton(fetchPipeline)",
+              "refSnippet": "{\n  \"id\": \"ref_empty_state\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"empty-state\",\n    \"title\": \"空态占位与重试\"\n  }\n}"
+            },
+            {
+              "id": "staggered-grid",
+              "title": "瀑布流网格",
+              "category": "poster",
+              "summary": "基于开源 flutter_staggered_grid_view 的错落瀑布流布局，适合图集、漫画与发现页。",
+              "recommendedProps": "Grid(variant: staggered, columns: { desktop: 5, mobile: 2 }) + MediaCard(poster)",
+              "refSnippet": "{\n  \"id\": \"ref_staggered_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"staggered-grid\",\n    \"title\": \"瀑布流网格\"\n  }\n}"
+            },
+            {
+              "id": "qr-card",
+              "title": "二维码卡片",
+              "category": "feedback",
+              "summary": "基于开源 qr_flutter / qrcode 的扫码登录与分享二维码展示区块。",
+              "recommendedProps": "Section + QrCode(data, size: 180) + Text",
+              "refSnippet": "{\n  \"id\": \"ref_qr_card\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"qr-card\",\n    \"title\": \"二维码卡片\"\n  }\n}"
+            },
+            {
+              "id": "immersive-hero",
+              "title": "沉浸式全幅大海报",
+              "category": "poster",
+              "summary": "顶出血全幅视觉背景 + 底部融色渐变 + 居中片名与胶囊指示点。",
+              "recommendedProps": "HeroBanner(variant: immersive-backdrop, bind: state.items)",
+              "refSnippet": "{\n  \"id\": \"ref_immersive_hero\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"immersive-hero\",\n    \"title\": \"沉浸式全幅大海报\"\n  }\n}"
+            },
+            {
+              "id": "clean-poster-section",
+              "title": "净版分类栏目（全部 >）",
+              "category": "poster",
+              "summary": "Section(category-more-row) + 净版 3 列/6 列海报（右上角胶囊标签，无左上角标）。",
+              "recommendedProps": "Section(variant: category-more-row, trailingText: 全部 >) + Grid + MediaCard(clean-poster)",
+              "refSnippet": "{\n  \"id\": \"ref_clean_poster_section\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"clean-poster-section\",\n    \"title\": \"净版分类栏目（全部 >）\"\n  }\n}"
+            },
+            {
+              "id": "floating-capsule-dock",
+              "title": "悬浮胶囊工具栏",
+              "category": "filter",
+              "summary": "圆角药丸悬浮条，适合承载快捷视图切换与高亮搜索入口。",
+              "recommendedProps": "FloatingBar + ActionButton(capsule) + IconButton(capsule)",
+              "refSnippet": "{\n  \"id\": \"ref_floating_capsule_dock\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"floating-capsule-dock\",\n    \"title\": \"悬浮胶囊工具栏\"\n  }\n}"
+            }
+          ]
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "title": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "ready": {
+              "type": "boolean"
+            },
+            "supported": {
+              "type": "boolean"
+            },
+            "ok": {
+              "type": "boolean"
+            },
+            "configured": {
+              "type": "boolean"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "loggedIn": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "token": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "getBlockTemplate": {
+      "description": "按 params.id 返回对应 UI 积木模板",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "static",
+          "keyParam": "${params.id}",
+          "value": {
+            "poster-grid": {
+              "id": "poster-grid",
+              "title": "海报网格",
+              "category": "poster",
+              "summary": "分栏标题 + 多列自适应海报卡片，绑定列表数组并跳转详情页。",
+              "recommendedProps": "Grid(columns: { desktop: 5, mobile: 3 }) + MediaCard(poster)",
+              "template": {
+                "id": "blk_poster_sec",
+                "type": "Section",
+                "props": {
+                  "title": "推荐片单"
+                },
+                "children": [
+                  {
+                    "id": "blk_poster_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "desktop": 5,
+                        "tablet": 4,
+                        "mobile": 3
+                      },
+                      "gap": 14
+                    },
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "blk_poster_card",
+                      "type": "MediaCard",
+                      "variant": "poster",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}",
+                        "badge": "${item.badge}",
+                        "subtitle": "${item.subtitle}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "category-filter": {
+              "id": "category-filter",
+              "title": "分类筛选栏",
+              "category": "filter",
+              "summary": "横向胶囊分类切换条，选中后更新 category 状态并刷新列表管道。",
+              "recommendedProps": "FilterBar(variant: pill, options: state.categories)",
+              "template": {
+                "id": "blk_filter_bar",
+                "type": "FilterBar",
+                "variant": "pill",
+                "props": {
+                  "options": "${state.categories}",
+                  "value": "${state.category}"
+                },
+                "onChange": [
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "category": "${event.value}",
+                      "page": 1
+                    }
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "fetchHome",
+                    "assignTo": "state.items"
+                  }
+                ]
+              }
+            },
+            "data-list": {
+              "id": "data-list",
+              "title": "渲染列表",
+              "category": "list",
+              "summary": "设置类或文本榜单类动态列表，通过 ListGroup(bind + itemTemplate) 驱动。",
+              "recommendedProps": "ListGroup(bind, itemTemplate: ListRow)",
+              "template": {
+                "id": "blk_dynamic_list",
+                "type": "ListGroup",
+                "bind": "${state.rows}",
+                "itemTemplate": {
+                  "id": "blk_dynamic_row",
+                  "type": "ListRow",
+                  "props": {
+                    "icon": "layers",
+                    "iconColor": "blue",
+                    "title": "${item.title}",
+                    "subtitle": "${item.subtitle}",
+                    "trailing": "${item.badge}"
+                  },
+                  "onClick": [
+                    {
+                      "type": "toast",
+                      "message": "选中: ${item.title}"
+                    }
+                  ]
+                }
+              }
+            },
+            "detail-episodes": {
+              "id": "detail-episodes",
+              "title": "详情页与选集",
+              "category": "detail",
+              "summary": "影视简介头部 + 多线路分集矩阵，点击选集直接触发播放器起播。",
+              "recommendedProps": "DetailHeader + EpisodeMatrix(variant: pill, onClick: playMedia)",
+              "template": {
+                "id": "blk_detail_page",
+                "type": "Page",
+                "children": [
+                  {
+                    "id": "blk_detail_header",
+                    "type": "DetailHeader",
+                    "props": {
+                      "title": "${state.detail.title}",
+                      "cover": "${state.detail.cover}",
+                      "description": "${state.detail.description}",
+                      "year": "${state.detail.year}",
+                      "rating": "${state.detail.rating}"
+                    }
+                  },
+                  {
+                    "id": "blk_detail_matrix",
+                    "type": "EpisodeMatrix",
+                    "variant": "pill",
+                    "bind": "${state.detail.playlists}",
+                    "onClick": [
+                      {
+                        "type": "playMedia",
+                        "mediaType": "video",
+                        "url": "${item.url}",
+                        "urls": "${item.urls}",
+                        "title": "${state.detail.title}",
+                        "episodeTitle": "${item.name}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "submit-form": {
+              "id": "submit-form",
+              "title": "提交表单",
+              "category": "form",
+              "summary": "声明式配置/搜索/认证提交表单，结合 Input、Select、Switch 与 submitForm 动作。",
+              "recommendedProps": "Form(submitLabel) + Input / Select / Switch + openModal",
+              "template": {
+                "id": "blk_submit_form",
+                "type": "Form",
+                "props": {
+                  "title": "参数提交表单",
+                  "submitLabel": "提交保存"
+                },
+                "onSubmit": [
+                  {
+                    "type": "submitForm",
+                    "pipeline": "saveConfig",
+                    "assignTo": "state.submitResult"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "已提交配置"
+                  }
+                ],
+                "children": [
+                  {
+                    "id": "blk_form_endpoint",
+                    "type": "Input",
+                    "props": {
+                      "field": "endpoint",
+                      "label": "接口地址",
+                      "placeholder": "https://api.example"
+                    }
+                  },
+                  {
+                    "id": "blk_form_mode",
+                    "type": "Select",
+                    "props": {
+                      "field": "mode",
+                      "label": "解析模式",
+                      "options": [
+                        {
+                          "label": "JSON 接口",
+                          "value": "json"
+                        },
+                        {
+                          "label": "HTML 选择器",
+                          "value": "html"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "blk_form_cache",
+                    "type": "Switch",
+                    "props": {
+                      "field": "enableCache",
+                      "label": "启用本地缓存"
+                    }
+                  },
+                  {
+                    "id": "blk_form_submit",
+                    "type": "ActionButton",
+                    "props": {
+                      "label": "提交保存"
+                    },
+                    "onClick": [
+                      {
+                        "type": "submitForm",
+                        "pipeline": "saveConfig",
+                        "assignTo": "state.submitResult"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已提交配置"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "search-bar": {
+              "id": "search-bar",
+              "title": "搜索栏",
+              "category": "search",
+              "summary": "标准关键词搜索框，绑定 searchValue 并触发 search 管道。",
+              "recommendedProps": "SearchBar(placeholder, pipeline: search)",
+              "template": {
+                "id": "blk_search_bar",
+                "type": "SearchBar",
+                "props": {
+                  "placeholder": "输入片名、作者或关键词"
+                },
+                "onSubmit": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "search",
+                    "params": {
+                      "keyword": "${state.keyword}"
+                    },
+                    "assignTo": "state.items"
+                  }
+                ]
+              }
+            },
+            "empty-state": {
+              "id": "empty-state",
+              "title": "空态占位与重试",
+              "category": "feedback",
+              "summary": "无数据或加载失败时的提示文本与一键重试按钮。",
+              "recommendedProps": "Section + Text + ActionButton(fetchPipeline)",
+              "template": {
+                "id": "blk_empty_box",
+                "type": "Section",
+                "props": {
+                  "title": "暂无数据"
+                },
+                "children": [
+                  {
+                    "id": "blk_empty_tip",
+                    "type": "Text",
+                    "props": {
+                      "text": "当前列表为空，请尝试切换分类或点击重试。",
+                      "tone": "muted"
+                    }
+                  },
+                  {
+                    "id": "blk_empty_retry",
+                    "type": "ActionButton",
+                    "variant": "outline",
+                    "props": {
+                      "label": "重新加载",
+                      "icon": "refresh"
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "fetchHome",
+                        "assignTo": "state.items"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "staggered-grid": {
+              "id": "staggered-grid",
+              "title": "瀑布流网格",
+              "category": "poster",
+              "summary": "基于开源 flutter_staggered_grid_view 的错落瀑布流布局，适合图集、漫画与发现页。",
+              "recommendedProps": "Grid(variant: staggered, columns: { desktop: 5, mobile: 2 }) + MediaCard(poster)",
+              "template": {
+                "id": "blk_staggered_sec",
+                "type": "Section",
+                "props": {
+                  "title": "瀑布流发现"
+                },
+                "children": [
+                  {
+                    "id": "blk_staggered_grid",
+                    "type": "Grid",
+                    "variant": "staggered",
+                    "props": {
+                      "columns": {
+                        "desktop": 5,
+                        "tablet": 4,
+                        "mobile": 2
+                      },
+                      "gap": 12
+                    },
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "blk_staggered_card",
+                      "type": "MediaCard",
+                      "variant": "poster",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}",
+                        "badge": "${item.badge}",
+                        "subtitle": "${item.subtitle}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "qr-card": {
+              "id": "qr-card",
+              "title": "二维码卡片",
+              "category": "feedback",
+              "summary": "基于开源 qr_flutter / qrcode 的扫码登录与分享二维码展示区块。",
+              "recommendedProps": "Section + QrCode(data, size: 180) + Text",
+              "template": {
+                "id": "blk_qr_sec",
+                "type": "Section",
+                "props": {
+                  "title": "扫码授权"
+                },
+                "children": [
+                  {
+                    "id": "blk_qr_code",
+                    "type": "QrCode",
+                    "props": {
+                      "data": "${state.qrUrl}",
+                      "size": 180
+                    }
+                  },
+                  {
+                    "id": "blk_qr_tip",
+                    "type": "Text",
+                    "props": {
+                      "text": "请使用对应客户端扫描上方二维码完成授权",
+                      "tone": "muted"
+                    }
+                  }
+                ]
+              }
+            },
+            "immersive-hero": {
+              "id": "immersive-hero",
+              "title": "沉浸式全幅大海报",
+              "category": "poster",
+              "summary": "顶出血全幅视觉背景 + 底部融色渐变 + 居中片名与胶囊指示点。",
+              "recommendedProps": "HeroBanner(variant: immersive-backdrop, bind: state.items)",
+              "template": {
+                "id": "blk_immersive_hero",
+                "type": "HeroBanner",
+                "variant": "immersive-backdrop",
+                "bind": "${state.items}",
+                "onClick": [
+                  {
+                    "type": "navigate",
+                    "page": "detail",
+                    "params": {
+                      "id": "${item.id}",
+                      "title": "${item.title}",
+                      "cover": "${item.cover}"
+                    }
+                  }
+                ]
+              }
+            },
+            "clean-poster-section": {
+              "id": "clean-poster-section",
+              "title": "净版分类栏目（全部 >）",
+              "category": "poster",
+              "summary": "Section(category-more-row) + 净版 3 列/6 列海报（右上角胶囊标签，无左上角标）。",
+              "recommendedProps": "Section(variant: category-more-row, trailingText: 全部 >) + Grid + MediaCard(clean-poster)",
+              "template": {
+                "id": "blk_clean_poster_sec",
+                "type": "Section",
+                "variant": "category-more-row",
+                "props": {
+                  "title": "精选频道",
+                  "trailingText": "全部 >",
+                  "hideWhenEmpty": true
+                },
+                "children": [
+                  {
+                    "id": "blk_clean_poster_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "desktop": 6,
+                        "tablet": 4,
+                        "mobile": 3
+                      },
+                      "gap": 12
+                    },
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "blk_clean_poster_card",
+                      "type": "MediaCard",
+                      "variant": "clean-poster",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}",
+                        "badge": "${item.badge}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "floating-capsule-dock": {
+              "id": "floating-capsule-dock",
+              "title": "悬浮胶囊工具栏",
+              "category": "filter",
+              "summary": "圆角药丸悬浮条，适合承载快捷视图切换与高亮搜索入口。",
+              "recommendedProps": "FloatingBar + ActionButton(capsule) + IconButton(capsule)",
+              "template": {
+                "id": "blk_floating_dock",
+                "type": "FloatingBar",
+                "children": [
+                  {
+                    "id": "blk_dock_home",
+                    "type": "ActionButton",
+                    "variant": "ghost",
+                    "props": {
+                      "label": "推荐",
+                      "icon": "home"
+                    },
+                    "onClick": [
+                      {
+                        "type": "toast",
+                        "message": "切换推荐"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "blk_dock_live",
+                    "type": "ActionButton",
+                    "variant": "ghost",
+                    "props": {
+                      "label": "直播",
+                      "icon": "tv"
+                    },
+                    "onClick": [
+                      {
+                        "type": "toast",
+                        "message": "切换直播"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "blk_dock_search",
+                    "type": "IconButton",
+                    "variant": "capsule",
+                    "props": {
+                      "label": "搜索",
+                      "icon": "search",
+                      "iconOnly": true
+                    },
+                    "onClick": [
+                      {
+                        "type": "toast",
+                        "message": "打开搜索"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "fallback": {
+            "id": "poster-grid",
+            "title": "海报网格",
+            "category": "poster",
+            "summary": "分栏标题 + 多列自适应海报卡片，绑定列表数组并跳转详情页。",
+            "recommendedProps": "Grid(columns: { desktop: 5, mobile: 3 }) + MediaCard(poster)",
+            "template": {
+              "id": "blk_poster_sec",
+              "type": "Section",
+              "props": {
+                "title": "推荐片单"
+              },
+              "children": [
+                {
+                  "id": "blk_poster_grid",
+                  "type": "Grid",
+                  "props": {
+                    "columns": {
+                      "desktop": 5,
+                      "tablet": 4,
+                      "mobile": 3
+                    },
+                    "gap": 14
+                  },
+                  "bind": "${state.items}",
+                  "itemTemplate": {
+                    "id": "blk_poster_card",
+                    "type": "MediaCard",
+                    "variant": "poster",
+                    "props": {
+                      "title": "${item.title}",
+                      "cover": "${item.cover}",
+                      "badge": "${item.badge}",
+                      "subtitle": "${item.subtitle}"
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "detail",
+                        "params": {
+                          "id": "${item.id}",
+                          "title": "${item.title}",
+                          "cover": "${item.cover}"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "outputContract": {
+        "type": "object",
+        "required": [
+          "id",
+          "template"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "template": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "loadShowcaseItems": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "static",
+          "value": [
+            {
+              "id": "sample_1",
+              "title": "示例作品 · 星海航线",
+              "cover": "",
+              "badge": "4K",
+              "rating": 9.4,
+              "subtitle": "科幻 · 悬疑",
+              "year": "2026"
+            },
+            {
+              "id": "sample_2",
+              "title": "示例作品 · 暮色之城",
+              "cover": "",
+              "badge": "更新至12集",
+              "rating": 9.1,
+              "subtitle": "剧情 · 推理",
+              "year": "2026"
+            },
+            {
+              "id": "sample_3",
+              "title": "示例作品 · 极光边界",
+              "cover": "",
+              "badge": "精选",
+              "rating": 8.9,
+              "subtitle": "冒险 · 纪录",
+              "year": "2025"
+            },
+            {
+              "id": "sample_4",
+              "title": "示例作品 · 风起时节",
+              "cover": "",
+              "badge": "完结",
+              "rating": 8.7,
+              "subtitle": "动画 · 治愈",
+              "year": "2025"
+            }
+          ]
+        }
+      ]
+    },
+    "submitDemoForm": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "static",
+          "value": "已提交（${form.mode || 'json'} · 超时 ${state.timeoutSec}s）"
+        }
+      ]
+    },
+    "fetchDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "static",
+          "value": {
+            "id": "sample_1",
+            "title": "示例作品 · 星海航线",
+            "cover": "",
+            "year": "2026",
+            "region": "精选演示",
+            "rating": 9.4,
+            "badge": "4K",
+            "description": "标准详情页示例：上方展示海报、片名、年份、评分与简介，下方展示多线路切换与分集矩阵。",
+            "playlists": [
+              {
+                "name": "示例线路 A",
+                "episodes": [
+                  {
+                    "name": "第 01 集",
+                    "url": ""
+                  },
+                  {
+                    "name": "第 02 集",
+                    "url": ""
+                  },
+                  {
+                    "name": "第 03 集",
+                    "url": ""
+                  },
+                  {
+                    "name": "第 04 集",
+                    "url": ""
+                  }
+                ]
+              },
+              {
+                "name": "示例线路 B",
+                "episodes": [
+                  {
+                    "name": "HD 高清版",
+                    "url": ""
+                  },
+                  {
+                    "name": "4K 原画版",
+                    "url": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "通用组件库",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "posters",
+        "activeCategory": "all",
+        "selectedTags": [
+          "search",
+          "cache"
+        ],
+        "timeoutSec": 15,
+        "concurrency": 4,
+        "progressVal": 72,
+        "lastPreset": "标准 JSON 源",
+        "categories": [
+          {
+            "label": "全部",
+            "value": "all"
+          },
+          {
+            "label": "热播剧集",
+            "value": "drama"
+          },
+          {
+            "label": "院线电影",
+            "value": "movie"
+          },
+          {
+            "label": "高分动漫",
+            "value": "anime"
+          }
+        ],
+        "filterTags": [
+          {
+            "label": "支持搜索",
+            "value": "search"
+          },
+          {
+            "label": "自动缓存",
+            "value": "cache"
+          },
+          {
+            "label": "多线路",
+            "value": "multi"
+          },
+          {
+            "label": "代理穿透",
+            "value": "proxy"
+          }
+        ],
+        "tableColumns": [
+          {
+            "key": "name",
+            "title": "组件能力"
+          },
+          {
+            "key": "platform",
+            "title": "适配端"
+          },
+          {
+            "key": "status",
+            "title": "状态"
+          }
+        ],
+        "tableRows": [
+          {
+            "name": "Form / Input / Select / Switch",
+            "platform": "全端原生",
+            "status": "已就绪"
+          },
+          {
+            "name": "ProDataTable / ChartCard",
+            "platform": "全端原生",
+            "status": "已就绪"
+          },
+          {
+            "name": "Slider / ChipGroup / Progress",
+            "platform": "全端原生",
+            "status": "v3 契约"
+          },
+          {
+            "name": "openModal (form/select/confirm)",
+            "platform": "全端原生",
+            "status": "三态支持"
+          }
+        ],
+        "chartSeries": [
+          {
+            "label": "海报/网格",
+            "value": 96
+          },
+          {
+            "label": "列表/表格",
+            "value": 88
+          },
+          {
+            "label": "表单/弹窗",
+            "value": 94
+          },
+          {
+            "label": "图表/看板",
+            "value": 84
+          },
+          {
+            "label": "筛选/标签",
+            "value": 92
+          }
+        ],
+        "items": [
+          {
+            "id": "sample_1",
+            "title": "示例作品 · 星海航线",
+            "cover": "",
+            "badge": "4K",
+            "rating": 9.4,
+            "subtitle": "科幻 · 悬疑",
+            "year": "2026"
+          },
+          {
+            "id": "sample_2",
+            "title": "示例作品 · 暮色之城",
+            "cover": "",
+            "badge": "更新至12集",
+            "rating": 9.1,
+            "subtitle": "剧情 · 推理",
+            "year": "2026"
+          },
+          {
+            "id": "sample_3",
+            "title": "示例作品 · 极光边界",
+            "cover": "",
+            "badge": "精选",
+            "rating": 8.9,
+            "subtitle": "冒险 · 纪录",
+            "year": "2025"
+          },
+          {
+            "id": "sample_4",
+            "title": "示例作品 · 风起时节",
+            "cover": "",
+            "badge": "完结",
+            "rating": 8.7,
+            "subtitle": "动画 · 治愈",
+            "year": "2025"
+          }
+        ],
+        "rows": [
+          {
+            "id": "row_1",
+            "title": "列表条目 · 资源源一",
+            "subtitle": "支持分类、搜索、详情选集四段式接入",
+            "badge": "在线"
+          },
+          {
+            "id": "row_2",
+            "title": "列表条目 · 资源源二",
+            "subtitle": "支持按角色调用网盘服务与直链解析",
+            "badge": "就绪"
+          },
+          {
+            "id": "row_3",
+            "title": "列表条目 · 资源源三",
+            "subtitle": "支持本机凭据隔离存储与自动续期",
+            "badge": "已绑定"
+          }
+        ],
+        "blocks": [
+          {
+            "id": "poster-grid",
+            "title": "海报网格",
+            "category": "poster",
+            "summary": "分栏标题 + 多列自适应海报卡片，绑定列表数组并跳转详情页。",
+            "recommendedProps": "Grid(columns: { desktop: 5, mobile: 3 }) + MediaCard(poster)",
+            "refSnippet": "{\n  \"id\": \"ref_poster_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"poster-grid\",\n    \"title\": \"海报网格\"\n  }\n}"
+          },
+          {
+            "id": "category-filter",
+            "title": "分类筛选栏",
+            "category": "filter",
+            "summary": "横向胶囊分类切换条，选中后更新 category 状态并刷新列表管道。",
+            "recommendedProps": "FilterBar(variant: pill, options: state.categories)",
+            "refSnippet": "{\n  \"id\": \"ref_category_filter\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"category-filter\",\n    \"title\": \"分类筛选栏\"\n  }\n}"
+          },
+          {
+            "id": "data-list",
+            "title": "渲染列表",
+            "category": "list",
+            "summary": "设置类或文本榜单类动态列表，通过 ListGroup(bind + itemTemplate) 驱动。",
+            "recommendedProps": "ListGroup(bind, itemTemplate: ListRow)",
+            "refSnippet": "{\n  \"id\": \"ref_data_list\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"data-list\",\n    \"title\": \"渲染列表\"\n  }\n}"
+          },
+          {
+            "id": "detail-episodes",
+            "title": "详情页与选集",
+            "category": "detail",
+            "summary": "影视简介头部 + 多线路分集矩阵，点击选集直接触发播放器起播。",
+            "recommendedProps": "DetailHeader + EpisodeMatrix(variant: pill, onClick: playMedia)",
+            "refSnippet": "{\n  \"id\": \"ref_detail_episodes\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"detail-episodes\",\n    \"title\": \"详情页与选集\"\n  }\n}"
+          },
+          {
+            "id": "submit-form",
+            "title": "提交表单",
+            "category": "form",
+            "summary": "声明式配置/搜索/认证提交表单，结合 Input、Select、Switch 与 submitForm 动作。",
+            "recommendedProps": "Form(submitLabel) + Input / Select / Switch + openModal",
+            "refSnippet": "{\n  \"id\": \"ref_submit_form\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"submit-form\",\n    \"title\": \"提交表单\"\n  }\n}"
+          },
+          {
+            "id": "search-bar",
+            "title": "搜索栏",
+            "category": "search",
+            "summary": "标准关键词搜索框，绑定 searchValue 并触发 search 管道。",
+            "recommendedProps": "SearchBar(placeholder, pipeline: search)",
+            "refSnippet": "{\n  \"id\": \"ref_search_bar\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"search-bar\",\n    \"title\": \"搜索栏\"\n  }\n}"
+          },
+          {
+            "id": "empty-state",
+            "title": "空态占位与重试",
+            "category": "feedback",
+            "summary": "无数据或加载失败时的提示文本与一键重试按钮。",
+            "recommendedProps": "Section + Text + ActionButton(fetchPipeline)",
+            "refSnippet": "{\n  \"id\": \"ref_empty_state\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"empty-state\",\n    \"title\": \"空态占位与重试\"\n  }\n}"
+          },
+          {
+            "id": "staggered-grid",
+            "title": "瀑布流网格",
+            "category": "poster",
+            "summary": "基于开源 flutter_staggered_grid_view 的错落瀑布流布局，适合图集、漫画与发现页。",
+            "recommendedProps": "Grid(variant: staggered, columns: { desktop: 5, mobile: 2 }) + MediaCard(poster)",
+            "refSnippet": "{\n  \"id\": \"ref_staggered_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"staggered-grid\",\n    \"title\": \"瀑布流网格\"\n  }\n}"
+          },
+          {
+            "id": "qr-card",
+            "title": "二维码卡片",
+            "category": "feedback",
+            "summary": "基于开源 qr_flutter / qrcode 的扫码登录与分享二维码展示区块。",
+            "recommendedProps": "Section + QrCode(data, size: 180) + Text",
+            "refSnippet": "{\n  \"id\": \"ref_qr_card\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"qr-card\",\n    \"title\": \"二维码卡片\"\n  }\n}"
+          },
+          {
+            "id": "immersive-hero",
+            "title": "沉浸式全幅大海报",
+            "category": "poster",
+            "summary": "顶出血全幅视觉背景 + 底部融色渐变 + 居中片名与胶囊指示点。",
+            "recommendedProps": "HeroBanner(variant: immersive-backdrop, bind: state.items)",
+            "refSnippet": "{\n  \"id\": \"ref_immersive_hero\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"immersive-hero\",\n    \"title\": \"沉浸式全幅大海报\"\n  }\n}"
+          },
+          {
+            "id": "clean-poster-section",
+            "title": "净版分类栏目（全部 >）",
+            "category": "poster",
+            "summary": "Section(category-more-row) + 净版 3 列/6 列海报（右上角胶囊标签，无左上角标）。",
+            "recommendedProps": "Section(variant: category-more-row, trailingText: 全部 >) + Grid + MediaCard(clean-poster)",
+            "refSnippet": "{\n  \"id\": \"ref_clean_poster_section\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"clean-poster-section\",\n    \"title\": \"净版分类栏目（全部 >）\"\n  }\n}"
+          },
+          {
+            "id": "floating-capsule-dock",
+            "title": "悬浮胶囊工具栏",
+            "category": "filter",
+            "summary": "圆角药丸悬浮条，适合承载快捷视图切换与高亮搜索入口。",
+            "recommendedProps": "FloatingBar + ActionButton(capsule) + IconButton(capsule)",
+            "refSnippet": "{\n  \"id\": \"ref_floating_capsule_dock\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"floating-capsule-dock\",\n    \"title\": \"悬浮胶囊工具栏\"\n  }\n}"
+          }
+        ],
+        "selectedRefSnippet": "{\n  \"id\": \"ref_poster_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"poster-grid\",\n    \"title\": \"海报网格\"\n  }\n}",
+        "submitStatus": "尚未提交",
+        "qrValue": "deepcloud://toolkit-ui-kit/demo"
+      },
+      "root": {
+        "id": "uikit_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "通用组件库",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "title": "UI 组件演示",
+              "items": [
+                {
+                  "label": "海报组件",
+                  "value": "posters",
+                  "icon": "home"
+                },
+                {
+                  "label": "搜索筛选",
+                  "value": "filters",
+                  "icon": "layers"
+                },
+                {
+                  "label": "列表表格",
+                  "value": "lists",
+                  "icon": "source"
+                },
+                {
+                  "label": "详情选集",
+                  "value": "detail_entry",
+                  "icon": "play"
+                },
+                {
+                  "label": "提交表单",
+                  "value": "forms",
+                  "icon": "tune"
+                },
+                {
+                  "label": "数据看板",
+                  "value": "dashboard",
+                  "icon": "chart"
+                }
+              ]
+            },
+            {
+              "title": "模板",
+              "items": [
+                {
+                  "label": "积木清单",
+                  "value": "catalog",
+                  "icon": "widgets"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "onChange": [
+          {
+            "type": "setState",
+            "patch": {
+              "activeView": "${event.value}"
+            }
+          }
+        ],
+        "children": [
+          {
+            "id": "uikit_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "uikit_view_posters",
+                "type": "Column",
+                "props": {
+                  "viewKey": "posters",
+                  "gap": 16
+                },
+                "children": [
+                  {
+                    "id": "uikit_poster_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "海报与视觉风格多变体（经典套件 vs 沉浸净版套件）",
+                      "size": "xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "uikit_sec_classic_hero",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "套件 A · 原有分栏海报 Hero（split-poster-card）"
+                    },
+                    "children": [
+                      {
+                        "id": "uikit_poster_hero",
+                        "type": "HeroBanner",
+                        "variant": "split-poster-card",
+                        "bind": "${state.items}"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_sec_immersive_hero",
+                    "type": "Section",
+                    "variant": "accent-bar",
+                    "props": {
+                      "title": "套件 B · 新增沉浸全幅 Hero（immersive-backdrop）"
+                    },
+                    "children": [
+                      {
+                        "id": "uikit_poster_hero_immersive",
+                        "type": "HeroBanner",
+                        "variant": "immersive-backdrop",
+                        "bind": "${state.items}"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_sec_classic_grid",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "经典海报网格（MediaCard: poster）",
+                      "trailingText": "4 列/2 列"
+                    },
+                    "children": [
+                      {
+                        "id": "uikit_poster_grid",
+                        "type": "Grid",
+                        "props": {
+                          "columns": {
+                            "desktop": 4,
+                            "mobile": 2
+                          },
+                          "gap": 14
+                        },
+                        "bind": "${state.items}",
+                        "itemTemplate": {
+                          "id": "uikit_poster_card",
+                          "type": "MediaCard",
+                          "variant": "poster",
+                          "props": {
+                            "title": "${item.title}",
+                            "cover": "${item.cover}",
+                            "badge": "${item.badge}",
+                            "subtitle": "${item.subtitle}"
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_sec_clean_grid",
+                    "type": "Section",
+                    "variant": "category-more-row",
+                    "props": {
+                      "title": "新版净版分类栏目（Section: category-more-row + MediaCard: clean-poster）",
+                      "trailingText": "全部 >"
+                    },
+                    "onClick": [
+                      {
+                        "type": "toast",
+                        "message": "点击了栏目「全部 >」入口"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "uikit_clean_poster_grid",
+                        "type": "Grid",
+                        "props": {
+                          "columns": {
+                            "desktop": 6,
+                            "tablet": 4,
+                            "mobile": 3
+                          },
+                          "gap": 12
+                        },
+                        "bind": "${state.items}",
+                        "itemTemplate": {
+                          "id": "uikit_clean_poster_card",
+                          "type": "MediaCard",
+                          "variant": "clean-poster",
+                          "props": {
+                            "title": "${item.title}",
+                            "cover": "${item.cover}",
+                            "badge": "${item.badge}"
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_sec_landscape_rail",
+                    "type": "Section",
+                    "variant": "capsule-pill",
+                    "props": {
+                      "title": "横版剧照轨道（MediaCard: landscape + Rail）"
+                    },
+                    "children": [
+                      {
+                        "id": "uikit_landscape_rail",
+                        "type": "Rail",
+                        "props": {
+                          "cardWidth": 196,
+                          "ratio": "16:9",
+                          "gap": 12
+                        },
+                        "bind": "${state.items}",
+                        "itemTemplate": {
+                          "id": "uikit_landscape_card",
+                          "type": "MediaCard",
+                          "variant": "landscape",
+                          "props": {
+                            "title": "${item.title}",
+                            "cover": "${item.cover}",
+                            "badge": "${item.badge}"
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_filters",
+                "type": "Column",
+                "props": {
+                  "viewKey": "filters",
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "uikit_filter_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "搜索与多维筛选（SearchBar + FilterBar + ChipGroup）",
+                      "size": "xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "uikit_search_demo",
+                    "type": "SearchBar",
+                    "props": {
+                      "placeholder": "输入关键词演示搜索触发...",
+                      "showHistory": false
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "toast",
+                        "message": "触发搜索: ${event.keyword}"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_filter_bar",
+                    "type": "FilterBar",
+                    "variant": "pill",
+                    "props": {
+                      "options": "${state.categories}",
+                      "value": "${state.activeCategory}"
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "activeCategory": "${event.value}"
+                        }
+                      },
+                      {
+                        "type": "toast",
+                        "message": "切换分类: ${event.label}"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_floating_dock_sec",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "props": {
+                      "title": "悬浮胶囊底栏与快捷操作条（FloatingBar）"
+                    },
+                    "children": [
+                      {
+                        "id": "uikit_floating_dock_demo",
+                        "type": "FloatingBar",
+                        "children": [
+                          {
+                            "id": "uikit_dock_live",
+                            "type": "ActionButton",
+                            "variant": "ghost",
+                            "props": {
+                              "label": "直播",
+                              "icon": "tv"
+                            },
+                            "onClick": [
+                              {
+                                "type": "toast",
+                                "message": "切换直播视图"
+                              }
+                            ]
+                          },
+                          {
+                            "id": "uikit_dock_rec",
+                            "type": "ActionButton",
+                            "variant": "ghost",
+                            "props": {
+                              "label": "记录",
+                              "icon": "bookmark"
+                            },
+                            "onClick": [
+                              {
+                                "type": "toast",
+                                "message": "切换追更记录"
+                              }
+                            ]
+                          },
+                          {
+                            "id": "uikit_dock_hist",
+                            "type": "ActionButton",
+                            "variant": "ghost",
+                            "props": {
+                              "label": "历史",
+                              "icon": "history"
+                            },
+                            "onClick": [
+                              {
+                                "type": "toast",
+                                "message": "切换观看历史"
+                              }
+                            ]
+                          },
+                          {
+                            "id": "uikit_dock_set",
+                            "type": "ActionButton",
+                            "variant": "ghost",
+                            "props": {
+                              "label": "设置",
+                              "icon": "tune"
+                            },
+                            "onClick": [
+                              {
+                                "type": "toast",
+                                "message": "打开设置"
+                              }
+                            ]
+                          },
+                          {
+                            "id": "uikit_dock_search",
+                            "type": "IconButton",
+                            "variant": "capsule",
+                            "props": {
+                              "label": "搜索",
+                              "icon": "search",
+                              "iconOnly": true
+                            },
+                            "onClick": [
+                              {
+                                "type": "toast",
+                                "message": "打开搜索"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_chip_multi",
+                    "type": "ChipGroup",
+                    "props": {
+                      "options": "${state.filterTags}",
+                      "value": "${state.selectedTags}",
+                      "multiple": true
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "selectedTags": "${event.value}"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_filter_kv",
+                    "type": "KeyValue",
+                    "props": {
+                      "layout": "row",
+                      "items": [
+                        {
+                          "label": "当前主分类",
+                          "value": "${state.activeCategory}",
+                          "tone": "accent"
+                        },
+                        {
+                          "label": "已选特性",
+                          "value": "${state.selectedTags}",
+                          "copyable": true
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_lists",
+                "type": "Column",
+                "props": {
+                  "viewKey": "lists",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "uikit_list_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "列表与数据表组件（ListGroup + DataList + ProDataTable）",
+                      "size": "xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "uikit_list_group",
+                    "type": "ListGroup",
+                    "bind": "${state.rows}",
+                    "itemTemplate": {
+                      "id": "uikit_list_row",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "layers",
+                        "iconColor": "blue",
+                        "title": "${item.title}",
+                        "subtitle": "${item.subtitle}",
+                        "trailing": "${item.badge}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "toast",
+                          "message": "点击列表项: ${item.title}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "uikit_pro_table",
+                    "type": "ProDataTable",
+                    "bind": "${state.tableRows}",
+                    "props": {
+                      "columns": "${state.tableColumns}",
+                      "emptyText": "暂无能力清单"
+                    }
+                  },
+                  {
+                    "id": "uikit_data_list",
+                    "type": "DataList",
+                    "variant": "compact",
+                    "bind": "${state.items}",
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "detail",
+                        "params": {
+                          "id": "${item.id}",
+                          "title": "${item.title}"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_detail_entry",
+                "type": "Column",
+                "props": {
+                  "viewKey": "detail_entry",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "uikit_detail_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "详情页与选集矩阵（DetailHeader + EpisodeMatrix）",
+                      "size": "xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "uikit_detail_desc",
+                    "type": "Text",
+                    "props": {
+                      "text": "标准详情页包含封面、评分简介、快捷操作与多线路分集选集矩阵，点击下方按钮预览完整详情页面：",
+                      "size": "base"
+                    }
+                  },
+                  {
+                    "id": "uikit_btn_open_detail",
+                    "type": "ActionButton",
+                    "variant": "primary",
+                    "props": {
+                      "label": "打开详情页示例",
+                      "icon": "play"
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "detail",
+                        "params": {
+                          "id": "sample_1",
+                          "title": "示例作品 · 星海航线"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_forms",
+                "type": "Column",
+                "props": {
+                  "viewKey": "forms",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "uikit_form_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "全能提交表单与三态弹窗（Form + Slider + openModal）",
+                      "size": "xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "uikit_form_status_kv",
+                    "type": "KeyValue",
+                    "props": {
+                      "layout": "row",
+                      "items": [
+                        {
+                          "label": "提交状态",
+                          "value": "${state.submitStatus}",
+                          "tone": "accent"
+                        },
+                        {
+                          "label": "预设模板",
+                          "value": "${state.lastPreset}"
+                        },
+                        {
+                          "label": "超时阈值",
+                          "value": "${state.timeoutSec}s"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "uikit_inline_form",
+                    "type": "Form",
+                    "props": {
+                      "title": "规则与接口参数配置",
+                      "subtitle": "支持单行/多行输入、下拉选择、布尔开关、滑动调参与提交回显",
+                      "submitLabel": "提交参数配置"
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "submitForm",
+                        "pipeline": "submitDemoForm",
+                        "assignTo": "state.submitStatus"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已提交：${form.title || '未命名配置'}"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "uikit_form_name",
+                        "type": "Input",
+                        "props": {
+                          "field": "title",
+                          "label": "规则名称",
+                          "placeholder": "例如：示例影视聚合源"
+                        }
+                      },
+                      {
+                        "id": "uikit_form_url",
+                        "type": "Input",
+                        "props": {
+                          "field": "endpoint",
+                          "label": "接口地址",
+                          "placeholder": "https://api.example/v1/list"
+                        }
+                      },
+                      {
+                        "id": "uikit_form_engine",
+                        "type": "Select",
+                        "props": {
+                          "field": "mode",
+                          "label": "解析引擎模式",
+                          "defaultValue": "json",
+                          "options": [
+                            {
+                              "label": "JSON API 直连解析",
+                              "value": "json"
+                            },
+                            {
+                              "label": "HTML CSS 选择器",
+                              "value": "html"
+                            },
+                            {
+                              "label": "正则 + 脚本混合提取",
+                              "value": "hybrid"
+                            },
+                            {
+                              "label": "GraphQL 结构化查询",
+                              "value": "graphql"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "uikit_form_note",
+                        "type": "Input",
+                        "props": {
+                          "field": "note",
+                          "label": "请求头或备注说明",
+                          "placeholder": "支持多行输入，如 User-Agent 约定",
+                          "multiline": true,
+                          "minLines": 2,
+                          "maxLines": 4
+                        }
+                      },
+                      {
+                        "id": "uikit_form_flag",
+                        "type": "Switch",
+                        "props": {
+                          "field": "enabled",
+                          "label": "开启智能本地缓存",
+                          "description": "启用后自动缓存列表与详情结果以加速二次打开",
+                          "defaultValue": true
+                        }
+                      },
+                      {
+                        "id": "uikit_form_https",
+                        "type": "Switch",
+                        "props": {
+                          "field": "strictHttps",
+                          "label": "仅允许 HTTPS 安全请求",
+                          "description": "拦截非加密明文回调地址",
+                          "defaultValue": false
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_form_timeout_slider",
+                    "type": "Slider",
+                    "props": {
+                      "value": "${state.timeoutSec}",
+                      "min": 5,
+                      "max": 60,
+                      "step": 5,
+                      "label": "网络请求超时秒数",
+                      "showValue": true
+                    },
+                    "onChangeEnd": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "timeoutSec": "${event.value}"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_modal_actions_row",
+                    "type": "Row",
+                    "props": {
+                      "gap": 8,
+                      "wrap": true
+                    },
+                    "children": [
+                      {
+                        "id": "uikit_btn_modal_form",
+                        "type": "ActionButton",
+                        "variant": "primary",
+                        "props": {
+                          "label": "多控件弹窗",
+                          "icon": "tune"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "title": "弹窗表单示例",
+                            "message": "弹窗表单现已原生支持文本、密码、下拉与开关控件：",
+                            "submitLabel": "保存配置",
+                            "fields": [
+                              {
+                                "field": "key",
+                                "label": "规则名称",
+                                "placeholder": "输入标识名"
+                              },
+                              {
+                                "field": "protocol",
+                                "type": "select",
+                                "label": "传输协议",
+                                "defaultValue": "https",
+                                "options": [
+                                  {
+                                    "label": "HTTPS TLS 1.3",
+                                    "value": "https"
+                                  },
+                                  {
+                                    "label": "HTTP/2 多路复用",
+                                    "value": "h2"
+                                  }
+                                ]
+                              },
+                              {
+                                "field": "autoRetry",
+                                "type": "switch",
+                                "label": "失败自动重试",
+                                "placeholder": "超时后自动切换备线",
+                                "defaultValue": true
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "submitStatus": "弹窗已保存: ${form.key || '默认项'} (${form.protocol})"
+                                }
+                              },
+                              {
+                                "type": "toast",
+                                "message": "弹窗已提交: ${form.key || '默认项'}"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "uikit_btn_modal_select",
+                        "type": "ActionButton",
+                        "variant": "outline",
+                        "props": {
+                          "label": "模板快选",
+                          "icon": "layers"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "mode": "select",
+                            "title": "快速套用配置模板",
+                            "options": [
+                              {
+                                "label": "标准 JSON 源",
+                                "subtitle": "适合结构化 API 接口",
+                                "badge": "推荐",
+                                "value": "标准 JSON 源"
+                              },
+                              {
+                                "label": "HTML 列表抽取",
+                                "subtitle": "适合静态网页解析",
+                                "badge": "兼容",
+                                "value": "HTML 列表抽取"
+                              },
+                              {
+                                "label": "异步瀑布流看板",
+                                "subtitle": "适合社区图集或榜单",
+                                "badge": "v3",
+                                "value": "异步瀑布流看板"
+                              }
+                            ],
+                            "onSelect": [
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "lastPreset": "${event.label}"
+                                }
+                              },
+                              {
+                                "type": "toast",
+                                "message": "已切换模板：${event.label}"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "uikit_btn_modal_confirm",
+                        "type": "ActionButton",
+                        "variant": "outline",
+                        "props": {
+                          "label": "确认弹窗",
+                          "icon": "refresh"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "mode": "confirm",
+                            "title": "重置演示状态",
+                            "message": "确认将提交状态恢复为初始未提交状态吗？",
+                            "submitLabel": "确认重置",
+                            "onConfirm": [
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "submitStatus": "已重置",
+                                  "timeoutSec": 15,
+                                  "lastPreset": "标准 JSON 源"
+                                }
+                              },
+                              {
+                                "type": "toast",
+                                "message": "演示状态已重置"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_dashboard",
+                "type": "Column",
+                "props": {
+                  "viewKey": "dashboard",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "uikit_dash_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "数据看板与可视化组件（ChartCard + Progress + Slider + QrCode）",
+                      "size": "xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "uikit_dash_kv",
+                    "type": "KeyValue",
+                    "props": {
+                      "layout": "row",
+                      "items": [
+                        {
+                          "label": "内置积木数",
+                          "value": "9 套标准积木",
+                          "tone": "accent"
+                        },
+                        {
+                          "label": "并发限制",
+                          "value": "${state.concurrency} 线程"
+                        },
+                        {
+                          "label": "完成进度",
+                          "value": "${state.progressVal}%",
+                          "copyable": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "uikit_dash_progress_line",
+                    "type": "Progress",
+                    "props": {
+                      "value": "${state.progressVal}",
+                      "max": 100,
+                      "mode": "linear",
+                      "label": "组件覆盖度与自检完成率"
+                    }
+                  },
+                  {
+                    "id": "uikit_dash_progress_ring",
+                    "type": "Progress",
+                    "props": {
+                      "value": "${state.progressVal}",
+                      "max": 100,
+                      "mode": "ring",
+                      "label": "v3 沙箱合规指数"
+                    }
+                  },
+                  {
+                    "id": "uikit_dash_slider",
+                    "type": "Slider",
+                    "props": {
+                      "value": "${state.concurrency}",
+                      "min": 1,
+                      "max": 16,
+                      "step": 1,
+                      "label": "调节任务并发线程",
+                      "showValue": true
+                    },
+                    "onChangeEnd": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "concurrency": "${event.value}"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_dash_chart",
+                    "type": "ChartCard",
+                    "bind": "${state.chartSeries}",
+                    "props": {
+                      "title": "全端组件分类完备度统计"
+                    }
+                  },
+                  {
+                    "id": "uikit_dash_qr",
+                    "type": "QrCode",
+                    "props": {
+                      "data": "${state.qrValue}",
+                      "size": 150
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_catalog",
+                "type": "Column",
+                "props": {
+                  "viewKey": "catalog",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "uikit_cat_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "已开放标准组件积木（点击条目查看 BlockRef 引用代码）",
+                      "size": "xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "uikit_cat_list",
+                    "type": "ListGroup",
+                    "bind": "${state.blocks}",
+                    "itemTemplate": {
+                      "id": "uikit_cat_row",
+                      "type": "ListRow",
+                      "props": {
+                        "icon": "widgets",
+                        "iconColor": "indigo",
+                        "title": "${item.title}",
+                        "subtitle": "${item.summary}",
+                        "trailing": "${item.id}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "setState",
+                          "patch": {
+                            "selectedRefSnippet": "${item.refSnippet}"
+                          }
+                        },
+                        {
+                          "type": "toast",
+                          "message": "已生成 ${item.title} 的 BlockRef 引用代码"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "uikit_cat_ref_preview",
+                    "type": "RichText",
+                    "props": {
+                      "title": "可直接引用的 BlockRef 片段（支持一键复制）",
+                      "text": "${state.selectedRefSnippet}"
+                    }
+                  },
+                  {
+                    "id": "uikit_cat_cap_guide",
+                    "type": "RichText",
+                    "props": {
+                      "title": "能力注入与引用写法",
+                      "text": "1) 能力注入（服务提供方）：在顶层声明 roles + contributes.providers + exports.pipelines。\n2) 能力引用（管道调用方）：steps 中使用 op: callRole（按角色自动调度）或 op: callProvider（指定 provider 与 pipeline）。\n3) 组件引用（页面视图）：在 pages.*.root 使用 type: BlockRef，props.block 填积木 ID（如 poster-grid），bind 绑定列表状态。"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "detail": {
+      "title": "详情页示例",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "state": {
+        "detail": {
+          "id": "sample_1",
+          "title": "示例作品 · 星海航线",
+          "cover": "",
+          "year": "2026",
+          "region": "精选演示",
+          "rating": 9.4,
+          "badge": "4K",
+          "description": "标准详情页示例：上方展示海报、片名、年份、评分与简介，下方展示多线路切换与分集矩阵。",
+          "playlists": [
+            {
+              "name": "示例线路 A",
+              "episodes": [
+                {
+                  "name": "第 01 集",
+                  "url": ""
+                },
+                {
+                  "name": "第 02 集",
+                  "url": ""
+                },
+                {
+                  "name": "第 03 集",
+                  "url": ""
+                },
+                {
+                  "name": "第 04 集",
+                  "url": ""
+                }
+              ]
+            },
+            {
+              "name": "示例线路 B",
+              "episodes": [
+                {
+                  "name": "HD 高清版",
+                  "url": ""
+                },
+                {
+                  "name": "4K 原画版",
+                  "url": ""
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchDetail",
+          "assignTo": "state.detail"
+        }
+      ],
+      "root": {
+        "id": "uikit_detail_root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "uikit_detail_header",
+            "type": "DetailHeader",
+            "props": {
+              "title": "${state.detail.title}",
+              "cover": "${state.detail.cover}",
+              "description": "${state.detail.description}",
+              "year": "${state.detail.year}",
+              "region": "${state.detail.region}",
+              "rating": "${state.detail.rating}"
+            }
+          },
+          {
+            "id": "uikit_detail_actions",
+            "type": "Row",
+            "props": {
+              "gap": 10
+            },
+            "children": [
+              {
+                "id": "uikit_btn_fav",
+                "type": "ActionButton",
+                "variant": "capsule",
+                "props": {
+                  "label": "收藏示例",
+                  "icon": "favorite"
+                },
+                "onClick": [
+                  {
+                    "type": "toast",
+                    "message": "已触发收藏示例"
+                  }
+                ]
+              },
+              {
+                "id": "uikit_btn_track",
+                "type": "ActionButton",
+                "variant": "capsule",
+                "props": {
+                  "label": "追更示例",
+                  "icon": "bookmark"
+                },
+                "onClick": [
+                  {
+                    "type": "toast",
+                    "message": "已触发追更示例"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "uikit_detail_matrix",
+            "type": "EpisodeMatrix",
+            "variant": "pill",
+            "bind": "${state.detail.playlists}",
+            "onClick": [
+              {
+                "type": "toast",
+                "message": "点击选集: ${item.name}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

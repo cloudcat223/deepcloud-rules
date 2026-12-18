@@ -1,0 +1,20 @@
+{
+  "id": "toolkit-bootstrap-hub",
+  "name": "初始化数据中心",
+  "title": "初始化数据中心",
+  "category": "capability",
+  "engine": "deep-dsl-v1",
+  "version": 1,
+  "author": "DeepCloud Community",
+  "description": "五域初始化数据与运行环境引导能力底座，支持按需勾选 TVBox / CatVod / 海阔口令 / Python 爬虫 / 运行环境依赖，后台断点续传并支持随时卸载。",
+  "tags": [
+    "能力底座",
+    "初始化向导",
+    "断点续传",
+    "DeepDSL"
+  ],
+  "updatedAt": "2026-12-18",
+  "recommendTier": "core",
+  "sortOrder": 15,
+  "capabilityBase": true
+}

@@ -5,6 +5,27 @@
   "app": {
     "id": "toolkit-widget-hub",
     "name": "扩展组件与页面",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "扩展组件与页面指引",
+      "summary": "管理自己导入的脚本组件和自定义页面，并在运行前检查来源与权限。",
+      "steps": [
+        {
+          "title": "查看已安装扩展",
+          "description": "进入扩展列表查看组件与页面状态，并确认目标扩展来自可信来源。",
+          "checklist": ["阅读扩展声明的功能与权限"]
+        },
+        {
+          "title": "导入并配置",
+          "description": "按页面提供的本地导入流程添加扩展，检查配置和所需权限后再运行。"
+        },
+        {
+          "title": "查看运行结果",
+          "description": "验证返回的媒体条目或自定义页面；发生异常时停用扩展并检查其声明。",
+          "actionId": "open-capability"
+        }
+      ]
+    },
     "version": 3,
     "entryPage": "home",
     "description": "提供第三方脚本组件运行和自定义页面展示能力"

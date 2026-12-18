@@ -36,7 +36,7 @@
       "code": "var list = Array.isArray(input) ? input : []; var out = []; for (var i = 0; i < list.length; i++) { var s = list[i]; if (!s || typeof s !== 'object') continue; var k = String(s.kind || '').toLowerCase(); var sid = String(s.id || '').toLowerCase(); var url = String(s.url || '').trim(); if (k === 'tvbox_env_deps' || k === 'tvbox_repo_bookmarks' || k === 'tvbox_parses' || sid === 'tvbox_env_deps' || sid === 'tvbox_multi_repos' || sid.indexOf('tvbox_parses_') === 0) continue; if (url === 'csp_PanConfigGuard' || url === 'csp_MyPanGuard' || url === 'csp_PushGuard') continue; out.push(s); } return out;"
     },
     "collapseTvboxSubscriptions": {
-      "code": "var list = Array.isArray(input) ? input : []; var out = []; var buckets = {}; var order = []; for (var i = 0; i < list.length; i++) { var s = list[i]; if (!s || typeof s !== 'object') continue; var k = String(s.kind || '').toLowerCase(); var sid = String(s.id || '').toLowerCase(); var bdg = String(s.badge || ''); if (k === 'tvbox_env_deps' || k === 'tvbox_repo_bookmarks' || k === 'tvbox_parses' || sid === 'tvbox_env_deps' || sid === 'tvbox_multi_repos' || sid.indexOf('tvbox_parses_') === 0) continue; var isLive = k === 'live_playlist' || sid.indexOf('live_playlist_') === 0 || String(s.capabilityTag || '').toLowerCase() === 'live' || bdg === '直播'; if (isLive) { var liveId = String(s.id || s.value || ''); if (!liveId) continue; var metric = String(s.metricRight || ''); var count = Number(s.channelCount); var matchedCount = metric.match(/(\\d+)\\s*频道/); if ((!Number.isFinite(count) || count <= 0) && matchedCount) count = Number(matchedCount[1]); var known = Number.isFinite(count) && count > 0; var liveStatus = String(s.liveLoadStatus || s.lastLoadStatus || ''); var status = s.active === true ? '当前使用' : (liveStatus === 'failed' ? '最近加载失败' : (liveStatus === 'empty' ? '未解析到频道' : (known ? '频道列表已就绪' : '频道待加载'))); var liveTitle = String(s.title || s.label || s.name || '未命名直播源'); out.push({ id: liveId, value: liveId, kind: 'live_playlist', targetView: 'live', title: liveTitle, label: liveTitle, group: '直播频道', subGroup: String(s.subGroup || s.group || '直播频道'), badge: '直播源', statusText: status, active: s.active === true, url: String(s.url || s.baseUrl || ''), metricLeft: known ? (String(count) + ' 个频道') : '频道待加载', metricRight: '点击选台', lastLoadAtMs: Number(s.lastLoadAtMs || 0) }); continue; } var isTvbox = k.indexOf('tvbox_') === 0 || sid.indexOf('tvbox_') === 0 || bdg.indexOf('TVBox') === 0; if (isTvbox) { var g = String(s.subGroup || s.group || 'TVBox 订阅').trim() || 'TVBox 订阅'; if (g === 'TVBox / 爬虫' || g === '直播频道') g = 'TVBox 订阅'; if (!buckets[g]) { buckets[g] = { group: g, vodCount: 0, firstId: '', firstUrl: '', activeId: '', anyActive: false }; order.push(g); } var b = buckets[g]; if (!b.firstId) { b.firstId = String(s.id || ''); b.firstUrl = String(s.url || ''); } b.vodCount++; if (s.active === true) { b.anyActive = true; b.activeId = String(s.id || ''); } } else { var ordinary = {}; for (var key in s) if (Object.prototype.hasOwnProperty.call(s, key)) ordinary[key] = s[key]; ordinary.targetView = 'vod'; out.push(ordinary); } } for (var j = 0; j < order.length; j++) { var b = buckets[order[j]]; out.push({ id: b.activeId || b.firstId, value: b.activeId || b.firstId, title: b.group, label: b.group, group: 'TVBox 订阅', badge: 'TVBOX 订阅', statusText: b.anyActive ? ('当前使用 · ' + b.vodCount + ' 源') : ('共 ' + b.vodCount + ' 个站点'), active: b.anyActive, url: b.firstUrl, metricLeft: b.vodCount + ' 影视', metricRight: '首页右上角切源', targetView: 'vod' }); } return out;"
+      "code": "var list = Array.isArray(input) ? input : []; var out = []; var buckets = {}; var order = []; for (var i = 0; i < list.length; i++) { var s = list[i]; if (!s || typeof s !== 'object') continue; var k = String(s.kind || '').toLowerCase(); var sid = String(s.id || '').toLowerCase(); var bdg = String(s.badge || ''); if (k === 'tvbox_env_deps' || k === 'tvbox_repo_bookmarks' || k === 'tvbox_parses' || sid === 'tvbox_env_deps' || sid === 'tvbox_multi_repos' || sid.indexOf('tvbox_parses_') === 0) continue; var isLive = k === 'live_playlist' || sid.indexOf('live_playlist_') === 0 || String(s.capabilityTag || '').toLowerCase() === 'live' || bdg === '直播'; if (isLive) { var liveId = String(s.id || s.value || ''); if (!liveId) continue; var metric = String(s.metricRight || ''); var count = Number(s.channelCount); var matchedCount = metric.match(/(\\d+)\\s*频道/); if ((!Number.isFinite(count) || count <= 0) && matchedCount) count = Number(matchedCount[1]); var known = Number.isFinite(count) && count > 0; var liveStatus = String(s.liveLoadStatus || s.lastLoadStatus || ''); var status = s.active === true ? '当前使用' : (liveStatus === 'failed' ? '最近加载失败' : (liveStatus === 'empty' ? '未解析到频道' : (known ? '频道列表已就绪' : '频道待加载'))); var liveTitle = String(s.title || s.label || s.name || '未命名直播源'); out.push({ id: liveId, value: liveId, kind: 'live_playlist', targetView: 'live', title: liveTitle, label: liveTitle, group: '直播频道', subGroup: String(s.subGroup || s.group || '直播频道'), badge: '直播源', statusText: status, active: s.active === true, url: String(s.url || s.baseUrl || ''), metricLeft: known ? (String(count) + ' 个频道') : '频道待加载', metricRight: '点击选台', lastLoadAtMs: Number(s.lastLoadAtMs || 0) }); continue; } var isStandalonePy = (k === 'tvbox_py' || bdg === 'TVBox/Py') && !String(s.packId || '').trim() && (!String(s.subGroup || '').trim() || String(s.subGroup || '') === '本地 Python 源'); if (isStandalonePy) { var singlePy = {}; for (var pk in s) if (Object.prototype.hasOwnProperty.call(s, pk)) singlePy[pk] = s[pk]; singlePy.targetView = 'vod'; out.push(singlePy); continue; } var isTvbox = k.indexOf('tvbox_') === 0 || sid.indexOf('tvbox_') === 0 || bdg.indexOf('TVBox') === 0; if (isTvbox) { var g = String(s.subGroup || s.group || 'TVBox 订阅').trim() || 'TVBox 订阅'; if (g === 'TVBox / 爬虫' || g === '直播频道') g = 'TVBox 订阅'; if (!buckets[g]) { buckets[g] = { group: g, vodCount: 0, firstId: '', firstUrl: '', activeId: '', anyActive: false }; order.push(g); } var b = buckets[g]; if (!b.firstId) { b.firstId = String(s.id || ''); b.firstUrl = String(s.url || ''); } b.vodCount++; if (s.active === true) { b.anyActive = true; b.activeId = String(s.id || ''); } } else { var ordinary = {}; for (var key in s) if (Object.prototype.hasOwnProperty.call(s, key)) ordinary[key] = s[key]; ordinary.targetView = 'vod'; out.push(ordinary); } } for (var j = 0; j < order.length; j++) { var b = buckets[order[j]]; out.push({ id: b.activeId || b.firstId, value: b.activeId || b.firstId, title: b.group, label: b.group, group: 'TVBox 订阅', badge: 'TVBOX 订阅', statusText: b.anyActive ? ('当前使用 · ' + b.vodCount + ' 源') : ('共 ' + b.vodCount + ' 个站点'), active: b.anyActive, url: b.firstUrl, metricLeft: b.vodCount + ' 影视', metricRight: '首页右上角切源', targetView: 'vod' }); } return out;"
     },
     "filterLiveSources": {
       "code": "var rows=Array.isArray(input)?input:[]; var out=[]; rows.forEach(function(row){if(!row||typeof row!=='object')return; var kind=String(row.kind||row.type||row.sourceType||'').toLowerCase(); var id=String(row.id||row.sourceId||row.value||'').trim(); var badge=String(row.badge||''); var capability=String(row.capabilityTag||'').toLowerCase(); var live=kind==='live_playlist'||kind==='live'||id.toLowerCase().indexOf('live_playlist_')===0||capability==='live'||badge==='直播'||badge.indexOf('直播')===0; if(!live||!id)return; var title=String(row.title||row.label||row.name||'未命名直播源'); out.push(Object.assign({},row,{id:id,value:id,title:title,label:title,kind:'live_playlist',group:String(row.group||'直播频道'),subGroup:String(row.subGroup||row.group||'直播频道')}));}); return out;"
@@ -1011,31 +1011,6 @@
             },
             {
               "type": "fetchPipeline",
-              "pipeline": "loadFavorites",
-              "assignTo": "state.favorites"
-            },
-            {
-              "type": "fetchPipeline",
-              "pipeline": "loadTracking",
-              "assignTo": "state.tracking"
-            },
-            {
-              "type": "fetchPipeline",
-              "pipeline": "loadHistory",
-              "assignTo": "state.history"
-            },
-            {
-              "type": "fetchPipeline",
-              "pipeline": "loadNetdiskAccounts",
-              "assignTo": "state.netdiskAccounts"
-            },
-            {
-              "type": "fetchPipeline",
-              "pipeline": "loadCapabilityProviders",
-              "assignTo": "state.capabilityProviders"
-            },
-            {
-              "type": "fetchPipeline",
               "pipeline": "loadLiveSources",
               "assignTo": "state.liveSources"
             },
@@ -1088,6 +1063,16 @@
               "type": "fetchPipeline",
               "pipeline": "fetchHome",
               "assignTo": "state.items"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadTmdbTrending",
+              "assignTo": "state.tmdbTrending"
+            },
+            {
+              "type": "fetchPipeline",
+              "pipeline": "loadCapabilityStatus",
+              "assignTo": "state.capabilityStatus"
             }
           ]
         },
@@ -1097,29 +1082,9 @@
           "assignTo": "state.homeCategoryPills"
         },
         {
-          "type": "parallel",
-          "actions": [
-            {
-              "type": "fetchPipeline",
-              "pipeline": "fetchHomeSections",
-              "assignTo": "state.categorySections"
-            },
-            {
-              "type": "fetchPipeline",
-              "pipeline": "loadTmdbTrending",
-              "assignTo": "state.tmdbTrending"
-            },
-            {
-              "type": "fetchPipeline",
-              "pipeline": "loadNetdiskRows",
-              "assignTo": "state.netdiskRows"
-            },
-            {
-              "type": "fetchPipeline",
-              "pipeline": "loadCapabilityStatus",
-              "assignTo": "state.capabilityStatus"
-            }
-          ]
+          "type": "fetchPipeline",
+          "pipeline": "fetchHomeSections",
+          "assignTo": "state.categorySections"
         }
       ],
       "root": {
@@ -1185,62 +1150,122 @@
             }
           },
           {
-            "type": "fetchPipeline",
-            "pipeline": "loadFavorites",
-            "assignTo": "state.favorites"
+            "type": "parallel",
+            "when": {
+              "value": "${event.value}",
+              "eq": "sources"
+            },
+            "actions": [
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadSources",
+                "assignTo": "state.sources"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadSourceCards",
+                "assignTo": "state.sourceCards"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadLiveSources",
+                "assignTo": "state.liveSources"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadLiveState",
+                "assignTo": "state.liveState"
+              }
+            ]
           },
           {
-            "type": "fetchPipeline",
-            "pipeline": "loadTracking",
-            "assignTo": "state.tracking"
+            "type": "parallel",
+            "when": {
+              "value": "${event.value}",
+              "eq": "mine"
+            },
+            "actions": [
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadFavorites",
+                "assignTo": "state.favorites"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadTracking",
+                "assignTo": "state.tracking"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadHistory",
+                "assignTo": "state.history"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadNetdiskAccounts",
+                "assignTo": "state.netdiskAccounts"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadNetdiskRows",
+                "assignTo": "state.netdiskRows"
+              }
+            ]
           },
           {
-            "type": "fetchPipeline",
-            "pipeline": "loadHistory",
-            "assignTo": "state.history"
+            "type": "parallel",
+            "when": {
+              "value": "${event.value}",
+              "eq": "settings"
+            },
+            "actions": [
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadCapabilityStatus",
+                "assignTo": "state.capabilityStatus"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadNetdiskAccounts",
+                "assignTo": "state.netdiskAccounts"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadCapabilityProviders",
+                "assignTo": "state.capabilityProviders"
+              }
+            ]
           },
           {
-            "type": "fetchPipeline",
-            "pipeline": "loadSources",
-            "assignTo": "state.sources"
-          },
-          {
-            "type": "fetchPipeline",
-            "pipeline": "loadSourceCards",
-            "assignTo": "state.sourceCards"
-          },
-          {
-            "type": "fetchPipeline",
-            "pipeline": "loadCapabilityStatus",
-            "assignTo": "state.capabilityStatus"
-          },
-          {
-            "type": "fetchPipeline",
-            "pipeline": "loadNetdiskAccounts",
-            "assignTo": "state.netdiskAccounts"
-          },
-          {
-            "type": "fetchPipeline",
-            "pipeline": "loadNetdiskRows",
-            "assignTo": "state.netdiskRows"
-          },
-          {
-            "type": "fetchPipeline",
-            "pipeline": "loadCapabilityProviders",
-            "assignTo": "state.capabilityProviders"
-          },
-          {
-            "type": "fetchPipeline",
-            "pipeline": "loadLiveSources",
-            "assignTo": "state.liveSources"
-          },
-          {
-            "type": "fetchPipeline",
-            "pipeline": "loadLiveState",
-            "assignTo": "state.liveState"
+            "type": "parallel",
+            "when": {
+              "value": "${event.value}",
+              "eq": "home"
+            },
+            "actions": [
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadSources",
+                "assignTo": "state.sources"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadLiveSources",
+                "assignTo": "state.liveSources"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadLiveState",
+                "assignTo": "state.liveState"
+              }
+            ]
           },
           {
             "type": "runFunction",
+            "when": {
+              "value": "${event.value}",
+              "eq": "home"
+            },
             "fn": "mergeHomeSourceOptions",
             "assignTo": "state.homeSourceOptions"
           }
@@ -1508,6 +1533,10 @@
                                 "id": "home_recommend_sec",
                                 "type": "Section",
                                 "variant": "category-more-row",
+                                "visibleWhen": {
+                                  "value": "${state.categorySections}",
+                                  "notEmpty": true
+                                },
                                 "props": {
                                   "title": "推荐",
                                   "trailingText": "全部 >",
@@ -1542,6 +1571,77 @@
                                     "bind": "${state.items}",
                                     "itemTemplate": {
                                       "id": "home_recommend_card",
+                                      "type": "MediaCard",
+                                      "variant": "clean-poster",
+                                      "onClick": [
+                                        {
+                                          "type": "navigate",
+                                          "page": "detail",
+                                          "params": {
+                                            "id": "${item.id}",
+                                            "title": "${item.title}",
+                                            "cover": "${item.cover}",
+                                            "badge": "${item.badge}",
+                                            "subtitle": "${item.subtitle}",
+                                            "description": "${item.description}",
+                                            "year": "${item.year}",
+                                            "region": "${item.region}",
+                                            "rating": "${item.rating}",
+                                            "detailUrl": "${item.url}",
+                                            "sourceId": "${item.sourceId}",
+                                            "sourceType": "${item.sourceType}",
+                                            "apiBase": "${state.apiBaseUrl}",
+                                            "referer": "${item.referer}",
+                                            "backdrop": "${item.backdrop}",
+                                            "mediaType": "${item.mediaType}"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "home_recommend_full_sec",
+                                "type": "Section",
+                                "variant": "category-more-row",
+                                "visibleWhen": {
+                                  "value": "${state.categorySections}",
+                                  "empty": true
+                                },
+                                "props": {
+                                  "title": "推荐",
+                                  "trailingText": "全部 >",
+                                  "hideWhenEmpty": true
+                                },
+                                "onClick": [
+                                  {
+                                    "type": "navigate",
+                                    "page": "category",
+                                    "params": {
+                                      "category": "",
+                                      "title": "推荐",
+                                      "sourceId": "${state.activeSourceId}",
+                                      "apiBaseUrl": "${state.apiBaseUrl}"
+                                    }
+                                  }
+                                ],
+                                "children": [
+                                  {
+                                    "id": "home_recommend_full_grid",
+                                    "type": "Grid",
+                                    "props": {
+                                      "columns": {
+                                        "mobile": 3,
+                                        "tablet": 4,
+                                        "desktop": 6,
+                                        "tv": 6
+                                      },
+                                      "gap": 10
+                                    },
+                                    "bind": "${state.items}",
+                                    "itemTemplate": {
+                                      "id": "home_recommend_full_card",
                                       "type": "MediaCard",
                                       "variant": "clean-poster",
                                       "onClick": [

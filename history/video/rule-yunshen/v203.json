@@ -1,0 +1,2193 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "rule-yunshen",
+    "name": "云深",
+    "version": 203,
+    "entryPage": "home",
+    "author": "小棉袄🌞&@LoyDgIk",
+    "description": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + Quark.简协议接力 + openHikerPage兼容老规则兜底"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "light",
+    "brandAccent": "ocean"
+  },
+  "roles": [
+    "searchable-source"
+  ],
+  "exports": {
+    "pipelines": {
+      "search": {
+        "description": "对外导出的标准检索管道（聚合生态搜源）"
+      }
+    },
+    "pages": [
+      "home",
+      "sou",
+      "shareBrowser",
+      "episodes",
+      "ruleManager"
+    ]
+  },
+  "functions": {
+    "nextPage": {
+      "description": "递增分页页码",
+      "code": "return (parseInt(input?.page ?? 1, 10) || 1) + 1;"
+    },
+    "decideLinkRoute": {
+      "description": "根据提取到的网盘链接数量与自动清洗设置决定路由分支",
+      "code": "const links = Array.isArray(input?.extractedLinks) ? input.extractedLinks : [];\nif (links.length === 0 || !links[0]?.url) return 'empty';\nconst auto = String(params?.autoFlatten || input?.autoFlatten || '') === 'true';\nif (links.length === 1 && auto) return 'direct_episodes';\nreturn auto ? 'pick_episodes' : 'pick_browser';"
+    },
+    "appendHistory": {
+      "description": "将本次搜索词前置写入历史记录数组（去重最多保留8条）",
+      "code": "const kw = String(params?.keyword ?? '').trim();\nconst prev = Array.isArray(input?.historyOptions) ? input.historyOptions : [];\nif (!kw) return prev;\nconst next = [{ label: kw, value: kw }, ...prev.filter((x) => x && x.value !== kw)];\nreturn next.slice(0, 8);"
+    },
+    "clearHistory": {
+      "description": "清空历史记录数组",
+      "code": "return [];"
+    },
+    "mergeDirectLinkIfNeeded": {
+      "description": "若用户直接输入了网盘分享链接则构造直达条目，否则透传 pan-search-source 聚合结果",
+      "returns": "MediaItem[]",
+      "code": "const rows = Array.isArray(input) ? input : [];\nconst kw = String(params?.keyword ?? '').trim();\nif (/https?:\\/\\/(?:pan\\.quark\\.cn|drive\\.uc\\.cn|www\\.aliyundrive\\.com|www\\.alipan\\.com|aliyundrive\\.com|alipan\\.com)\\/s\\//i.test(kw)) {\n  const lower = kw.toLowerCase();\n  const provider = lower.includes('quark.cn') ? 'quark' : (lower.includes('uc.cn') ? 'uc' : 'ali');\n  return [{ id: 'direct-share', title: kw, subtitle: '直链网盘分享 · 点击自动交由网盘子程序展开', badge: provider.toUpperCase(), cover: '', url: kw, _directProvider: provider }];\n}\nreturn rows.map((row, idx) => ({\n  ...row,\n  id: String(row?.id ?? idx),\n  title: String(row?.title ?? row?.name ?? '未命名资源'),\n  subtitle: String(row?._providerName ? `${row._providerName} · ${row.subtitle ?? ''}` : (row?.subtitle ?? '')),\n  badge: String(row?._providerName ?? row?.badge ?? '网盘源'),\n  cover: String(row?.cover ?? ''),\n  url: String(row?.url ?? ''),\n}));"
+    },
+    "parseDirectShareLink": {
+      "description": "把单条或多条逗号拼接的直链（含 hiker://page/aliyun?realurl=...）拆分为干净的 ShareLink[]",
+      "returns": "ShareLink[]",
+      "code": "let raw = String(params?.url || input?.url || (typeof input === 'string' ? input : '')).trim();\nif (!raw) return [];\nconst realM = raw.match(/[?&]realurl=([^&#]+)/i);\nif (realM && realM[1]) { try { raw = decodeURIComponent(realM[1]); } catch (_) {} }\nconst re = /https?:\\/\\/(?:pan\\.quark\\.cn|drive\\.uc\\.cn|www\\.aliyundrive\\.com|www\\.alipan\\.com|aliyundrive\\.com|alipan\\.com|pan\\.baidu\\.com)\\/s\\/[A-Za-z0-9_-]+(?:\\?[^\\s,\"'<>)]*)?/gi;\nconst matches = raw.match(re) || [];\nconst seen = new Set();\nconst out = [];\nfor (const m of matches) {\n  const clean = m.replace(/[\"'<>\\]}]+$/g, '');\n  if (seen.has(clean)) continue;\n  seen.add(clean);\n  const lower = clean.toLowerCase();\n  const provider = lower.includes('quark.cn') ? 'quark' : (lower.includes('uc.cn') ? 'uc' : ((lower.includes('aliyundrive.com') || lower.includes('alipan.com')) ? 'ali' : (lower.includes('baidu.com') ? 'baidu' : '')));\n  if (!provider || provider === 'baidu') continue;\n  const pwdMatch = clean.match(/[?&](?:pwd|passcode)=([A-Za-z0-9]+)/i);\n  const shareMatch = clean.match(/\\/s\\/([A-Za-z0-9_-]+)/);\n  const code = shareMatch ? shareMatch[1] : clean;\n  out.push({ provider, url: clean, pwd: pwdMatch ? pwdMatch[1] : '', label: `[${provider.toUpperCase()}] ${code}${pwdMatch ? '?pwd=' + pwdMatch[1] : ''}`, subtitle: clean, badge: provider.toUpperCase() });\n}\nreturn out;"
+    },
+    "unwrapQuarkEntries": {
+      "description": "将 Quark.简 与 netdisk-provider 输出规范化为含矢量图标与大小摘要的 ShareEntry[]",
+      "returns": "ShareEntry[]",
+      "code": "const rows = Array.isArray(input) ? input : [];\nconst fmtBytes = (b) => {\n  const n = Number(b || 0);\n  if (n <= 0) return \"\";\n  if (n < 1048576) return (n / 1024).toFixed(1) + \" KB\";\n  if (n < 1073741824) return (n / 1048576).toFixed(1) + \" MB\";\n  return (n / 1073741824).toFixed(2) + \" GB\";\n};\nconst stripEmoji = (s) => String(s || \"\").replace(/^(?:📁|🎬|📄|📦)\\s*/u, \"\").trim();\nreturn rows.map((r) => {\n  const ex = (r && typeof r.extra === \"object\") ? r.extra : {};\n  const isDir = typeof r?.isDir === \"boolean\" ? r.isDir : !!ex.isDir;\n  const sizeBytes = Number(r?.size ?? ex.size ?? 0);\n  const rawName = stripEmoji(ex.name || r?.name || r?.title || \"未命名\");\n  const rawDesc = String(r?.subtitle || r?.desc || \"\").trim();\n  const sizeLabel = fmtBytes(sizeBytes) || (rawDesc && rawDesc !== \"文件夹\" ? rawDesc : \"\");\n  const isHint = String(ex.id || r?.id || \"\") === \"auth-hint\";\n  const subtitle = rawDesc && rawDesc !== \"文件夹\"\n    ? (isDir ? rawDesc : \"大小 \" + rawDesc + \" · 点击直连解析播放\")\n    : (isHint ? \"点击前往「网盘服务」完成授权登录\" : (isDir ? \"文件夹 · 点击打开下级目录\" : \"高清视频 · 点击直连解析播放\"));\n  return {\n    id: String(r?.id || ex.id || \"\"),\n    name: rawName,\n    isDir,\n    title: rawName,\n    subtitle,\n    badge: String(r?.badge || ex.badge || (isDir ? \"目录\" : \"视频\")),\n    trailing: isHint ? \"需登录\" : (isDir ? \"进入目录\" : (sizeLabel || \"视频\")),\n    icon: isHint ? \"account\" : (isDir ? \"folder\" : \"play\"),\n    iconColor: isHint ? \"rose\" : (isDir ? \"amber\" : \"blue\"),\n    size: sizeBytes,\n    fid: String(r?.fid || ex.fid || \"\"),\n    shareFidToken: String(r?.shareFidToken || ex.shareFidToken || \"\"),\n    folderId: String(r?.folderId || ex.folderId || ex.fid || \"\"),\n    stoken: String(r?.stoken || ex.stoken || \"\"),\n    pdirFid: String(r?.pdirFid || ex.pdirFid || \"\"),\n    url: String(r?.url || ex.url || \"\"),\n    pwd: String(r?.pwd || ex.pwd || \"\"),\n    provider: String(r?.provider || ex.provider || \"quark\")\n  };\n});"
+    },
+    "unwrapQuarkPlay": {
+      "description": "将 Quark.简 原生 play 或通用 netdiskAccounts 输出规范化为 PlayResult，并剥离分轨冗余 headers 防止 __credentialRef 污染 Cookie",
+      "returns": "PlayResult",
+      "code": "if (input && !Array.isArray(input) && typeof input === 'object' && ('url' in input || 'error' in input)) {\n  const u = String(input.url || '');\n  const cleanUrls = Array.isArray(input.urls)\n    ? input.urls.map((it) => (it && typeof it === 'object') ? { name: String(it.name || it.label || ''), url: String(it.url || '') } : it).filter((it) => it && (typeof it === 'string' ? it : it.url))\n    : undefined;\n  return {\n    ...input,\n    ...(cleanUrls ? { urls: cleanUrls } : {}),\n    url: u,\n    error: u ? String(input.error || '') : String(input.error || '未能解析播放直链，请确认对应网盘账号已登录')\n  };\n}\nconst rows = Array.isArray(input) ? input : [];\nconst first = rows[0] || {};\nconst ex = (first && typeof first.extra === 'object') ? first.extra : {};\nconst url = String(first.url || '');\nreturn {\n  url,\n  headers: ex.headers || {},\n  error: url ? String(ex.error || '') : String(ex.error || '未能解析播放直链，请确认对应网盘账号已登录')\n};"
+    },
+    "unwrapQuarkEpisodes": {
+      "description": "将网盘递归扫描输出规范化为 DetailPayload（即使 0 集也保留片名与摘要）",
+      "returns": "DetailPayload",
+      "code": "if (input && !Array.isArray(input) && typeof input === 'object' && ('playlists' in input || 'summary' in input || 'error' in input)) {\n  return {\n    title: String(input.title || '网盘剧集'),\n    summary: String(input.summary || input.error || ''),\n    playlists: Array.isArray(input.playlists) ? input.playlists : [],\n    ...(input.error ? { error: String(input.error) } : {})\n  };\n}\nconst rows = Array.isArray(input) ? input : [];\nconst first = rows[0] || {};\nconst ex = (first && typeof first.extra === 'object') ? first.extra : {};\nreturn {\n  title: String(ex.title || '网盘剧集'),\n  summary: String(ex.summary || ''),\n  playlists: Array.isArray(ex.playlists) ? ex.playlists : []\n};"
+    }
+  },
+  "pipelines": {
+    "fetchHome": {
+      "description": "拉取百度热搜(电视剧/电影)、B站热榜(动漫/纪录片)与爱奇艺热榜(综艺)并转换为标准 MediaItem[]",
+      "outputContract": "MediaItem[]",
+      "cacheTtlMs": 120000,
+      "steps": [
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "https://top.baidu.com/api/board?platform=wise&tab=${state.tab}",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+          }
+        },
+        {
+          "op": "jsonExtract",
+          "root": "data.cards[0].content[0].content",
+          "fields": {
+            "id": "index",
+            "title": "title || word || query",
+            "subtitle": "desc[0] || desc",
+            "badge": "hotScore.value || hotScore",
+            "cover": "imgInfo.src || img",
+            "url": "url"
+          }
+        },
+        {
+          "op": "callHikerRule",
+          "whenEmpty": true,
+          "rule": "self",
+          "stage": "eval",
+          "keyword": "${state.tab}",
+          "script": "js:\nvar tab = String(MY_KEYWORD || '').trim();\nvar out = [];\ntry {\n  if (tab === 'cartoon' || tab === 'documentary') {\n    var st = tab === 'cartoon' ? 1 : 3;\n    var u = 'https://api.bilibili.com/pgc/web/rank/list?day=3&season_type=' + st;\n    var raw = fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' } });\n    var d = JSON.parse(raw || '{}');\n    var lst = (d && d.result && Array.isArray(d.result.list)) ? d.result.list.slice(0, 30) : [];\n    out = lst.map(function(it, idx) {\n      var sub = (it.new_ep && it.new_ep.index_show) ? String(it.new_ep.index_show) : String(it.desc || '');\n      var badge = it.rating ? String(it.rating) : ('TOP ' + (idx + 1));\n      return { title: String(it.title || ''), desc: sub, pic_url: String(it.cover || ''), url: String(it.url || ''), extra: { id: String(it.season_id || idx), badge: badge } };\n    });\n  } else if (tab === 'variety') {\n    var u2 = 'https://pcw-api.iqiyi.com/search/recommend/list?channel_id=6&data_type=1&mode=11&page_id=1&ret_num=24';\n    var raw2 = fetch(u2, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' } });\n    var d2 = JSON.parse(raw2 || '{}');\n    var lst2 = (d2 && d2.data && Array.isArray(d2.data.list)) ? d2.data.list : [];\n    out = lst2.map(function(it, idx) {\n      var sub = String(it.latestOrder ? ('更新至第' + it.latestOrder + '期') : (it.description || ''));\n      var badge = it.score ? String(it.score) : ('TOP ' + (idx + 1));\n      var pic = String(it.imageUrl || '').replace(/^http:\\/\\//, 'https://');\n      return { title: String(it.name || it.title || ''), desc: sub, pic_url: pic, url: String(it.playUrl || ''), extra: { id: String(it.albumId || idx), badge: badge } };\n    });\n  }\n} catch (_) {}\nsetResult(out);",
+          "fallback": []
+        }
+      ]
+    },
+    "search": {
+      "description": "分批执行导入的扩展搜源规则（aliSimpleRules.json），支持下滑加载更多源并流式推送结果",
+      "outputContract": "MediaItem[]",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "mergeDirectLinkIfNeeded",
+          "params": {
+            "keyword": "${route.keyword}"
+          }
+        },
+        {
+          "op": "callHikerRule",
+          "whenEmpty": true,
+          "rule": "self",
+          "stage": "search",
+          "keyword": "${route.keyword}|||${state.page || 1}|||${route.forceSearch || state.forceSearch || ''}",
+          "script": "js:\n(function(){\nvar kwParts = String(MY_KEYWORD || '').split('|||');\nvar realKw = String(kwParts[0] || '').trim();\nvar pg = Math.max(1, parseInt(kwParts[1] || '1', 10) || 1);\nvar force = (kwParts[2] === '1' || kwParts[2] === 'true');\nvar rulesRev = String(getItem('loydgik_rules_rev', '0'));\nvar cacheKey = 'loydgik_sc_v1_' + realKw;\nvar cursorKey = 'loydgik_src_cursor_' + realKw;\nif (!force && pg <= 1 && realKw) {\n  try {\n    var rawC = getItem(cacheKey, '');\n    if (rawC) {\n      var c = JSON.parse(rawC);\n      if (c && String(c.rev) === rulesRev && Array.isArray(c.items) && c.items.length > 0 && (Date.now() - Number(c.ts || 0)) < 1800000) {\n        setItem(cursorKey, String(c.cursor || 0));\n        setResult(c.items);\n        return;\n      }\n    }\n  } catch (_) {}\n}\nvar path = 'hiker://files/rules/LoyDgIk/aliSimpleRules.json';\nvar list = [];\ntry { if (fileExist(path)) list = JSON.parse(readFile(path) || '[]'); } catch (_) { list = []; }\nif (!Array.isArray(list) || list.length === 0) {\n  list = [\n    { name: '阿里搜', basicUrl: 'https://aliso.cc/', ruleType: 'JS', find: 'let d = []; let html = request(\"https://aliso.cc/s/\" + encodeURIComponent(s) + \"-\" + page + \"-0.html\", {}); let list = parseDomForArray(html, \".search-result&&.resource-item\"); for (let j = 0; j < list.length; j++) { let u = list[j]; let tit = parseDomForHtml(u, \"h3&&Text\"); if (!tit.includes(s)) continue; d.push({ title: tit, url: parseDom(u, \"h3&&a&&href\", \"https://aliso.cc/\"), desc: parseDomForHtml(u, \".time&&Text\") }); } return d;', findAliUrl: 'eval(getCryptoJS()); function decry(str){ var key = CryptoJS.enc.Utf8.parse(\"9EB20DDFD6AFBD68\"); return CryptoJS.AES.decrypt(str, key, { iv: key, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 }).toString(CryptoJS.enc.Utf8); } let html = request(input); let but = parseDom(html, \".button&&href\", \"https://aliso.cc/\"); let got = request(but); eval(parseDomForHtml(got, \"head&&script,1&&Html\")); return decry(base64.split(\"!\")[0]);' },\n    { name: '必应', basicUrl: 'https://cn.bing.com/', ruleType: 'JS', find: 'let url = \"https://cn.bing.com/search?q=\" + encodeURIComponent(s) + \"+aliyundrive&qs=ds&form=QBRE\"; let html = request(url, { headers: { \"Referer\": \"https://cn.bing.com/\" } }); let arr = pdfa(html, \"body&&li.b_algo\"); let d = []; for (let i = 0; i < arr.length; i++) { let it = arr[i]; let u = pd(it, \"h2&&a&&href\", url); let t = pdfh(it, \"h2&&Text\"); let desc = pdfh(it, \"cite&&Text\"); if (t && u) d.push({ title: t, url: u, desc: desc }); } return d;', findAliUrl: 'if (input.indexOf(\"aliyundrive\") !== -1 || input.indexOf(\"alipan\") !== -1 || input.indexOf(\"quark.cn\") !== -1) return input; let html = request(input); let m = html.match(/https?:\\/\\/(?:www\\.aliyundrive\\.com|www\\.alipan\\.com|pan\\.quark\\.cn|drive\\.uc\\.cn)\\/s\\/[A-Za-z0-9_-]+/); return m ? m[0] : input;' }\n  ];\n}\nvar slowDead = {'小云':1,'混合盘':1,'资源帮':1,'云盘资源':1,'UP云搜':1,'猫狸盘搜':1,'易搜':1,'小纸条':1,'玩偶哥哥':1,'阿里云盘网':1,'土拨鼠':1,'云盘分享社':1,'盘搜':1,'DOVX搜':1,'皮卡搜':1,'阿里小站':1,'云盘分享社区':1,'爱看美剧':1,'奇妙搜索':1};\nvar useful = list.filter(function(v){ return v && !v.forbidden; });\nvar ordered = [];\nfor (var p = 0; p < useful.length; p++) { if (useful[p].pinned) ordered.push(useful[p]); }\nfor (var u = 0; u < useful.length; u++) { if (!useful[u].pinned && !slowDead[useful[u].name]) ordered.push(useful[u]); }\nfor (var k = 0; k < useful.length; k++) { if (ordered.indexOf(useful[k]) === -1) ordered.push(useful[k]); }\nvar startIdx = (pg <= 1) ? 0 : (parseInt(getItem(cursorKey, '0'), 10) || 0);\nvar out = [];\nvar t0 = Date.now();\nvar batchGoal = 5;\nvar ran = 0;\nvar i = startIdx;\nfor (; i < ordered.length; i++) {\n  if (ran >= batchGoal && out.length > 0) break;\n  if (Date.now() - t0 > 12000 && out.length > 0) break;\n  if (Date.now() - t0 > 18000) break;\n  ran++;\n  var r = ordered[i];\n  try {\n    var res = [];\n    if (typeof r.find === 'string' && r.find.trim()) {\n      var fn = new Function('s', 'page', 'user', 'basicUrl', r.find);\n      res = fn(realKw, 1, r.user || {}, r.basicUrl || '') || [];\n    }\n    var added = false;\n    for (var j = 0; j < res.length; j++) {\n      var it = res[j];\n      if (!it || !it.title) continue;\n      var itemUrl = String(it.url || '');\n      if (r.findAliUrl && itemUrl && itemUrl.indexOf('@lazyRule=') === -1 && !/https?:\\/\\/(?:pan\\.quark\\.cn|drive\\.uc\\.cn|www\\.aliyundrive\\.com|www\\.alipan\\.com)\\/s\\//i.test(itemUrl)) {\n        itemUrl = itemUrl + '@lazyRule=.js:' + r.findAliUrl;\n      }\n      out.push({\n        title: String(it.title),\n        desc: String(it.desc || ''),\n        pic_url: it.pic_url || '',\n        url: itemUrl,\n        extra: Object.assign({}, it.extra || {}, { source: String(r.name), badge: String(r.name) })\n      });\n      added = true;\n    }\n    if (added && pg <= 1) setResult(out.slice());\n  } catch (_) {}\n}\nsetItem(cursorKey, String(i));\nif (realKw) {\n  try {\n    var merged = out.slice();\n    if (pg > 1) {\n      var prevRaw = getItem(cacheKey, '');\n      if (prevRaw) {\n        var prevObj = JSON.parse(prevRaw);\n        if (prevObj && String(prevObj.rev) === rulesRev && Array.isArray(prevObj.items)) {\n          var seen = {};\n          var combined = [];\n          for (var a = 0; a < prevObj.items.length; a++) {\n            var pa = prevObj.items[a];\n            var ka = String(pa.title || '') + '||' + String(pa.url || '');\n            seen[ka] = 1;\n            combined.push(pa);\n          }\n          for (var b = 0; b < out.length; b++) {\n            var pb = out[b];\n            var kb = String(pb.title || '') + '||' + String(pb.url || '');\n            if (!seen[kb]) { seen[kb] = 1; combined.push(pb); }\n          }\n          merged = combined;\n        }\n      }\n    }\n    if (merged.length > 0) {\n      setItem(cacheKey, JSON.stringify({ rev: rulesRev, ts: Date.now(), items: merged, cursor: i }));\n    } else if (pg <= 1) {\n      setItem(cacheKey, '');\n    }\n  } catch (_) {}\n}\nsetResult(out);\n})();",
+          "fallback": []
+        }
+      ]
+    },
+    "resolveHikerItem": {
+      "description": "在当前规则沙箱原生执行条目 @lazyRule 抽取真实网盘分享链接 (ShareLink[])",
+      "outputContract": "ShareLink[]",
+      "steps": [
+        {
+          "op": "callHikerRule",
+          "rule": "self",
+          "stage": "lazyRule",
+          "url": "${params.url}",
+          "fallback": {
+            "url": "${params.url}"
+          }
+        },
+        {
+          "op": "callFunction",
+          "fn": "parseDirectShareLink",
+          "params": {
+            "url": "${input.url}"
+          }
+        }
+      ]
+    },
+    "importCustomRules": {
+      "description": "将外部粘贴的 JSON 规则合并写入 aliSimpleRules.json",
+      "steps": [
+        {
+          "op": "callHikerRule",
+          "rule": "self",
+          "stage": "eval",
+          "keyword": "${params.rawJson}",
+          "script": "js:\nvar path = 'hiker://files/rules/LoyDgIk/aliSimpleRules.json';\nvar cur = [];\ntry { if (fileExist(path)) cur = JSON.parse(readFile(path) || '[]'); } catch (_) { cur = []; }\nif (!Array.isArray(cur)) cur = [];\nvar incoming = [];\ntry {\n  var parsed = JSON.parse(String(MY_KEYWORD || '').trim());\n  incoming = Array.isArray(parsed) ? parsed : (parsed && typeof parsed === 'object' ? [parsed] : []);\n} catch (_) { incoming = []; }\nvar added = 0;\nfor (var i = 0; i < incoming.length; i++) {\n  var r = incoming[i];\n  if (!r || !r.name) continue;\n  var idx = cur.findIndex(function(x){ return x && x.name === r.name; });\n  if (idx >= 0) cur[idx] = Object.assign(cur[idx], r); else { cur.push(r); added++; }\n}\nsaveFile(path, JSON.stringify(cur));\nsetItem('loydgik_rules_rev', String(Date.now()));\nsetResult([{ title: '导入完成', desc: '新增 ' + added + ' 条，总计 ' + cur.length + ' 条规则', url: 'hiker://empty' }]);",
+          "fallback": []
+        }
+      ]
+    },
+    "listCustomRules": {
+      "description": "读取 aliSimpleRules.json 规则列表并按关键词过滤",
+      "steps": [
+        {
+          "op": "callHikerRule",
+          "whenEmpty": true,
+          "rule": "self",
+          "stage": "eval",
+          "keyword": "${params.filterKw}",
+          "script": "js:\nvar path = 'hiker://files/rules/LoyDgIk/aliSimpleRules.json';\nvar cur = [];\ntry { if (fileExist(path)) cur = JSON.parse(readFile(path) || '[]'); } catch (_) { cur = []; }\nif (!Array.isArray(cur) || cur.length === 0) {\n  cur = [\n    { name: '阿里搜', basicUrl: 'https://aliso.cc/', ruleType: 'JS', find: 'let d = []; let html = request(\"https://aliso.cc/s/\" + encodeURIComponent(s) + \"-\" + page + \"-0.html\", {}); let list = parseDomForArray(html, \".search-result&&.resource-item\"); for (let j = 0; j < list.length; j++) { let u = list[j]; let tit = parseDomForHtml(u, \"h3&&Text\"); if (!tit.includes(s)) continue; d.push({ title: tit, url: parseDom(u, \"h3&&a&&href\", \"https://aliso.cc/\"), desc: parseDomForHtml(u, \".time&&Text\") }); } return d;', findAliUrl: 'eval(getCryptoJS()); function decry(str){ var key = CryptoJS.enc.Utf8.parse(\"9EB20DDFD6AFBD68\"); return CryptoJS.AES.decrypt(str, key, { iv: key, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 }).toString(CryptoJS.enc.Utf8); } let html = request(input); let but = parseDom(html, \".button&&href\", \"https://aliso.cc/\"); let got = request(but); eval(parseDomForHtml(got, \"head&&script,1&&Html\")); return decry(base64.split(\"!\")[0]);' },\n    { name: '必应', basicUrl: 'https://cn.bing.com/', ruleType: 'JS', find: 'let url = \"https://cn.bing.com/search?q=\" + encodeURIComponent(s) + \"+aliyundrive&qs=ds&form=QBRE\"; let html = request(url, { headers: { \"Referer\": \"https://cn.bing.com/\" } }); let arr = pdfa(html, \"body&&li.b_algo\"); let d = []; for (let i = 0; i < arr.length; i++) { let it = arr[i]; let u = pd(it, \"h2&&a&&href\", url); let t = pdfh(it, \"h2&&Text\"); let desc = pdfh(it, \"cite&&Text\"); if (t && u) d.push({ title: t, url: u, desc: desc }); } return d;', findAliUrl: 'if (input.indexOf(\"aliyundrive\") !== -1 || input.indexOf(\"alipan\") !== -1 || input.indexOf(\"quark.cn\") !== -1) return input; let html = request(input); let m = html.match(/https?:\\/\\/(?:www\\.aliyundrive\\.com|www\\.alipan\\.com|pan\\.quark\\.cn|drive\\.uc\\.cn)\\/s\\/[A-Za-z0-9_-]+/); return m ? m[0] : input;' }\n  ];\n  saveFile(path, JSON.stringify(cur));\n}\nvar kw = String(MY_KEYWORD || '').trim().toLowerCase();\nvar out = [];\nfor (var i = 0; i < cur.length; i++) {\n  var r = cur[i];\n  if (!r || !r.name) continue;\n  var name = String(r.name);\n  if (kw && name.toLowerCase().indexOf(kw) === -1 && String(r.basicUrl || '').toLowerCase().indexOf(kw) === -1) continue;\n  var off = !!r.forbidden;\n  var pinned = !!r.pinned && !off;\n  var prefix = off ? '⏸ ' : (pinned ? '📌 ' : '✅ ');\n  var statusLabel = off ? '已禁用' : (pinned ? '置顶优先' : '已启用');\n  out.push({\n    id: 'rule-' + i + '-' + name,\n    title: prefix + name,\n    desc: (r.basicUrl || '自定义/内置搜源') + (pinned ? ' · 【已置顶优先】点击管理' : ' · 点击管理（启用/置顶/删除）'),\n    url: String(r.basicUrl || 'hiker://empty'),\n    extra: { name: name, forbidden: off, pinned: pinned, badge: statusLabel }\n  });\n}\nsetResult(out);",
+          "fallback": []
+        }
+      ]
+    },
+    "manageCustomRule": {
+      "description": "对单条搜源规则执行切换启用、置顶或删除",
+      "steps": [
+        {
+          "op": "callHikerRule",
+          "rule": "self",
+          "stage": "eval",
+          "keyword": "${params.op}|||${params.name}",
+          "script": "js:\nvar parts = String(MY_KEYWORD || '').split('|||');\nvar op = String(parts[0] || '').trim();\nvar name = String(parts[1] || '').replace(/^(?:✅|⏸|📌)\\s*/u, '').trim();\nvar path = 'hiker://files/rules/LoyDgIk/aliSimpleRules.json';\nvar cur = [];\ntry { if (fileExist(path)) cur = JSON.parse(readFile(path) || '[]'); } catch (_) { cur = []; }\nif (!Array.isArray(cur)) cur = [];\nvar idx = cur.findIndex(function(x){ return x && String(x.name || '').trim() === name; });\nvar msg = '未找到规则: ' + name;\nif (idx >= 0) {\n  if (op === 'toggle') {\n    cur[idx].forbidden = !cur[idx].forbidden;\n    if (cur[idx].forbidden) cur[idx].pinned = false;\n    msg = (cur[idx].forbidden ? '已禁用 ' : '已启用 ') + name;\n  } else if (op === 'pin') {\n    var item = cur.splice(idx, 1)[0];\n    item.forbidden = false;\n    item.pinned = true;\n    cur.unshift(item);\n    msg = '已置顶优先并启用 ' + name;\n  } else if (op === 'delete') {\n    cur.splice(idx, 1);\n    msg = '已删除 ' + name;\n  }\n  saveFile(path, JSON.stringify(cur));\n  setItem('loydgik_rules_rev', String(Date.now()));\n}\nsetResult([{ title: msg, desc: msg, url: 'hiker://empty' }]);",
+          "fallback": []
+        }
+      ]
+    },
+    "batchToggleRules": {
+      "description": "批量启用、禁用或还原默认搜源规则",
+      "steps": [
+        {
+          "op": "callHikerRule",
+          "rule": "self",
+          "stage": "eval",
+          "keyword": "${params.op}",
+          "script": "js:\nvar op = String(MY_KEYWORD || '').trim();\nvar path = 'hiker://files/rules/LoyDgIk/aliSimpleRules.json';\nvar cur = [];\ntry { if (fileExist(path)) cur = JSON.parse(readFile(path) || '[]'); } catch (_) { cur = []; }\nif (!Array.isArray(cur)) cur = [];\nvar msg = '操作完成';\nif (op === 'enable_all') {\n  for (var i = 0; i < cur.length; i++) { if (cur[i]) cur[i].forbidden = false; }\n  msg = '已全部启用 ' + cur.length + ' 条规则';\n} else if (op === 'disable_all') {\n  for (var i = 0; i < cur.length; i++) { if (cur[i]) { cur[i].forbidden = true; cur[i].pinned = false; } }\n  msg = '已全部禁用 ' + cur.length + ' 条规则';\n} else if (op === 'reset_defaults') {\n  cur = [\n    { name: '阿里搜', basicUrl: 'https://aliso.cc/', ruleType: 'JS', find: 'let d = []; let html = request(\"https://aliso.cc/s/\" + encodeURIComponent(s) + \"-\" + page + \"-0.html\", {}); let list = parseDomForArray(html, \".search-result&&.resource-item\"); for (let j = 0; j < list.length; j++) { let u = list[j]; let tit = parseDomForHtml(u, \"h3&&Text\"); if (!tit.includes(s)) continue; d.push({ title: tit, url: parseDom(u, \"h3&&a&&href\", \"https://aliso.cc/\"), desc: parseDomForHtml(u, \".time&&Text\") }); } return d;', findAliUrl: 'eval(getCryptoJS()); function decry(str){ var key = CryptoJS.enc.Utf8.parse(\"9EB20DDFD6AFBD68\"); return CryptoJS.AES.decrypt(str, key, { iv: key, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 }).toString(CryptoJS.enc.Utf8); } let html = request(input); let but = parseDom(html, \".button&&href\", \"https://aliso.cc/\"); let got = request(but); eval(parseDomForHtml(got, \"head&&script,1&&Html\")); return decry(base64.split(\"!\")[0]);' },\n    { name: '必应', basicUrl: 'https://cn.bing.com/', ruleType: 'JS', find: 'let url = \"https://cn.bing.com/search?q=\" + encodeURIComponent(s) + \"+aliyundrive&qs=ds&form=QBRE\"; let html = request(url, { headers: { \"Referer\": \"https://cn.bing.com/\" } }); let arr = pdfa(html, \"body&&li.b_algo\"); let d = []; for (let i = 0; i < arr.length; i++) { let it = arr[i]; let u = pd(it, \"h2&&a&&href\", url); let t = pdfh(it, \"h2&&Text\"); let desc = pdfh(it, \"cite&&Text\"); if (t && u) d.push({ title: t, url: u, desc: desc }); } return d;', findAliUrl: 'if (input.indexOf(\"aliyundrive\") !== -1 || input.indexOf(\"alipan\") !== -1 || input.indexOf(\"quark.cn\") !== -1) return input; let html = request(input); let m = html.match(/https?:\\/\\/(?:www\\.aliyundrive\\.com|www\\.alipan\\.com|pan\\.quark\\.cn|drive\\.uc\\.cn)\\/s\\/[A-Za-z0-9_-]+/); return m ? m[0] : input;' }\n  ];\n  msg = '已还原默认搜源规则（2 条）';\n}\nsaveFile(path, JSON.stringify(cur));\nsetItem('loydgik_rules_rev', String(Date.now()));\nsetResult([{ title: msg, desc: msg, url: 'hiker://empty' }]);",
+          "fallback": []
+        }
+      ]
+    },
+    "extractItemLinks": {
+      "description": "动态回源调用产出该条目的 pan-search-source 的 extractLinks 抓取真实网盘链接 (ShareLink[])",
+      "outputContract": "ShareLink[]",
+      "steps": [
+        {
+          "op": "callProvider",
+          "app": "${params.providerAppId}",
+          "pipeline": "extractLinks",
+          "params": {
+            "url": "${params.url}",
+            "title": "${params.title}"
+          },
+          "fallback": []
+        }
+      ]
+    },
+    "parseDirectLink": {
+      "description": "将直接输入的网盘链接转换为 ShareLink[]",
+      "outputContract": "ShareLink[]",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "parseDirectShareLink",
+          "params": {
+            "url": "${params.url}"
+          }
+        }
+      ]
+    },
+    "fetchShareDir": {
+      "description": "通用获取网盘分享目录 ShareEntry[]：优先 netdisk-provider，缺失时直调宿主通用 netdiskAccounts 引擎，再兜底历史规则",
+      "outputContract": "ShareEntry[]",
+      "steps": [
+        {
+          "op": "callRole",
+          "role": "netdisk-provider",
+          "protocol": "${route.provider}",
+          "pipeline": "listShareDir",
+          "params": {
+            "url": "${route.url}",
+            "pwd": "${route.pwd}",
+            "folderId": "${route.folderId}",
+            "stoken": "${route.stoken}",
+            "sort": "${state.sort}"
+          },
+          "fallback": []
+        },
+        {
+          "op": "hostQuery",
+          "whenEmpty": true,
+          "when": {
+            "value": "${input}",
+            "empty": true
+          },
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "listShareDir",
+          "url": "${route.url}",
+          "passcode": "${route.pwd}",
+          "folderId": "${route.folderId}",
+          "stoken": "${route.stoken}",
+          "sort": "${state.sort}"
+        },
+        {
+          "op": "callHikerRule",
+          "whenEmpty": true,
+          "rule": "Quark.简",
+          "stage": "eval",
+          "url": "${route.url}",
+          "keyword": "${route.folderId}|||${route.stoken}|||${route.pwd}|||${state.sort}",
+          "script": "js:\nvar u = String(MY_URL || '');\nvar lower = u.toLowerCase();\nif (lower.indexOf('quark.cn') === -1 && lower.indexOf('uc.cn') === -1) { setResult([]); } else {\n  var isUc = lower.indexOf('uc.cn') !== -1;\n  var fromDrive = isUc ? 'uc' : 'quark';\n  var m = u.match(/\\/s\\/([A-Za-z0-9_-]+)/);\n  var shareId = m ? m[1] : '';\n  var rawArg = String(MY_KEYWORD || (typeof input !== 'undefined' && input && String(input).indexOf('http') !== 0 ? input : '0'));\n  var parts = rawArg.split('|||');\n  var fidArg = (parts[0] && parts[0].indexOf('http') !== 0) ? parts[0] : '0';\n  var stArg = parts[1] || '';\n  var pwdArg = parts[2] || '';\n  var orderBy = String(parts[3] || 'file_name:asc').replace(/^file_type:asc,/, '') || 'file_name:asc';\n  var QuarkShareApi = $.require('QuarkShareApi', fromDrive);\n  var api = new QuarkShareApi(shareId, pwdArg);\n  if (stArg) api.setToken(stArg);\n  function listAll(fid) {\n    var all = [];\n    for (var pg = 1; pg <= 10; pg++) {\n      var res = api.getListFile(fid || '0', pg, orderBy);\n      var batch = (res && res.data && res.data.list) ? res.data.list : [];\n      all = all.concat(batch);\n      if (batch.length < 100) break;\n    }\n    return all;\n  }\n  var targetFid = (fidArg && fidArg !== '0') ? fidArg : '0';\n  var list = listAll(targetFid);\n  if (targetFid === '0' && list.length === 1 && list[0] && list[0].dir === true && list[0].fid) {\n    var subList = listAll(String(list[0].fid));\n    if (subList.length > 0) list = subList;\n  }\n  var st = api.getToken() || stArg || '';\n  function fmt(b){ var n=Number(b||0); if(n<=0) return ''; if(n<1048576) return (n/1024).toFixed(1)+' KB'; if(n<1073741824) return (n/1048576).toFixed(1)+' MB'; return (n/1073741824).toFixed(1)+' GB'; }\n  var out = list.map(function(f){\n    var isDir = f.dir === true;\n    var fid = String(f.fid || '');\n    var name = String(f.file_name || '未命名');\n    return { title: (isDir ? '📁 ' : '🎬 ') + name, desc: isDir ? '文件夹' : fmt(f.size), url: u, extra: { id: fid, name: name, isDir: isDir, badge: isDir ? '目录' : '视频', size: Number(f.size || 0), fid: fid, shareFidToken: String(f.share_fid_token || ''), folderId: fid, stoken: st, url: u, pwd: pwdArg, provider: fromDrive } };\n  });\n  setResult(out);\n}",
+          "fallback": []
+        },
+        {
+          "op": "callHikerRule",
+          "whenEmpty": true,
+          "rule": "self",
+          "stage": "eval",
+          "url": "${route.url}",
+          "keyword": "${route.folderId}",
+          "script": "js:\nvar u = String(MY_URL || '');\nvar m = u.match(/\\/s\\/([A-Za-z0-9_-]+)/);\nif (!m) { setResult([]); } else {\n  var shareId = m[1];\n  var tokRes = JSON.parse(fetch('https://api.aliyundrive.com/adrive/v3/share_link/get_share_by_anonymous', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ share_id: shareId }) }) || '{}');\n  var shareToken = tokRes.share_token || '';\n  if (!shareToken) {\n    setResult([]);\n  } else {\n    var stRes = JSON.parse(fetch('https://api.aliyundrive.com/v2/share_link/get_share_token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ share_id: shareId, share_pwd: '' }) }) || '{}');\n    var token = stRes.share_token || '';\n    var filesRes = JSON.parse(fetch('https://api.aliyundrive.com/adrive/v2/file/list_by_share', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-share-token': token }, body: JSON.stringify({ share_id: shareId, parent_file_id: MY_KEYWORD && MY_KEYWORD !== '0' ? MY_KEYWORD : 'root', limit: 100 }) }) || '{}');\n    var items = (filesRes.items || []).map(function(f){\n      var isDir = f.type === 'folder';\n      return { title: (isDir ? '📁 ' : '🎬 ') + f.name, desc: isDir ? '文件夹' : String(f.size || ''), url: u, extra: { fid: f.file_id, name: f.name, isDir: isDir, stoken: token, provider: 'ali' } };\n    });\n    setResult(items);\n  }\n}",
+          "fallback": []
+        },
+        {
+          "op": "callFunction",
+          "fn": "unwrapQuarkEntries"
+        }
+      ]
+    },
+    "fetchEpisodes": {
+      "description": "通用清洗网盘剧集 DetailPayload：优先 netdisk-provider，缺失时直调宿主通用 netdiskAccounts 引擎，再兜底历史规则",
+      "outputContract": "DetailPayload",
+      "steps": [
+        {
+          "op": "callRole",
+          "role": "netdisk-provider",
+          "protocol": "${route.provider}",
+          "pipeline": "flattenEpisodes",
+          "params": {
+            "url": "${route.url}",
+            "pwd": "${route.pwd}",
+            "title": "${route.title}"
+          },
+          "fallback": []
+        },
+        {
+          "op": "hostQuery",
+          "whenEmpty": true,
+          "when": {
+            "value": "${input.playlists}",
+            "empty": true
+          },
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "flattenEpisodes",
+          "url": "${route.url}",
+          "passcode": "${route.pwd}",
+          "title": "${route.title}"
+        },
+        {
+          "op": "callHikerRule",
+          "whenEmpty": true,
+          "rule": "Quark.简",
+          "stage": "eval",
+          "url": "${route.url}",
+          "keyword": "${route.pwd}|||${route.stoken}|||${route.mediaTitle || route.title}|||${route.keyword}",
+          "script": "js:\nvar u = String(MY_URL || '');\nvar lower = u.toLowerCase();\nif (lower.indexOf('quark.cn') === -1 && lower.indexOf('uc.cn') === -1) { setResult([]); } else {\n  var isUc = lower.indexOf('uc.cn') !== -1;\n  var fromDrive = isUc ? 'uc' : 'quark';\n  var m = u.match(/\\/s\\/([A-Za-z0-9_-]+)/);\n  var shareId = m ? m[1] : '';\n  var epParts = String(MY_KEYWORD || '').split('|||');\n  var pwdArg = epParts[0] || '';\n  var stArg = epParts[1] || '';\n  var preTitle = String(epParts[2] || '').trim();\n  var routeKw = String(epParts[3] || '').trim();\n  var QuarkShareApi = $.require('QuarkShareApi', fromDrive);\n  var api = new QuarkShareApi(shareId, pwdArg);\n  if (stArg) api.setToken(stArg);\n  var st = api.getToken() || stArg || '';\n  var visited = 0;\n  var t0 = Date.now();\n  var shareTitle = '';\n  var firstDirTitle = '';\n  var allEps = [];\n  var seenFid = {};\n  var videoRe = /\\.(mp4|mkv|ts|m2ts|mov|avi|flv|webm|m4v|rmvb|rm|wmv|mpg|mpeg|3gp|vob|iso|strm)$/i;\n  var nonVideoRe = /\\.(srt|ass|ssa|vtt|sub|idx|nfo|jpg|jpeg|png|webp|txt|url|html|zip|rar|7z)$/i;\n  var skipRe = /(更多资源|公众号|加群|防失联|广告)/;\n  var resNoise = /(?:4k|2160p|1080p|720p|480p|[xh]\\.?26[45])/ig;\n  function isValidTitle(s) { var t = String(s || '').trim(); return !!t && !/^https?:\\/\\//i.test(t) && !/^[0-9a-f]{24,}$/i.test(t) && !/^\\d+[-~_]\\d+$/.test(t) && t !== '默认目录' && t !== '剧集列表'; }\n  function epNum(s) { var c = String(s || '').replace(resNoise, ' '); var m2 = c.match(/(?:S\\d{1,2}E|EP?|第)(\\d+)/i) || c.match(/(?:^|[\\s._-])(\\d{1,4})(?:$|[\\s._-])/); return m2 ? Number(m2[1]) : 1e9; }\n  function cleanEpName(raw) {\n    var base = String(raw || '').replace(/\\.[A-Za-z0-9]{2,5}$/, '').trim();\n    var q = /(?:4k|2160p|hdr|dv)/i.test(base) ? ' · 4K' : (/1080p/i.test(base) ? ' · 1080P' : '');\n    var c = base.replace(resNoise, ' ');\n    var m2 = c.match(/(?:S(\\d{1,2})E(\\d+)|(?:EP?|第)(\\d+)[集话期]?|(?:^|[\\s._-])(\\d{1,4})(?:$|[\\s._-]))/i);\n    if (m2) { var n = m2[2] || m2[3] || m2[4]; if (n) return '第' + String(n).padStart(2, '0') + '集' + q; }\n    return base.replace(/\\s*(?:SDR\\+|AVC[-_ ]?\\w+|HEVC|H\\.?26[45]|x26[45])\\s*/ig, ' ').replace(/\\s+/g, ' ').trim() || raw;\n  }\n  function nat(a, b) { var na = epNum(a.rawName || a.name), nb = epNum(b.rawName || b.name); if (na !== nb) return na - nb; return String(a.rawName || a.name).localeCompare(String(b.rawName || b.name)); }\n  function walk(fid, label, depth) {\n    if (visited >= 60 || depth > 5 || (Date.now() - t0 > 26000 && visited > 0)) return;\n    visited++;\n    for (var pg = 1; pg <= 10; pg++) {\n      var res = api.getListFile(fid || '0', pg, 'file_name:asc');\n      if (!shareTitle && res && res.data && res.data.share && res.data.share.title) shareTitle = String(res.data.share.title);\n      var list = (res && res.data && res.data.list) ? res.data.list : [];\n      for (var i = 0; i < list.length; i++) {\n        var f = list[i];\n        var name = String(f.file_name || '');\n        var cfid = String(f.fid || '');\n        if (f.dir === true) {\n          if (depth === 0 && !firstDirTitle && !skipRe.test(name) && isValidTitle(name)) firstDirTitle = name;\n          if (cfid && depth < 5 && visited < 60 && !skipRe.test(name)) walk(cfid, name || label, depth + 1);\n        } else if (cfid && !seenFid[cfid] && (f.category === 1 || videoRe.test(name)) && !nonVideoRe.test(name)) {\n          seenFid[cfid] = true;\n          allEps.push({ name: cleanEpName(name), rawName: name, url: u, fid: cfid, shareFidToken: String(f.share_fid_token || ''), stoken: st, pwd: pwdArg, provider: fromDrive });\n        }\n      }\n      if (list.length < 100 || Date.now() - t0 > 26000) break;\n    }\n  }\n  walk('0', '默认目录', 0);\n  allEps.sort(nat);\n  var playlists = allEps.length > 0 ? [{ name: '全集列表', episodes: allEps }] : [];\n  var bestTitle = isValidTitle(preTitle) ? preTitle : (isValidTitle(routeKw) ? routeKw : (isValidTitle(shareTitle) ? shareTitle : (firstDirTitle || '剧集列表')));\n  setResult([{ title: 'episodes', url: u, extra: { title: bestTitle, summary: '已全量扫描 ' + visited + ' 个目录，统一清洗出 ' + allEps.length + ' 集视频', playlists: playlists } }]);\n}",
+          "fallback": []
+        },
+        {
+          "op": "callFunction",
+          "fn": "unwrapQuarkEpisodes"
+        },
+        {
+          "op": "callRole",
+          "role": "metadata-provider",
+          "pipeline": "enrichDetail",
+          "params": {
+            "detail": "${response.data}",
+            "unifyPlaylists": false,
+            "sourceId": "rule-yunshen",
+            "sourceType": "deep_app",
+            "detailUrl": "${route.url}",
+            "title": "${response.data.title}",
+            "badge": "${route.provider}"
+          },
+          "fallback": "${response.data}"
+        }
+      ]
+    },
+    "loadTmdbStatus": {
+      "description": "通过 metadata-provider 角色向独立 TMDB 工具包查询配置状态",
+      "steps": [
+        {
+          "op": "callRole",
+          "role": "metadata-provider",
+          "pipeline": "getConfig",
+          "fallback": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    "resolveShareFilePlay": {
+      "description": "通用解析网盘指定文件 fid 播放直链 PlayResult：优先 netdisk-provider，缺失时直调宿主通用 netdiskAccounts 引擎，再兜底历史规则",
+      "steps": [
+        {
+          "op": "callRole",
+          "role": "netdisk-provider",
+          "protocol": "${params.provider}",
+          "pipeline": "resolveFilePlay",
+          "params": {
+            "url": "${params.url}",
+            "fid": "${params.fid}",
+            "shareFidToken": "${params.shareFidToken}",
+            "stoken": "${params.stoken}",
+            "pdirFid": "${params.pdirFid}",
+            "pwd": "${params.pwd}"
+          },
+          "fallback": {}
+        },
+        {
+          "op": "hostQuery",
+          "whenEmpty": true,
+          "when": {
+            "value": "${params.provider}",
+            "regex": "^(?!quark$|uc$).+"
+          },
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "resolveShare",
+          "url": "${params.url}",
+          "passcode": "${params.pwd}"
+        },
+        {
+          "op": "hostQuery",
+          "whenEmpty": true,
+          "when": {
+            "value": "${input.url}",
+            "empty": true
+          },
+          "target": "toolkit",
+          "toolkit": "netdiskAccounts",
+          "action": "resolveFilePlay",
+          "url": "${params.url}",
+          "fid": "${params.fid}",
+          "shareFidToken": "${params.shareFidToken}",
+          "stoken": "${params.stoken}",
+          "pdirFid": "${params.pdirFid}",
+          "passcode": "${params.pwd}"
+        },
+        {
+          "op": "callHikerRule",
+          "whenEmpty": true,
+          "rule": "Quark.简",
+          "stage": "eval",
+          "url": "${params.url}",
+          "keyword": "${params.fid}|||${params.shareFidToken}|||${params.stoken}|||${params.pwd}",
+          "script": "js:\nvar parts = String(MY_KEYWORD || '').split('|||');\nvar fid = parts[0] || '';\nvar fTok = parts[1] || '';\nvar st = parts[2] || '';\nvar pwd = parts[3] || '';\nvar u = String(MY_URL || '');\nvar isUc = u.toLowerCase().indexOf('uc.cn') !== -1;\nvar fromDrive = isUc ? 'uc' : 'quark';\nvar m = u.match(/\\/s\\/([A-Za-z0-9_-]+)/);\nvar shareId = m ? m[1] : '';\nif (!st && shareId) {\n  try { var QuarkShareApi = $.require('QuarkShareApi', fromDrive); st = new QuarkShareApi(shareId, pwd).getToken() || ''; } catch (_) {}\n}\nvar playMod = $.require('play', fromDrive);\nvar raw = playMod.getPlayUrl(fid, fTok, shareId, st, 'video');\nif (!(typeof raw === 'string' && raw.indexOf('{') === 0)) {\n  var prevMode = getItem('quark_playMode', '转码');\n  if (prevMode !== '原画') {\n    setItem('quark_playMode', '原画');\n    try { raw = playMod.getPlayUrl(fid, fTok, shareId, st, 'video'); } finally { setItem('quark_playMode', prevMode); }\n  }\n}\nif (typeof raw === 'string' && raw.indexOf('{') === 0) {\n  var obj = JSON.parse(raw);\n  var firstUrl = (obj.urls && obj.urls[0]) ? String(obj.urls[0]).split('#')[0] : '';\n  var firstHdr = (obj.headers && obj.headers[0]) ? obj.headers[0] : {};\n  setResult([{ title: 'play', url: firstUrl, extra: { headers: firstHdr } }]);\n} else {\n  setResult([{ title: 'err', url: '', extra: { error: String(raw || '解析失败').replace(/^toast:\\/\\//, '') } }]);\n}",
+          "fallback": []
+        },
+        {
+          "op": "callFunction",
+          "fn": "unwrapQuarkPlay"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "云深",
+      "state": {
+        "tab": "teleplay",
+        "keyword": "",
+        "tmdbCfg": {},
+        "autoFlatten": "false",
+        "modeLabel": "目录浏览",
+        "resultTitle": "电视剧热搜",
+        "categories": [
+          {
+            "label": "电视剧热搜",
+            "value": "teleplay"
+          },
+          {
+            "label": "电影热搜",
+            "value": "movie"
+          },
+          {
+            "label": "动漫热搜",
+            "value": "cartoon"
+          },
+          {
+            "label": "纪录片",
+            "value": "documentary"
+          },
+          {
+            "label": "综艺热搜",
+            "value": "variety"
+          }
+        ],
+        "historyOptions": [
+          {
+            "label": "凡人修仙传",
+            "value": "凡人修仙传"
+          },
+          {
+            "label": "九门",
+            "value": "九门"
+          },
+          {
+            "label": "流浪地球",
+            "value": "流浪地球"
+          }
+        ],
+        "items": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadTmdbStatus",
+          "assignTo": "state.tmdbCfg"
+        },
+        {
+          "type": "setState",
+          "when": {
+            "value": "${state.tmdbCfg.configured}",
+            "eq": true
+          },
+          "patch": {
+            "autoFlatten": "true",
+            "modeLabel": "自动清洗"
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHome",
+          "assignTo": "state.items"
+        }
+      ],
+      "root": {
+        "id": "home-page",
+        "type": "Page",
+        "props": {
+          "title": "云深"
+        },
+        "children": [
+          {
+            "id": "home-hero-card",
+            "type": "Box",
+            "style": {
+              "surface": "card",
+              "border": "hairline",
+              "radius": "lg",
+              "padding": "lg",
+              "gap": "md"
+            },
+            "children": [
+              {
+                "id": "home-hero-top",
+                "type": "Row",
+                "props": {
+                  "justify": "between",
+                  "gap": 10
+                },
+                "children": [
+                  {
+                    "id": "home-brand-row",
+                    "type": "Row",
+                    "props": {
+                      "gap": 8
+                    },
+                    "children": [
+                      {
+                        "id": "home-brand-title",
+                        "type": "Text",
+                        "props": {
+                          "text": "云深 · 网盘聚合片库",
+                          "size": "lg",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "home-mode-badge",
+                        "type": "Badge",
+                        "props": {
+                          "text": "${state.modeLabel}"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "quick-actions-row",
+                    "type": "Row",
+                    "props": {
+                      "gap": 8
+                    },
+                    "children": [
+                      {
+                        "id": "btn-mode",
+                        "type": "ActionButton",
+                        "variant": "ghost",
+                        "props": {
+                          "label": "${state.modeLabel}",
+                          "icon": "tune"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "mode": "select",
+                            "title": "选择网盘解析模式",
+                            "options": [
+                              {
+                                "label": "自动清洗剧集 (免手选链/目录)",
+                                "value": "true",
+                                "badge": "推荐"
+                              },
+                              {
+                                "label": "目录浏览 (选链进网盘)",
+                                "value": "false",
+                                "badge": "经典"
+                              }
+                            ],
+                            "onSelect": [
+                              {
+                                "type": "setState",
+                                "when": {
+                                  "value": "${event.value}",
+                                  "eq": "true"
+                                },
+                                "patch": {
+                                  "autoFlatten": "true",
+                                  "modeLabel": "自动清洗"
+                                }
+                              },
+                              {
+                                "type": "setState",
+                                "when": {
+                                  "value": "${event.value}",
+                                  "eq": "false"
+                                },
+                                "patch": {
+                                  "autoFlatten": "false",
+                                  "modeLabel": "目录浏览"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "btn-my-drive",
+                        "type": "ActionButton",
+                        "variant": "ghost",
+                        "props": {
+                          "label": "我的网盘",
+                          "icon": "cloud"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "app": "toolkit-netdisk-accounts",
+                            "page": "home",
+                            "fallback": [
+                              {
+                                "type": "toast",
+                                "message": "请先安装「网盘服务」工具包"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "btn-settings",
+                        "type": "ActionButton",
+                        "variant": "ghost",
+                        "props": {
+                          "label": "更多设置",
+                          "icon": "settings"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "mode": "select",
+                            "title": "云深设置",
+                            "options": [
+                              {
+                                "label": "模式：自动清洗全部剧集",
+                                "value": "auto_flatten"
+                              },
+                              {
+                                "label": "模式：经典目录递归浏览",
+                                "value": "dir_browse"
+                              },
+                              {
+                                "label": "登录网盘账号（夸克/阿里/UC）",
+                                "value": "open_accounts"
+                              },
+                              {
+                                "label": "规则管理（启用/置顶/删除搜源）",
+                                "value": "rule_manager"
+                              },
+                              {
+                                "label": "导入外部搜源规则（JSON）",
+                                "value": "import_rules"
+                              }
+                            ],
+                            "onSelect": [
+                              {
+                                "type": "setState",
+                                "when": {
+                                  "value": "${event.value}",
+                                  "eq": "auto_flatten"
+                                },
+                                "patch": {
+                                  "autoFlatten": "true",
+                                  "modeLabel": "自动清洗"
+                                }
+                              },
+                              {
+                                "type": "setState",
+                                "when": {
+                                  "value": "${event.value}",
+                                  "eq": "dir_browse"
+                                },
+                                "patch": {
+                                  "autoFlatten": "false",
+                                  "modeLabel": "目录浏览"
+                                }
+                              },
+                              {
+                                "type": "navigate",
+                                "when": {
+                                  "value": "${event.value}",
+                                  "eq": "open_accounts"
+                                },
+                                "app": "toolkit-netdisk-accounts",
+                                "page": "home"
+                              },
+                              {
+                                "type": "navigate",
+                                "when": {
+                                  "value": "${event.value}",
+                                  "eq": "rule_manager"
+                                },
+                                "page": "ruleManager"
+                              },
+                              {
+                                "type": "openModal",
+                                "when": {
+                                  "value": "${event.value}",
+                                  "eq": "import_rules"
+                                },
+                                "mode": "form",
+                                "title": "导入外部搜源规则（JSON 数组或单条规则）",
+                                "fields": [
+                                  {
+                                    "field": "rawJson",
+                                    "label": "粘贴规则 JSON",
+                                    "placeholder": "[{\"name\":\"...\",\"find\":\"...\"}]"
+                                  }
+                                ],
+                                "onSubmit": [
+                                  {
+                                    "type": "fetchPipeline",
+                                    "pipeline": "importCustomRules",
+                                    "bypassCache": true,
+                                    "params": {
+                                      "rawJson": "${form.rawJson}"
+                                    },
+                                    "assignTo": "state.importResult"
+                                  },
+                                  {
+                                    "type": "toast",
+                                    "message": "${state.importResult[0].subtitle || state.importResult[0].title}"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "home-hero-subtitle",
+                "type": "Text",
+                "props": {
+                  "text": "支持全网搜索与直贴夸克 / UC / 阿里云盘分享链接，自动识别目录并智能清洗分集",
+                  "size": "xs",
+                  "tone": "muted",
+                  "maxLines": 2
+                }
+              },
+              {
+                "id": "home-search",
+                "type": "SearchBar",
+                "props": {
+                  "placeholder": "输入片名或粘贴夸克/UC/阿里分享链接...",
+                  "defaultValue": "${state.keyword}"
+                },
+                "onSubmit": [
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "keyword": "${event.keyword}"
+                    }
+                  },
+                  {
+                    "type": "runFunction",
+                    "fn": "appendHistory",
+                    "params": {
+                      "keyword": "${event.keyword}"
+                    },
+                    "assignTo": "state.historyOptions"
+                  },
+                  {
+                    "type": "navigate",
+                    "page": "sou",
+                    "params": {
+                      "keyword": "${event.keyword}",
+                      "autoFlatten": "${state.autoFlatten}"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "history-section",
+                "type": "Box",
+                "visibleWhen": {
+                  "value": "${state.historyOptions}",
+                  "notEmpty": true
+                },
+                "style": {
+                  "gap": "xs"
+                },
+                "children": [
+                  {
+                    "id": "history-header-row",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between",
+                      "gap": 8
+                    },
+                    "children": [
+                      {
+                        "id": "history-label",
+                        "type": "Text",
+                        "props": {
+                          "text": "最近检索",
+                          "size": "xs",
+                          "tone": "muted",
+                          "weight": "semibold"
+                        }
+                      },
+                      {
+                        "id": "btn-clear-history",
+                        "type": "ActionButton",
+                        "variant": "ghost",
+                        "props": {
+                          "label": "清空记录",
+                          "icon": "delete"
+                        },
+                        "onClick": [
+                          {
+                            "type": "runFunction",
+                            "fn": "clearHistory",
+                            "assignTo": "state.historyOptions"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已清空搜索历史"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "history-pills",
+                    "type": "FilterBar",
+                    "props": {
+                      "options": "${state.historyOptions}",
+                      "activeValue": "${state.keyword}"
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "keyword": "${event.value}"
+                        }
+                      },
+                      {
+                        "type": "navigate",
+                        "page": "sou",
+                        "params": {
+                          "keyword": "${event.value}",
+                          "autoFlatten": "${state.autoFlatten}"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "hot-tab-strip",
+            "type": "FilterBar",
+            "props": {
+              "options": "${state.categories}",
+              "activeValue": "${state.tab}"
+            },
+            "onChange": [
+              {
+                "type": "setState",
+                "patch": {
+                  "tab": "${event.value}",
+                  "resultTitle": "${event.label}"
+                }
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "fetchHome",
+                "assignTo": "state.items"
+              }
+            ]
+          },
+          {
+            "id": "home-grid-section",
+            "type": "Section",
+            "props": {
+              "title": "${state.resultTitle}"
+            },
+            "children": [
+              {
+                "id": "home-grid",
+                "type": "Grid",
+                "bind": "${state.items}",
+                "props": {
+                  "columns": {
+                    "desktop": 5,
+                    "mobile": 3
+                  },
+                  "gap": 14,
+                  "emptyText": "正在同步热榜片单，你也可以直接在上方搜索或粘贴网盘分享链接"
+                },
+                "itemTemplate": {
+                  "id": "home-poster-card",
+                  "type": "MediaCard",
+                  "variant": "poster",
+                  "props": {
+                    "title": "${item.title}",
+                    "subtitle": "${item.subtitle}",
+                    "badge": "${item.badge}",
+                    "cover": "${item.cover}"
+                  },
+                  "onClick": [
+                    {
+                      "type": "navigate",
+                      "page": "sou",
+                      "params": {
+                        "keyword": "${item.title}",
+                        "autoFlatten": "${state.autoFlatten}"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "sou": {
+      "title": "网盘检索：${route.keyword}",
+      "state": {
+        "page": 1,
+        "forceSearch": "",
+        "results": [],
+        "extractedLinks": [],
+        "tmdbCfg": {},
+        "autoFlatten": "",
+        "modeLabel": "目录浏览模式"
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadTmdbStatus",
+          "assignTo": "state.tmdbCfg"
+        },
+        {
+          "type": "setState",
+          "when": {
+            "value": "${state.tmdbCfg.configured}",
+            "eq": true
+          },
+          "patch": {
+            "autoFlatten": "true"
+          }
+        },
+        {
+          "type": "setState",
+          "when": {
+            "value": "${route.autoFlatten}",
+            "notEmpty": true
+          },
+          "patch": {
+            "autoFlatten": "${route.autoFlatten}"
+          }
+        },
+        {
+          "type": "setState",
+          "when": {
+            "value": "${route.forceSearch}",
+            "notEmpty": true
+          },
+          "patch": {
+            "forceSearch": "${route.forceSearch}"
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "search",
+          "assignTo": "state.results"
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "forceSearch": ""
+          }
+        },
+        {
+          "type": "setState",
+          "when": {
+            "value": "${route.autoFlatten}",
+            "eq": "true"
+          },
+          "patch": {
+            "modeLabel": "自动清洗模式"
+          }
+        },
+        {
+          "type": "setState",
+          "when": {
+            "value": "${state.autoFlatten}",
+            "eq": "true"
+          },
+          "patch": {
+            "modeLabel": "自动清洗模式"
+          }
+        }
+      ],
+      "root": {
+        "id": "sou-page",
+        "type": "Page",
+        "props": {
+          "title": "网盘搜源结果"
+        },
+        "children": [
+          {
+            "id": "sou-header-card",
+            "type": "Box",
+            "style": {
+              "surface": "card",
+              "border": "hairline",
+              "radius": "lg",
+              "padding": "md",
+              "gap": "sm"
+            },
+            "children": [
+              {
+                "id": "sou-search-bar",
+                "type": "SearchBar",
+                "props": {
+                  "placeholder": "输入片名或直接粘贴夸克/UC分享链接（如 https://pan.quark.cn/s/...）",
+                  "defaultValue": "${route.keyword}"
+                },
+                "onSubmit": [
+                  {
+                    "type": "navigate",
+                    "mode": "replace",
+                    "page": "sou",
+                    "params": {
+                      "keyword": "${event.keyword}",
+                      "forceSearch": "1",
+                      "autoFlatten": "${route.autoFlatten}"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "sou-meta-row",
+                "type": "Row",
+                "props": {
+                  "justify": "between",
+                  "gap": 8
+                },
+                "children": [
+                  {
+                    "id": "sou-hint-text",
+                    "type": "Text",
+                    "props": {
+                      "text": "点击条目将自动提取分享链接并智能进入选集或目录浏览",
+                      "size": "xs",
+                      "tone": "muted",
+                      "maxLines": 2
+                    }
+                  },
+                  {
+                    "id": "sou-mode-pill",
+                    "type": "Badge",
+                    "props": {
+                      "text": "${state.modeLabel || \"云端搜源\"}"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sou-list-group",
+            "type": "ListGroup",
+            "visibleWhen": {
+              "value": "${state.results}",
+              "notEmpty": true
+            },
+            "bind": "${state.results}",
+            "itemTemplate": {
+              "id": "sou-result-row",
+              "type": "ListRow",
+              "props": {
+                "icon": "cloud",
+                "iconColor": "blue",
+                "title": "${item.title}",
+                "subtitle": "${item.subtitle || item.desc || \"点击解析分享源并跳转网盘\"}",
+                "trailing": "${item.badge || \"网盘源\"}"
+              },
+              "onClick": [
+                {
+                  "type": "fetchPipeline",
+                  "when": {
+                    "value": "${item._providerAppId}",
+                    "notEmpty": true
+                  },
+                  "pipeline": "extractItemLinks",
+                  "params": {
+                    "providerAppId": "${item._providerAppId}",
+                    "url": "${item.url}",
+                    "title": "${item.title}"
+                  },
+                  "assignTo": "state.extractedLinks"
+                },
+                {
+                  "type": "fetchPipeline",
+                  "when": {
+                    "value": "${item._providerAppId || item._directProvider}",
+                    "empty": true
+                  },
+                  "pipeline": "resolveHikerItem",
+                  "params": {
+                    "hikerRule": "${item._hikerRule || item.badge}",
+                    "url": "${item.url}"
+                  },
+                  "assignTo": "state.extractedLinks"
+                },
+                {
+                  "type": "fetchPipeline",
+                  "when": {
+                    "value": "${item._directProvider}",
+                    "notEmpty": true
+                  },
+                  "pipeline": "parseDirectLink",
+                  "params": {
+                    "url": "${item.url}"
+                  },
+                  "assignTo": "state.extractedLinks"
+                },
+                {
+                  "type": "runFunction",
+                  "fn": "decideLinkRoute",
+                  "params": {
+                    "autoFlatten": "${route.autoFlatten || state.autoFlatten}"
+                  },
+                  "assignTo": "state.linkRoute"
+                },
+                {
+                  "type": "navigate",
+                  "when": {
+                    "value": "${state.linkRoute}",
+                    "eq": "direct_episodes"
+                  },
+                  "page": "episodes",
+                  "params": {
+                    "provider": "${state.extractedLinks[0].provider}",
+                    "url": "${state.extractedLinks[0].url}",
+                    "pwd": "${state.extractedLinks[0].pwd}",
+                    "title": "${item.title}",
+                    "mediaTitle": "${item.title}",
+                    "keyword": "${route.keyword}"
+                  }
+                },
+                {
+                  "type": "openModal",
+                  "when": {
+                    "value": "${state.linkRoute}",
+                    "eq": "pick_episodes"
+                  },
+                  "mode": "select",
+                  "title": "请选择网盘分享链接",
+                  "options": "${state.extractedLinks}",
+                  "onSelect": [
+                    {
+                      "type": "navigate",
+                      "page": "episodes",
+                      "params": {
+                        "provider": "${event.item.provider}",
+                        "url": "${event.item.url}",
+                        "pwd": "${event.item.pwd}",
+                        "title": "${item.title}",
+                        "mediaTitle": "${item.title}",
+                        "keyword": "${route.keyword}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "openModal",
+                  "when": {
+                    "value": "${state.linkRoute}",
+                    "eq": "pick_browser"
+                  },
+                  "mode": "select",
+                  "title": "请选择网盘分享链接",
+                  "options": "${state.extractedLinks}",
+                  "onSelect": [
+                    {
+                      "type": "navigate",
+                      "page": "shareBrowser",
+                      "params": {
+                        "provider": "${event.item.provider}",
+                        "url": "${event.item.url}",
+                        "pwd": "${event.item.pwd}",
+                        "folderId": "0",
+                        "title": "${item.title}",
+                        "mediaTitle": "${item.title}",
+                        "keyword": "${route.keyword}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "toast",
+                  "when": {
+                    "value": "${state.linkRoute}",
+                    "eq": "empty"
+                  },
+                  "message": "该条目未提取到有效的夸克/UC/阿里网盘分享链接"
+                }
+              ]
+            }
+          },
+          {
+            "id": "sou-load-more-row",
+            "type": "Row",
+            "visibleWhen": {
+              "value": "${state.results}",
+              "notEmpty": true
+            },
+            "props": {
+              "justify": "center"
+            },
+            "children": [
+              {
+                "id": "sou-load-more-btn",
+                "type": "ActionButton",
+                "variant": "outline",
+                "props": {
+                  "label": "继续搜索更多源（当前第 ${state.page} 批）",
+                  "icon": "search"
+                },
+                "onClick": [
+                  {
+                    "type": "runFunction",
+                    "fn": "nextPage",
+                    "assignTo": "state.page"
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "search",
+                    "mode": "append",
+                    "bypassCache": true,
+                    "assignTo": "state.results"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sou-empty-card",
+            "type": "Box",
+            "visibleWhen": {
+              "value": "${state.results}",
+              "empty": true
+            },
+            "style": {
+              "surface": "subtle",
+              "border": "hairline",
+              "radius": "lg",
+              "padding": "lg",
+              "gap": "sm"
+            },
+            "children": [
+              {
+                "id": "sou-empty-title",
+                "type": "Text",
+                "props": {
+                  "text": "未搜到匹配网盘资源",
+                  "size": "lg",
+                  "weight": "bold"
+                }
+              },
+              {
+                "id": "sou-empty-desc",
+                "type": "Text",
+                "props": {
+                  "text": "你可以更换关键词，或直接复制粘贴夸克 / UC / 阿里云盘分享链接进行直连播放。",
+                  "size": "xs",
+                  "tone": "muted",
+                  "maxLines": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "shareBrowser": {
+      "title": "${route.title}",
+      "state": {
+        "entries": [],
+        "sort": "file_type:asc,file_name:asc",
+        "sortLabel": "名称正序",
+        "playInfo": {},
+        "providerLabel": "网盘目录"
+      },
+      "onLoad": [
+        {
+          "type": "setState",
+          "when": {
+            "value": "${route.provider}",
+            "eq": "uc"
+          },
+          "patch": {
+            "providerLabel": "UC 网盘"
+          }
+        },
+        {
+          "type": "setState",
+          "when": {
+            "value": "${route.provider}",
+            "eq": "ali"
+          },
+          "patch": {
+            "providerLabel": "阿里云盘"
+          }
+        },
+        {
+          "type": "setState",
+          "when": {
+            "value": "${route.provider}",
+            "eq": "quark"
+          },
+          "patch": {
+            "providerLabel": "夸克网盘"
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchShareDir",
+          "assignTo": "state.entries"
+        }
+      ],
+      "root": {
+        "id": "loydgik-share-browser",
+        "type": "Page",
+        "props": {
+          "title": "${route.title}"
+        },
+        "children": [
+          {
+            "id": "share-header-card",
+            "type": "Box",
+            "style": {
+              "surface": "card",
+              "border": "hairline",
+              "radius": "lg",
+              "padding": "lg",
+              "gap": "md"
+            },
+            "children": [
+              {
+                "id": "share-title-row",
+                "type": "Row",
+                "props": {
+                  "justify": "between",
+                  "gap": 10
+                },
+                "children": [
+                  {
+                    "id": "share-identity-left",
+                    "type": "Row",
+                    "props": {
+                      "gap": 8
+                    },
+                    "children": [
+                      {
+                        "id": "share-provider-badge",
+                        "type": "Badge",
+                        "props": {
+                          "text": "${state.providerLabel || route.provider || \"夸克网盘\"}"
+                        }
+                      },
+                      {
+                        "id": "share-media-heading",
+                        "type": "Text",
+                        "props": {
+                          "text": "${route.mediaTitle || route.title || \"云端分享目录\"}",
+                          "size": "lg",
+                          "weight": "bold",
+                          "maxLines": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "share-route-badge",
+                    "type": "Badge",
+                    "props": {
+                      "text": "云深直连"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "share-path-subtitle",
+                "type": "Text",
+                "props": {
+                  "text": "当前位置：${route.title || \"根目录\"} · 支持一键递归扫描子目录并智能清洗出正片选集",
+                  "size": "xs",
+                  "tone": "muted",
+                  "maxLines": 2
+                }
+              },
+              {
+                "id": "share-toolbar",
+                "type": "Row",
+                "props": {
+                  "gap": 8
+                },
+                "children": [
+                  {
+                    "id": "btn-auto-flatten-ep",
+                    "type": "ActionButton",
+                    "variant": "primary",
+                    "props": {
+                      "label": "一键清洗剧集",
+                      "icon": "sparkles"
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "episodes",
+                        "params": {
+                          "provider": "${route.provider}",
+                          "url": "${route.url}",
+                          "pwd": "${route.pwd}",
+                          "title": "${route.mediaTitle || route.title}",
+                          "mediaTitle": "${route.mediaTitle || route.title}",
+                          "keyword": "${route.keyword}"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "btn-toggle-sort",
+                    "type": "ActionButton",
+                    "variant": "ghost",
+                    "props": {
+                      "label": "排序：${state.sortLabel}",
+                      "icon": "sort"
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "when": {
+                          "value": "${state.sort}",
+                          "eq": "file_type:asc,file_name:asc"
+                        },
+                        "patch": {
+                          "sort": "file_type:asc,updated_at:desc",
+                          "sortLabel": "最近更新"
+                        }
+                      },
+                      {
+                        "type": "setState",
+                        "when": {
+                          "value": "${state.sort}",
+                          "neq": "file_type:asc,file_name:asc"
+                        },
+                        "patch": {
+                          "sort": "file_type:asc,file_name:asc",
+                          "sortLabel": "名称正序"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "fetchShareDir",
+                        "assignTo": "state.entries"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "btn-netdisk-login",
+                    "type": "ActionButton",
+                    "variant": "ghost",
+                    "props": {
+                      "label": "网盘账号",
+                      "icon": "cloud"
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "app": "toolkit-netdisk-accounts",
+                        "page": "home",
+                        "fallback": [
+                          {
+                            "type": "toast",
+                            "message": "未找到「网盘服务」插件"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "share-entry-list",
+            "type": "ListGroup",
+            "visibleWhen": {
+              "value": "${state.entries}",
+              "notEmpty": true
+            },
+            "bind": "${state.entries}",
+            "itemTemplate": {
+              "id": "share-entry-row",
+              "type": "ListRow",
+              "props": {
+                "icon": "${item.icon || \"folder\"}",
+                "iconColor": "${item.iconColor || \"blue\"}",
+                "title": "${item.name || item.title}",
+                "subtitle": "${item.subtitle || item.desc || \"点击进入目录或播放高清视频\"}",
+                "trailing": "${item.trailing || item.badge || \"查看\"}"
+              },
+              "onClick": [
+                {
+                  "type": "navigate",
+                  "when": {
+                    "value": "${item.id}",
+                    "eq": "auth-hint"
+                  },
+                  "app": "toolkit-netdisk-accounts",
+                  "page": "home",
+                  "fallback": [
+                    {
+                      "type": "toast",
+                      "message": "${item.title}：请先在「网盘服务」完成登录或检查分享链接是否失效"
+                    }
+                  ]
+                },
+                {
+                  "type": "navigate",
+                  "when": {
+                    "value": "${item.isDir}",
+                    "eq": true
+                  },
+                  "page": "shareBrowser",
+                  "params": {
+                    "provider": "${route.provider}",
+                    "url": "${route.url}",
+                    "pwd": "${route.pwd}",
+                    "folderId": "${item.fid}",
+                    "stoken": "${item.stoken}",
+                    "title": "${item.name}",
+                    "mediaTitle": "${route.mediaTitle || route.title}",
+                    "keyword": "${route.keyword}"
+                  }
+                },
+                {
+                  "type": "fetchPipeline",
+                  "when": {
+                    "value": "${item.isDir}",
+                    "neq": true
+                  },
+                  "pipeline": "resolveShareFilePlay",
+                  "params": {
+                    "provider": "${route.provider}",
+                    "url": "${route.url}",
+                    "pwd": "${route.pwd}",
+                    "fid": "${item.fid}",
+                    "shareFidToken": "${item.shareFidToken}",
+                    "stoken": "${item.stoken}",
+                    "pdirFid": "${item.pdirFid}"
+                  },
+                  "assignTo": "state.playInfo",
+                  "onError": [
+                    {
+                      "type": "toast",
+                      "message": "播放解析失败：${event.message || '请检查网盘登录状态'}"
+                    }
+                  ]
+                },
+                {
+                  "type": "playMedia",
+                  "when": {
+                    "value": "${state.playInfo.url}",
+                    "notEmpty": true
+                  },
+                  "url": "${state.playInfo.url}",
+                  "urls": "${state.playInfo.urls}",
+                  "title": "${item.name}",
+                  "headers": "${state.playInfo.headers}"
+                },
+                {
+                  "type": "toast",
+                  "when": {
+                    "value": "${state.playInfo.error}",
+                    "notEmpty": true
+                  },
+                  "message": "${state.playInfo.error}"
+                }
+              ]
+            }
+          },
+          {
+            "id": "share-empty-card",
+            "type": "Box",
+            "visibleWhen": {
+              "value": "${state.entries}",
+              "empty": true
+            },
+            "style": {
+              "surface": "subtle",
+              "border": "hairline",
+              "radius": "lg",
+              "padding": "lg",
+              "gap": "sm"
+            },
+            "children": [
+              {
+                "id": "share-empty-title",
+                "type": "Text",
+                "props": {
+                  "text": "暂无可浏览目录条目",
+                  "size": "lg",
+                  "weight": "bold"
+                }
+              },
+              {
+                "id": "share-empty-desc",
+                "type": "Text",
+                "props": {
+                  "text": "请确认分享链接有效且未过期；如需访问高画质私有网盘文件，请先点击上方「网盘账号」完成登录授权。",
+                  "size": "xs",
+                  "tone": "muted",
+                  "maxLines": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "episodes": {
+      "title": "${route.title}",
+      "state": {
+        "detail": {
+          "playlists": []
+        },
+        "playInfo": {}
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchEpisodes",
+          "assignTo": "state.detail"
+        }
+      ],
+      "root": {
+        "id": "loydgik-episodes",
+        "type": "Page",
+        "props": {
+          "title": "${route.title}"
+        },
+        "children": [
+          {
+            "id": "episodes-detail-header",
+            "type": "DetailHeader",
+            "props": {
+              "title": "${state.detail.title || route.title}",
+              "cover": "${state.detail.cover}",
+              "backdrop": "${state.detail.backdrop}",
+              "genres": "${state.detail.genres}",
+              "tmdbMatched": "${state.detail.tmdbMatched}",
+              "description": "${state.detail.description || state.detail.summary}",
+              "year": "${state.detail.year}",
+              "rating": "${state.detail.rating}"
+            }
+          },
+          {
+            "id": "episodes-toolbar-card",
+            "type": "Box",
+            "style": {
+              "surface": "card",
+              "border": "hairline",
+              "radius": "lg",
+              "padding": "md",
+              "gap": "sm"
+            },
+            "children": [
+              {
+                "id": "episodes-toolbar",
+                "type": "Row",
+                "props": {
+                  "gap": 8
+                },
+                "children": [
+                  {
+                    "id": "btn-back-dir",
+                    "type": "ActionButton",
+                    "variant": "primary",
+                    "props": {
+                      "label": "浏览网盘目录",
+                      "icon": "folder"
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "shareBrowser",
+                        "params": {
+                          "provider": "${route.provider}",
+                          "url": "${route.url}",
+                          "pwd": "${route.pwd}",
+                          "folderId": "0",
+                          "title": "${route.title}"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "btn-ep-netdisk-login",
+                    "type": "ActionButton",
+                    "variant": "ghost",
+                    "props": {
+                      "label": "网盘账号",
+                      "icon": "cloud"
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "app": "toolkit-netdisk-accounts",
+                        "page": "home",
+                        "fallback": [
+                          {
+                            "type": "toast",
+                            "message": "未找到「网盘服务」插件"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "btn-ep-tmdb",
+                    "type": "ActionButton",
+                    "variant": "ghost",
+                    "props": {
+                      "label": "TMDB 刮削",
+                      "icon": "auto_awesome"
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "app": "toolkit-tmdb-scraper",
+                        "page": "home",
+                        "fallback": [
+                          {
+                            "type": "toast",
+                            "message": "请先在规则市场安装「影视元数据刮削」核心工具包"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "episodes-summary-row",
+                "type": "Row",
+                "visibleWhen": {
+                  "value": "${state.detail.summary}",
+                  "notEmpty": true
+                },
+                "props": {
+                  "gap": 8
+                },
+                "children": [
+                  {
+                    "id": "episodes-summary-badge",
+                    "type": "Badge",
+                    "props": {
+                      "text": "智能清洗"
+                    }
+                  },
+                  {
+                    "id": "episodes-summary",
+                    "type": "Text",
+                    "props": {
+                      "text": "${state.detail.summary}",
+                      "size": "xs",
+                      "tone": "muted",
+                      "maxLines": 2
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "episodes-panel",
+            "type": "EpisodeMatrix",
+            "bind": "${state.detail.playlists}",
+            "onClick": [
+              {
+                "type": "fetchPipeline",
+                "pipeline": "resolveShareFilePlay",
+                "params": {
+                  "provider": "${route.provider}",
+                  "url": "${route.url}",
+                  "pwd": "${route.pwd}",
+                  "fid": "${item.fid}",
+                  "shareFidToken": "${item.shareFidToken}",
+                  "stoken": "${item.stoken}",
+                  "pdirFid": "${item.pdirFid}"
+                },
+                "assignTo": "state.playInfo",
+                "onError": [
+                  {
+                    "type": "toast",
+                    "message": "播放解析失败：${event.message || '请检查网盘登录状态'}"
+                  }
+                ]
+              },
+              {
+                "type": "playMedia",
+                "when": {
+                  "value": "${state.playInfo.url}",
+                  "notEmpty": true
+                },
+                "url": "${state.playInfo.url}",
+                "urls": "${state.playInfo.urls}",
+                "title": "${item.name}",
+                "headers": "${state.playInfo.headers}",
+                "seriesTitle": "${state.detail.title || route.mediaTitle || route.title}"
+              },
+              {
+                "type": "toast",
+                "when": {
+                  "value": "${state.playInfo.error}",
+                  "notEmpty": true
+                },
+                "message": "${state.playInfo.error}"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ruleManager": {
+      "title": "搜源规则管理",
+      "state": {
+        "rules": [],
+        "filterKw": "",
+        "opResult": [],
+        "importResult": []
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "listCustomRules",
+          "bypassCache": true,
+          "assignTo": "state.rules"
+        }
+      ],
+      "root": {
+        "id": "loydgik-rule-manager",
+        "type": "Page",
+        "props": {
+          "title": "搜源规则管理"
+        },
+        "children": [
+          {
+            "id": "rule-mgr-card",
+            "type": "Box",
+            "style": {
+              "surface": "card",
+              "border": "hairline",
+              "radius": "lg",
+              "padding": "md",
+              "gap": "sm"
+            },
+            "children": [
+              {
+                "id": "rule-mgr-toolbar",
+                "type": "Column",
+                "props": {
+                  "gap": 8
+                },
+                "children": [
+                  {
+                    "id": "rule-mgr-toolbar-top",
+                    "type": "Row",
+                    "props": {
+                      "gap": 8
+                    },
+                    "children": [
+                      {
+                        "id": "btn-rule-import",
+                        "type": "ActionButton",
+                        "variant": "primary",
+                        "props": {
+                          "label": "导入 JSON 规则",
+                          "icon": "add"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "mode": "form",
+                            "title": "导入外部搜源规则（JSON）",
+                            "fields": [
+                              {
+                                "field": "rawJson",
+                                "label": "粘贴规则 JSON",
+                                "placeholder": "[{\"name\":\"...\",\"find\":\"...\"}]"
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "importCustomRules",
+                                "bypassCache": true,
+                                "params": {
+                                  "rawJson": "${form.rawJson}"
+                                },
+                                "assignTo": "state.importResult"
+                              },
+                              {
+                                "type": "toast",
+                                "message": "${state.importResult[0].subtitle || state.importResult[0].title}"
+                              },
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "listCustomRules",
+                                "bypassCache": true,
+                                "params": {
+                                  "filterKw": "${state.filterKw}"
+                                },
+                                "assignTo": "state.rules"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "btn-rule-reset",
+                        "type": "ActionButton",
+                        "variant": "outline",
+                        "props": {
+                          "label": "恢复默认",
+                          "icon": "refresh"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "batchToggleRules",
+                            "bypassCache": true,
+                            "params": {
+                              "op": "reset_defaults"
+                            },
+                            "assignTo": "state.opResult"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "${state.opResult[0].subtitle || state.opResult[0].title}"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "listCustomRules",
+                            "bypassCache": true,
+                            "params": {
+                              "filterKw": "${state.filterKw}"
+                            },
+                            "assignTo": "state.rules"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rule-mgr-toolbar-batch",
+                    "type": "Row",
+                    "props": {
+                      "gap": 8
+                    },
+                    "children": [
+                      {
+                        "id": "btn-rule-enable-all",
+                        "type": "ActionButton",
+                        "variant": "outline",
+                        "props": {
+                          "label": "全部启用",
+                          "icon": "check"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "batchToggleRules",
+                            "bypassCache": true,
+                            "params": {
+                              "op": "enable_all"
+                            },
+                            "assignTo": "state.opResult"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "${state.opResult[0].subtitle || state.opResult[0].title}"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "listCustomRules",
+                            "bypassCache": true,
+                            "params": {
+                              "filterKw": "${state.filterKw}"
+                            },
+                            "assignTo": "state.rules"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "btn-rule-disable-all",
+                        "type": "ActionButton",
+                        "variant": "ghost",
+                        "props": {
+                          "label": "全部禁用",
+                          "icon": "close"
+                        },
+                        "onClick": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "batchToggleRules",
+                            "bypassCache": true,
+                            "params": {
+                              "op": "disable_all"
+                            },
+                            "assignTo": "state.opResult"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "${state.opResult[0].subtitle || state.opResult[0].title}"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "listCustomRules",
+                            "bypassCache": true,
+                            "params": {
+                              "filterKw": "${state.filterKw}"
+                            },
+                            "assignTo": "state.rules"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "rule-mgr-filter",
+                "type": "SearchBar",
+                "props": {
+                  "placeholder": "筛选搜源规则名称或域名...",
+                  "defaultValue": "${state.filterKw}"
+                },
+                "onSubmit": [
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "filterKw": "${event.keyword}"
+                    }
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "listCustomRules",
+                    "bypassCache": true,
+                    "params": {
+                      "filterKw": "${event.keyword}"
+                    },
+                    "assignTo": "state.rules"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rule-mgr-list",
+            "type": "ListGroup",
+            "visibleWhen": {
+              "value": "${state.rules}",
+              "notEmpty": true
+            },
+            "bind": "${state.rules}",
+            "itemTemplate": {
+              "id": "rule-mgr-row",
+              "type": "ListRow",
+              "props": {
+                "icon": "tune",
+                "iconColor": "purple",
+                "title": "${item.title}",
+                "subtitle": "${item.subtitle || item.desc || \"点击配置启用状态或置顶优先\"}",
+                "trailing": "${item.extra.badge || item.badge || \"搜源规则\"}"
+              },
+              "onClick": [
+                {
+                  "type": "openModal",
+                  "mode": "select",
+                  "title": "管理规则：${item.extra.name || item.name || item.title}",
+                  "options": [
+                    {
+                      "label": "切换启用 / 禁用",
+                      "value": "toggle"
+                    },
+                    {
+                      "label": "置顶优先搜索",
+                      "value": "pin"
+                    },
+                    {
+                      "label": "删除该规则",
+                      "value": "delete"
+                    }
+                  ],
+                  "onSelect": [
+                    {
+                      "type": "fetchPipeline",
+                      "pipeline": "manageCustomRule",
+                      "bypassCache": true,
+                      "params": {
+                        "op": "${event.value}",
+                        "name": "${item.extra.name || item.name || item.title}"
+                      },
+                      "assignTo": "state.opResult"
+                    },
+                    {
+                      "type": "toast",
+                      "message": "${state.opResult[0].subtitle || state.opResult[0].title}"
+                    },
+                    {
+                      "type": "fetchPipeline",
+                      "pipeline": "listCustomRules",
+                      "bypassCache": true,
+                      "params": {
+                        "filterKw": "${state.filterKw}"
+                      },
+                      "assignTo": "state.rules"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "rule-mgr-empty",
+            "type": "Box",
+            "visibleWhen": {
+              "value": "${state.rules}",
+              "empty": true
+            },
+            "style": {
+              "surface": "subtle",
+              "border": "hairline",
+              "radius": "lg",
+              "padding": "lg"
+            },
+            "children": [
+              {
+                "id": "rule-mgr-empty-text",
+                "type": "Text",
+                "props": {
+                  "text": "暂无搜源规则，可点击上方导入扩展规则或恢复默认配置",
+                  "size": "xs",
+                  "tone": "muted"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "group": "影视",
+  "dslContract": "v3"
+}

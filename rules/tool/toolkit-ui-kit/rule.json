@@ -6,6 +6,27 @@
   "app": {
     "id": "toolkit-ui-kit",
     "name": "通用组件库",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "通用组件库使用指引",
+      "summary": "浏览组件示例和积木模板，按需查看详情并复用声明式配置。",
+      "steps": [
+        {
+          "title": "浏览组件示例",
+          "description": "进入组件库查看海报、列表、表单、二维码和弹窗等演示。",
+          "checklist": ["先确认目标端支持对应组件"]
+        },
+        {
+          "title": "查看模板结构",
+          "description": "打开组件详情检查其属性、事件和样式定义，再复制需要的 JSON 结构到自己的页面。"
+        },
+        {
+          "title": "验证页面效果",
+          "description": "在页面预览或测试器中检查布局和交互，并根据运行端能力调整降级展示。",
+          "actionId": "open-capability"
+        }
+      ]
+    },
     "version": 6,
     "entryPage": "home",
     "description": "提供海报、筛选、表格、图表、进度条、二维码、多控件表单与多态弹窗等全端通用组件演示与积木复用",

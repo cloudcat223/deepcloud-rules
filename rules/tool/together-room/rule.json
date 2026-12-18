@@ -10,6 +10,27 @@
   "app": {
     "id": "together-room",
     "name": "一起听 · 一起看",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "一起听看快速开始",
+      "summary": "创建或加入同步房间，邀请参与者后共享播放列表并同步播放进度。",
+      "steps": [
+        {
+          "title": "准备房间",
+          "description": "进入房间页创建固定房间或使用邀请信息加入房间。",
+          "checklist": ["确认参与者使用兼容的客户端"]
+        },
+        {
+          "title": "邀请并共享内容",
+          "description": "通过房间邀请功能添加参与者，再选择可访问的媒体加入共享列表。"
+        },
+        {
+          "title": "同步播放",
+          "description": "开始播放后查看成员与同步状态；网络变化时可重新连接房间。",
+          "actionId": "open-capability"
+        }
+      ]
+    },
     "version": 4,
     "entryPage": "sidebar_room",
     "capabilityBase": true,
@@ -594,9 +615,10 @@
                       "type": "ListRow",
                       "props": {
                         "icon": "groups",
+                        "iconColor": "indigo",
                         "title": "${room.roomName}",
-                        "subtitle": "${room.transportLabel} · ${room.roomTypeLabel} · ${room.controlModeLabel} · ${room.memberCount}人",
-                        "trailing": "${room.transportMode}"
+                        "subtitle": "${room.transportLabel} · ${room.roomTypeLabel} · ${room.memberCount}/4人",
+                        "trailing": "${room.controlModeLabel}"
                       }
                     },
                     {
@@ -604,8 +626,9 @@
                       "type": "ListRow",
                       "props": {
                         "icon": "play",
+                        "iconColor": "primary",
                         "title": "${room.currentMedia.title}",
-                        "subtitle": "来源: ${room.currentMedia.ruleTitle} · 点播: ${room.currentMedia.pickedByName}",
+                        "subtitle": "${room.currentMedia.ruleTitle} · ${room.currentMedia.pickedByName}",
                         "trailing": "打开舞台"
                       },
                       "onClick": [
@@ -727,17 +750,33 @@
                   "id": "tr_host_panel",
                   "type": "Column",
                   "visibleWhen": "${room.isHost}",
+                  "style": {
+                    "surface": "glass",
+                    "border": "hairline",
+                    "radius": "lg",
+                    "padding": "md"
+                  },
                   "props": {
-                    "gap": 8
+                    "gap": 10
                   },
                   "children": [
                     {
                       "id": "tr_host_title",
                       "type": "Text",
                       "props": {
-                        "text": "房主主控台（支持规则直链与语义定位双轨推送）",
+                        "text": "房主主控台",
                         "size": "sm",
-                        "weight": "semibold"
+                        "weight": "bold"
+                      }
+                    },
+                    {
+                      "id": "tr_host_subtitle",
+                      "type": "Text",
+                      "props": {
+                        "text": "支持规则直链与语义定位双轨同步，点击即可向全房推送当前片单",
+                        "size": "xs",
+                        "tone": "muted",
+                        "maxLines": 2
                       }
                     },
                     {
@@ -746,7 +785,7 @@
                       "variant": "primary",
                       "visibleWhen": "${room.canSyncActiveMedia}",
                       "props": {
-                        "label": "推送当前播放 (${room.activeRuleMedia.title})",
+                        "label": "推送播放 · ${room.activeRuleMedia.title}",
                         "icon": "play"
                       },
                       "onClick": [

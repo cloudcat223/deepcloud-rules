@@ -2,6 +2,20 @@
   "id": "tool:biecuile-shell-template",
   "versions": [
     {
+      "version": "18",
+      "contentHash": "13accba3dde6",
+      "updatedAt": "2026-12-09",
+      "notes": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
+      "file": "v18-13accb.json"
+    },
+    {
+      "version": "18",
+      "contentHash": "89c9a4dbde57",
+      "updatedAt": "2026-12-09",
+      "notes": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
+      "file": "v18.json"
+    },
+    {
       "version": "17",
       "contentHash": "f82d77678a06",
       "updatedAt": "2026-12-09",

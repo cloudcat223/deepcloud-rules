@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "domain": "hiker",
+  "description": "在此登记可由用户选择导入的海阔视界短口令或云剪贴板口令。字段：id, title, description, command, targetGroup, recommended, tags[]。",
+  "items": []
+}

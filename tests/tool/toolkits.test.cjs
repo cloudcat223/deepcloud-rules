@@ -75,3 +75,23 @@ test('工具与能力底座 DeepPage DSL v1 模板格式完备且零预置商业
     assert.equal(indexed.category, expectedCategory);
   }
 });
+
+test('只有运行环境检测底座声明环境探测与路径配置操作', () => {
+  const runtimeActionIds = new Set(['probe-runtime', 'open-runtime-settings']);
+  const declaringBases = [];
+
+  const capabilitySlugs = [
+    ...TOOL_SLUGS.filter((item) => item.startsWith('toolkit-')),
+    'together-room',
+  ];
+  for (const slug of capabilitySlugs) {
+    const rulePath = path.join(ROOT_DIR, 'rules', 'tool', slug, 'rule.json');
+    const pkg = JSON.parse(fs.readFileSync(rulePath, 'utf8'));
+    const actionIds = (pkg.app.onboardingGuide?.steps || [])
+      .map((step) => step.actionId)
+      .filter((actionId) => runtimeActionIds.has(actionId));
+    if (actionIds.length > 0) declaringBases.push(slug);
+  }
+
+  assert.deepEqual(declaringBases, ['toolkit-env-detector']);
+});

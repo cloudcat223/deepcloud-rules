@@ -2,6 +2,20 @@
   "id": "tool:toolkit-ui-kit",
   "versions": [
     {
+      "version": "6",
+      "contentHash": "f53fc50fdf3b",
+      "updatedAt": "2026-12-16",
+      "notes": "提供海报、筛选、表格、图表、进度条、二维码、多控件表单与多态弹窗等全端通用组件演示与积木复用",
+      "file": "v6-f53fc5.json"
+    },
+    {
+      "version": "6",
+      "contentHash": "30812b97b568",
+      "updatedAt": "2026-12-16",
+      "notes": "提供海报、筛选、表格、图表、进度条、二维码、多控件表单与多态弹窗等全端通用组件演示与积木复用",
+      "file": "v6.json"
+    },
+    {
       "version": "5",
       "contentHash": "dddc838027b6",
       "updatedAt": "2026-12-16",

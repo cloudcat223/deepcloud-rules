@@ -1,14 +1,14 @@
 {
   "category": "tool",
   "total": 7,
-  "updatedAt": "2026-12-16T13:44:48.791Z",
+  "updatedAt": "2026-12-18T15:18:18.264Z",
   "rules": [
     {
       "id": "tool:biecuile-shell-template",
       "name": "影客",
       "title": "影客",
       "author": "DeepCloud Community",
-      "version": "17",
+      "version": "18",
       "category": "tool",
       "description": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
       "sourceType": "community",
@@ -19,9 +19,23 @@
       "roles": [
         "searchable-source"
       ],
-      "contentHash": "f82d77678a06",
+      "contentHash": "13accba3dde6",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/biecuile-shell-template/rule.json",
       "versions": [
+        {
+          "version": "18",
+          "contentHash": "13accba3dde6",
+          "updatedAt": "2026-12-09",
+          "notes": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/biecuile-shell-template/v18-13accb.json"
+        },
+        {
+          "version": "18",
+          "contentHash": "89c9a4dbde57",
+          "updatedAt": "2026-12-09",
+          "notes": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/biecuile-shell-template/v18.json"
+        },
         {
           "version": "17",
           "contentHash": "f82d77678a06",
@@ -151,9 +165,16 @@
       "engine": "deep-dsl-v1",
       "recommendTier": "recommended",
       "sortOrder": 280,
-      "contentHash": "b0f58912304a",
+      "contentHash": "e10c7ee15cd8",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/utility-toolbox-hub/rule.json",
       "versions": [
+        {
+          "version": "1",
+          "contentHash": "e10c7ee15cd8",
+          "updatedAt": "2026-11-29",
+          "notes": "基于 ListGroup/ListRow 与 openModal 构建的纯白盒工具类微应用模板（测速、口令解析、接口调试）。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/utility-toolbox-hub/v1-e10c7e.json"
+        },
         {
           "version": "1",
           "contentHash": "b0f58912304a",

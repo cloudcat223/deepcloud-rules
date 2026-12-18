@@ -2,6 +2,20 @@
   "id": "video:rule-yunshen",
   "versions": [
     {
+      "version": "203",
+      "contentHash": "959119220edd",
+      "updatedAt": "2026-12-14",
+      "notes": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
+      "file": "v203.json"
+    },
+    {
+      "version": "202",
+      "contentHash": "d9c9f7693057",
+      "updatedAt": "2026-12-14",
+      "notes": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
+      "file": "v202.json"
+    },
+    {
       "version": "201",
       "contentHash": "b73de8e43af1",
       "updatedAt": "2026-12-14",

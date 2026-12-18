@@ -5,6 +5,28 @@
   "app": {
     "id": "toolkit-netdisk-accounts",
     "name": "网盘服务",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "网盘账号快速开始",
+      "summary": "添加常用网盘账号并确认登录状态，随后即可从分享链接或播放入口调用解析。",
+      "steps": [
+        {
+          "title": "选择网盘服务",
+          "description": "进入账号管理，选择需要登录的网盘服务。",
+          "checklist": ["确认当前设备网络可用"]
+        },
+        {
+          "title": "完成账号登录",
+          "description": "按服务页面提供的扫码或网页登录流程添加账号，再确认状态显示可用。",
+          "checklist": ["登录成功后查看账号状态"]
+        },
+        {
+          "title": "开始使用",
+          "description": "在分享解析或播放流程中选择已登录账号；凭据由客户端本地管理。",
+          "actionId": "open-capability"
+        }
+      ]
+    },
     "version": 3,
     "entryPage": "home",
     "description": "提供网盘扫码登录网页登录能力",

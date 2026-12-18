@@ -3,6 +3,20 @@
   "versions": [
     {
       "version": "15",
+      "contentHash": "6ffe51eabc74",
+      "updatedAt": "2026-12-09",
+      "notes": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
+      "file": "v15-6ffe51.json"
+    },
+    {
+      "version": "15",
+      "contentHash": "07d60cb4e041",
+      "updatedAt": "2026-12-09",
+      "notes": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",
+      "file": "v15-07d60c.json"
+    },
+    {
+      "version": "15",
       "contentHash": "1a3651448339",
       "updatedAt": "2026-12-09",
       "notes": "v2契约参考工具包：TVBox单/多仓与parses/flags全要素解压、能力标签分级与测活、四维环境诊断、外部依赖镜像校验及lanRpc协同",

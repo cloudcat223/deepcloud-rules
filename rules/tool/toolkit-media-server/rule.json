@@ -5,6 +5,27 @@
   "app": {
     "id": "toolkit-media-server",
     "name": "媒体服务器连接",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "媒体服务器连接指引",
+      "summary": "添加你自己的 Emby、Jellyfin 或飞牛影视服务器，测试连接后浏览媒体库。",
+      "steps": [
+        {
+          "title": "添加服务器",
+          "description": "在底座中填写个人服务器地址和登录信息，并为连接设置便于识别的名称。",
+          "checklist": ["确认服务器地址可从当前设备访问"]
+        },
+        {
+          "title": "测试并选择媒体库",
+          "description": "保存后测试连接，确认媒体库与条目能够正常读取；凭据由客户端本地保管。"
+        },
+        {
+          "title": "浏览并播放",
+          "description": "连接成功后可搜索服务器内容并打开详情播放。",
+          "actionId": "open-capability"
+        }
+      ]
+    },
     "version": 2,
     "entryPage": "home",
     "description": "提供 Emby、飞牛影视和 Jellyfin 媒体库连接播放能力",
