@@ -1,17 +1,114 @@
 {
   "version": 1,
   "domain": "runtime_env",
-  "description": "运行环境依赖清单：支持受管运行时二进制下载（python/node/java/magnet）、pip 镜像与包依赖安装，以及 BT Tracker 订阅。",
+  "description": "运行环境依赖清单：覆盖 Python、Node.js、Java / TVBox 受管运行时、磁力引擎 (Torrest / Tracker) 与 pip 依赖库。",
   "items": [
+    {
+      "id": "env-python-win-embed",
+      "title": "Python 3.12 嵌入式运行环境（Windows x64）",
+      "description": "未检测到本机 Python 时自动下载官方便携绿包至应用沙箱，支持 .py 爬虫扩展",
+      "kind": "binary",
+      "runtimeId": "python",
+      "url": "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip",
+      "backupUrls": [],
+      "platforms": [
+        "windows-x64"
+      ],
+      "recommended": true,
+      "tags": [
+        "Python",
+        "基础环境"
+      ]
+    },
+    {
+      "id": "env-node-win-x64",
+      "title": "Node.js v20 绿色运行环境（Windows x64）",
+      "description": "用于执行 CatVod 猫源扩展脚本（index.js）与独立 Node Worker",
+      "kind": "binary",
+      "runtimeId": "node",
+      "url": "https://nodejs.org/dist/v20.18.1/node-v20.18.1-win-x64.zip",
+      "backupUrls": [],
+      "platforms": [
+        "windows-x64"
+      ],
+      "recommended": true,
+      "tags": [
+        "Node.js",
+        "CatVod"
+      ]
+    },
+    {
+      "id": "env-node-android",
+      "title": "Node.js v18 移动端运行库（nodejs-mobile）",
+      "description": "用于 Android 端就地运行 CatVod 猫源扩展与 drpy-node 脚本",
+      "kind": "binary",
+      "runtimeId": "node",
+      "url": "https://gh-proxy.com/https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip",
+      "backupUrls": [
+        "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
+      ],
+      "platforms": [
+        "android-arm64"
+      ],
+      "recommended": true,
+      "tags": [
+        "Node.js",
+        "Android"
+      ]
+    },
+    {
+      "id": "env-java-tvbox-managed",
+      "title": "Java / TVBox 外置受管全套包（JRE + dex2jar + 垫片）",
+      "description": "桌面端运行 TVBox .jar / .dex 蜘蛛与 Java 反射所需全套沙箱组件，免配系统 JDK",
+      "kind": "tvbox_manifest",
+      "runtimeId": "java",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/tvbox-runtime-manifest.json",
+      "backupUrls": [
+        "https://fastly.jsdelivr.net/gh/Mowen559/lib@main/tvbox/tvbox-runtime-manifest.json",
+        "https://raw.githubusercontent.com/Mowen559/lib/main/tvbox/tvbox-runtime-manifest.json"
+      ],
+      "platforms": [
+        "windows-x64",
+        "macos-arm64",
+        "macos-x64",
+        "linux-x64"
+      ],
+      "recommended": true,
+      "tags": [
+        "Java",
+        "TVBox"
+      ]
+    },
+    {
+      "id": "env-magnet-torrest-win",
+      "title": "开源磁力引擎 Torrest（Windows x64）",
+      "description": "提供 magnet:// 边下边播与 Torrent 解析服务",
+      "kind": "binary",
+      "runtimeId": "magnet",
+      "url": "https://gh-proxy.com/https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip",
+      "backupUrls": [
+        "https://github.com/i96751414/torrest/releases/download/v0.0.8/torrest.0.0.8.windows_x64.zip"
+      ],
+      "platforms": [
+        "windows-x64"
+      ],
+      "recommended": true,
+      "tags": [
+        "磁力引擎",
+        "Torrest"
+      ]
+    },
     {
       "id": "env-pip-tuna-mirror",
       "title": "配置 Python pip 国内高速镜像与常用爬虫依赖",
-      "description": "配置清华 PyPI 镜像并准备 curl_cffi / lxml / pycryptodome / requests 等常用依赖",
+      "description": "配置清华 PyPI 镜像并补齐 requests / urllib3 / beautifulsoup4 / lxml / pycryptodome 等常用依赖",
       "kind": "pip_packages",
       "runtimeId": "python",
       "indexUrl": "https://pypi.tuna.tsinghua.edu.cn/simple",
       "packages": [
         "requests",
+        "urllib3",
+        "beautifulsoup4",
         "lxml",
         "pycryptodome"
       ],
