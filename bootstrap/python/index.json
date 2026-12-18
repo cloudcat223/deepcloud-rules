@@ -2,5 +2,16 @@
   "version": 1,
   "domain": "python",
   "description": "在此登记可下载到沙箱执行的 Python 爬虫文件清单。scriptPath 相对于 bootstrap/python/ 目录。",
-  "items": []
+  "items": [
+    {
+      "id": "py-muou-webshare",
+      "title": "木偶（夸克免登）",
+      "description": "支持网页分享嗅探与本地高速流媒体代理的 Python 影视爬虫脚本",
+      "scriptPath": "muou_webshare.py",
+      "sha256": "ff679e983458f81023fe3c6641f5cac7ff4f0689955dd18774aaee9cd7c53b5d",
+      "sizeBytes": 58487,
+      "recommended": true,
+      "tags": ["python", "webshare", "quark"]
+    }
+  ]
 }

@@ -2,5 +2,24 @@
   "version": 1,
   "domain": "tvbox",
   "description": "在此登记可由用户选择导入的外部 TVBox 订阅链接。字段：id, title, description, url, backupUrls[], recommended, tags[]。",
-  "items": []
+  "items": [
+    {
+      "id": "tvbox-newwex",
+      "title": "Wex 精选 TVBox 订阅源",
+      "description": "主流 TVBox 聚合线路配置，导入后自动同步接口至资源列表",
+      "url": "https://9280.kstore.vip/newwex.json",
+      "backupUrls": [],
+      "recommended": true,
+      "tags": ["tvbox", "聚合"]
+    },
+    {
+      "id": "tvbox-workbuddy-f6ngo",
+      "title": "WorkBuddy 分享订阅源",
+      "description": "WorkBuddy 托管 TVBox 分享源，支持多线路备用切换",
+      "url": "https://a594347a54bc7ca54.app.workbuddy.host/h?sharecode=F6NGO6ZU42",
+      "backupUrls": [],
+      "recommended": true,
+      "tags": ["tvbox", "分享源"]
+    }
+  ]
 }

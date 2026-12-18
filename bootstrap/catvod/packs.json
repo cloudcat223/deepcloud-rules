@@ -2,5 +2,15 @@
   "version": 1,
   "domain": "catvod",
   "description": "在此登记可由用户选择导入的外部 CatVod 猫源订阅链接。字段：id, title, description, url, backupUrls[], recommended, tags[]。",
-  "items": []
+  "items": [
+    {
+      "id": "catvod-xiaosage",
+      "title": "小飒哥 CatVod 猫源",
+      "description": "CatVod 扩展标准猫源订阅索引（index.js.md5），导入后即可在猫源引擎中检索",
+      "url": "https://xiaosage.361123.xyz/index.js.md5",
+      "backupUrls": [],
+      "recommended": true,
+      "tags": ["catvod", "js"]
+    }
+  ]
 }

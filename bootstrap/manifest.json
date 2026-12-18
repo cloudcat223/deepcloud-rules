@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "title": "墨海初始化数据仓库索引",
   "description": "按五域划分的外部初始化数据与运行环境清单，由客户端初始化能力底座按用户选择按需拉取与安装。",
   "sections": [
@@ -29,20 +29,20 @@
       "recommended": true
     },
     {
-      "id": "hiker",
-      "title": "海阔视界短口令",
-      "subtitle": "标准海阔视界小程序口令与合集",
-      "manifestPath": "hiker/commands.json",
-      "order": 4,
-      "recommended": false
-    },
-    {
       "id": "python",
       "title": "Python 爬虫文件",
       "subtitle": "可下载至本地沙箱的 Python 爬虫脚本清单",
       "manifestPath": "python/index.json",
+      "order": 4,
+      "recommended": true
+    },
+    {
+      "id": "hiker",
+      "title": "海阔视界短口令",
+      "subtitle": "标准海阔视界小程序口令与合集",
+      "manifestPath": "hiker/commands.json",
       "order": 5,
-      "recommended": false
+      "recommended": true
     }
   ]
 }

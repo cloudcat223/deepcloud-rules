@@ -2,5 +2,15 @@
   "version": 1,
   "domain": "hiker",
   "description": "在此登记可由用户选择导入的海阔视界短口令或云剪贴板口令。字段：id, title, description, command, targetGroup, recommended, tags[]。",
-  "items": []
+  "items": [
+    {
+      "id": "hiker-self-repo-pack",
+      "title": "小程序仓库自用",
+      "description": "海阔视界云剪贴板口令导入，导入后归入「仓库推荐」分组（支持继续扩充多条口令）",
+      "command": "云6oooole/xxxxxx/sp2o4pymeczkey7k\n小程序：小程序仓库自用",
+      "targetGroup": "仓库推荐",
+      "recommended": true,
+      "tags": ["hiker", "云剪贴板"]
+    }
+  ]
 }
