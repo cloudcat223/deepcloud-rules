@@ -5,8 +5,8 @@
   "items": [
     {
       "id": "tvbox-newwex",
-      "title": "Wex 精选 TVBox 订阅源",
-      "description": "主流 TVBox 聚合线路配置，导入后自动同步接口至资源列表",
+      "title": "王二小 · 综合主线",
+      "description": "主流聚合接口，以 4K 网盘与常规线路为主",
       "url": "https://9280.kstore.vip/newwex.json",
       "backupUrls": [],
       "recommended": true,
@@ -14,8 +14,8 @@
     },
     {
       "id": "tvbox-workbuddy-f6ngo",
-      "title": "WorkBuddy 分享订阅源",
-      "description": "WorkBuddy 托管 TVBox 分享源，支持多线路备用切换",
+      "title": "精选分享 · 备用多线",
+      "description": "外部托管的多线路配置，方便随时切换",
       "url": "https://a594347a54bc7ca54.app.workbuddy.host/h?sharecode=F6NGO6ZU42",
       "backupUrls": [],
       "recommended": true,
