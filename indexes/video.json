@@ -1,7 +1,7 @@
 {
   "category": "video",
-  "total": 13,
-  "updatedAt": "2026-12-18T16:50:20.214Z",
+  "total": 14,
+  "updatedAt": "2026-12-25T02:23:06.409Z",
   "rules": [
     {
       "id": "video:quark-admin",
@@ -157,6 +157,33 @@
         }
       ],
       "updatedAt": "2026-12-14",
+      "installStatus": "available"
+    },
+    {
+      "id": "video:one-author",
+      "name": "One 影视",
+      "title": "One 影视",
+      "author": "ai",
+      "version": "20251237",
+      "category": "video",
+      "description": "one",
+      "icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAABOFBMVEV8gIDb29v+/v6JgIDj4+P+/v68RkLoKibrTDvpOCfmKhnoRizgIhfQHx/iOBbmIQ3fNib//v799PTxg4TrPj3nNTXvfHz51NTeAADhAQHqOTf96+vkHBzrWlr8qqv73NzzlJTvg4PsZGTtbGzrTk70pKT85OTiCwrudXX2tLTkExP3w8P2ra34xsb2vLzsU1P6zMv0nJz0ion7l5P9qoj+mXX2amn4W1j8VFT7eHD9w6f91cn1W1v0TUX4P0DzRTv0WTf4XEL2S0r1RUXyU0T4aTn6dTb4YC75vbvtPDPsQjXuVUj2l4vyfHzxKir2dU31VyzzSyLxOSz0a1TtRTz1pZzySCPxcnLuQ0PyRh7wOhroGxbweG/sOQvoMxnqCQTxgnflFgXoJw7oRhTwGxfmIxPlGwvkWCOBWWsaAAAAEXRSTlMBfegKqvZd/v7+/tr9q/za71KHCQ0AAAIvSURBVDjLhZMLU9pAFIVXRJZEaLsJj11CyBZIIm/iA/qAijxsEwRBBarUKFDw//+DhseYYMv0zGR2J/fLuXdPZgEAYM+F/inXHlhq332AdujAvW8BbsTtAjjktvzRTgPLAnnApj/HB2Aw9LeXC6zXMMSYEByxCW6zXQNCFBMxJvGY2sBHzgHEMUlYC8VJ25zKNqCoq4qs4iMbkEQbkLEqoZRIcFpZvczQpb2ovAI8FlEWWlOm1h+nsWxlEM85gBCn2nV0FJCWQN7RooCCUTGFtlRQHENaMwhvIsoEadFxzMDbCItUtFsgJYqT2w4KDYUdQaGMiqGWt4POw+O8M2rLMYhDKCTnpFQmnE1ESTyMtgEk8CiLBRlLKYzV17IDQFJeDkmJiKDxGedfB449EoqclFK2TwPQf2QDHCco0lKKInDbgFKMnZyelUrlTxuVy6XPZ6dfvi6jATG+Uq5+O69d1Bv1esV66uVyvdJsXV62vtdKJz9AUDea7WojoF81SjLtdLUC5TV6dX3dqvX6N9Vb0PQ2dd2r3+ntAc93K918KdHOtQe9Xq/fG8K7KoBM0DjXDWgwNDka/QxoCa1zPLi97w/vhw9s5BB4xtBrsBBC9ldgVOgUKO2QUe1x+GCyps934wHA/+RjGYMZs89GgY/z6oh/ejYm0+l0Nnv327+8vH7i0xlzyjJzMiZpoqpzL1wsHl9eZox/db2B571pMlOymKhkpYk5XcznzIdDyx/8AaRodPE+Ri1oAAAAAElFTkSuQmCC",
+      "sourceType": "community",
+      "assetKind": "hiker_rule",
+      "recommendTier": "standard",
+      "sortOrder": 500,
+      "contentHash": "f8e7629b588e",
+      "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/video/one-author/rule.json",
+      "versions": [
+        {
+          "version": "20251237",
+          "contentHash": "f8e7629b588e",
+          "updatedAt": "2026-12-24",
+          "notes": "one",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/video/one-author/v20251237.json"
+        }
+      ],
+      "updatedAt": "2026-12-24",
       "installStatus": "available"
     },
     {
