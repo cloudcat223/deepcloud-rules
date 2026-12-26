@@ -4,15 +4,16 @@
   "title": "通用组件库",
   "category": "capability",
   "engine": "deep-dsl-v1",
-  "version": 5,
+  "version": 13,
   "author": "DeepCloud Community",
-  "description": "提供海报、筛选、表格、图表、进度条、二维码、多控件表单与多态弹窗等全端通用组件演示与积木复用",
+  "description": "提供四大开源 UI 组件库（shadcn_ui/forui/fluent_ui/macos_ui）原厂展厅、独立主题沙箱、13个通用原生组件及积木预览引用",
   "tags": [
     "工具包",
     "通用组件库",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-21",
+  "releaseNotes": "新增 OssShowcase 节点，在主题工坊中直接以独立原厂 Theme 作用域实渲染 shadcn_ui / forui / fluent_ui / macos_ui 四套已引入开源组件库。",
   "recommendTier": "standard",
   "sortOrder": 540,
   "capabilityBase": true

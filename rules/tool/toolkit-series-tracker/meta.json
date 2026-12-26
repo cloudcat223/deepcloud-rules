@@ -4,17 +4,18 @@
   "title": "剧集追更服务",
   "category": "capability",
   "engine": "deep-dsl-v1",
-  "version": 3,
+  "version": 4,
   "author": "DeepCloud Community",
-  "description": "提供剧集追更记录管理与更新检查能力",
+  "description": "提供剧集追更记录管理、更新检查、可选在线片头片尾匹配与 Trakt 离线同步配置能力",
   "tags": [
     "追更",
+    "Trakt",
     "批量管理",
     "影客",
     "工具包",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-23",
   "recommendTier": "core",
   "sortOrder": 60,
   "capabilityBase": true

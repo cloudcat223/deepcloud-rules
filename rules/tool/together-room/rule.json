@@ -10,27 +10,6 @@
   "app": {
     "id": "together-room",
     "name": "一起听 · 一起看",
-    "onboardingGuide": {
-      "version": 1,
-      "title": "一起听看快速开始",
-      "summary": "创建或加入同步房间，邀请参与者后共享播放列表并同步播放进度。",
-      "steps": [
-        {
-          "title": "准备房间",
-          "description": "进入房间页创建固定房间或使用邀请信息加入房间。",
-          "checklist": ["确认参与者使用兼容的客户端"]
-        },
-        {
-          "title": "邀请并共享内容",
-          "description": "通过房间邀请功能添加参与者，再选择可访问的媒体加入共享列表。"
-        },
-        {
-          "title": "同步播放",
-          "description": "开始播放后查看成员与同步状态；网络变化时可重新连接房间。",
-          "actionId": "open-capability"
-        }
-      ]
-    },
     "version": 4,
     "entryPage": "sidebar_room",
     "capabilityBase": true,
@@ -70,6 +49,7 @@
       {
         "id": "together_sidebar",
         "slot": "sidebar.panel",
+        "carrier": "dsl",
         "label": "一起听·看",
         "icon": "groups",
         "entryPage": "sidebar_room",
@@ -133,6 +113,28 @@
             "title": "一起听·看邀请"
           }
         ]
+      },
+      {
+        "id": "together_player_side_panel",
+        "slot": "player.sidePanel",
+        "carrier": "dsl",
+        "label": "一起听·看",
+        "icon": "groups",
+        "entryPage": "sidebar_room",
+        "order": 15
+      },
+      {
+        "id": "together_player_overlay",
+        "slot": "player.overlay",
+        "carrier": "action",
+        "label": "一起听·看浮层",
+        "icon": "groups",
+        "when": "mediaType == 'video' || mediaType == 'audio'",
+        "component": {
+          "type": "builtinOverlay",
+          "id": "together.partyOverlay"
+        },
+        "order": 10
       }
     ]
   },

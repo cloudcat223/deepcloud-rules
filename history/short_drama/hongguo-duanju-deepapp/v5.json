@@ -1,0 +1,3482 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "dslContract": "v3",
+  "app": {
+    "id": "hongguo-duanju-deepapp",
+    "name": "🍓红果短漫剧",
+    "version": 5,
+    "entryPage": "home",
+    "description": "短剧与漫剧发现、选集、小说阅读和听书入口；外置 DSL 规则通过原生 HTTP 管道直接请求红果数据接口。"
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "light",
+    "heroVariant": "immersive-backdrop",
+    "cardVariant": "clean-poster",
+    "filterVariant": "pill",
+    "sectionHeaderVariant": "minimal-clean",
+    "episodeVariant": "compact",
+    "density": "comfortable",
+    "brandAccent": "ocean"
+  },
+  "pipelines": {
+    "fetchCategories": {
+      "description": "提供 DeepApp 六个频道的直连映射键。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": "CategoryItem[]",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "listChannels"
+        }
+      ]
+    },
+    "fetchHome": {
+      "description": "直接请求红果 bookmall/tab/v 获取六频道列表，并将视频/书籍卡片映射为媒体记录。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "outputContract": "MediaItem[]",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "requestRedfruit",
+          "timeoutMs": 3000,
+          "params": {
+            "action": "feed",
+            "category": "${state.category}",
+            "page": "${params.page}"
+          }
+        },
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${response.data.url}",
+          "headers": "${response.data.headers}",
+          "timeoutMs": 20000
+        },
+        {
+          "op": "callFunction",
+          "fn": "mapRedfruitResponse",
+          "timeoutMs": 5000,
+          "params": {
+            "action": "feed",
+            "category": "${state.category}",
+            "page": "${params.page}"
+          }
+        }
+      ]
+    },
+    "search": {
+      "description": "直接请求红果搜索 API；响应为空或无效时显示错误，不调用旧规则。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "outputContract": "MediaItem[]",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "requestRedfruit",
+          "timeoutMs": 3000,
+          "params": {
+            "action": "search",
+            "keyword": "${state.keyword}",
+            "page": "${params.page}",
+            "channel": "${state.channel}"
+          }
+        },
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${response.data.url}",
+          "headers": "${response.data.headers}",
+          "timeoutMs": 20000
+        },
+        {
+          "op": "callFunction",
+          "fn": "mapRedfruitResponse",
+          "timeoutMs": 5000,
+          "params": {
+            "action": "search",
+            "keyword": "${state.keyword}",
+            "page": "${params.page}",
+            "channel": "${state.channel}"
+          }
+        }
+      ]
+    },
+    "fetchDetail": {
+      "description": "直接请求红果详情 API 并归一化详情字段。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": "DetailPayload",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "requestRedfruit",
+          "timeoutMs": 3000,
+          "params": {
+            "action": "detail",
+            "id": "${route.id}",
+            "title": "${route.title}",
+            "cover": "${route.cover}",
+            "description": "${route.description}"
+          }
+        },
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${response.data.url}",
+          "headers": "${response.data.headers}",
+          "timeoutMs": 20000
+        },
+        {
+          "op": "callFunction",
+          "fn": "mapRedfruitResponse",
+          "timeoutMs": 5000,
+          "params": {
+            "action": "detail",
+            "id": "${route.id}",
+            "title": "${route.title}",
+            "cover": "${route.cover}",
+            "description": "${route.description}"
+          }
+        }
+      ]
+    },
+    "resolvePlay": {
+      "description": "直接请求红果播放 API 并将真实媒体地址交给宿主。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": "PlayResult",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "requestRedfruit",
+          "timeoutMs": 3000,
+          "params": {
+            "action": "resolvePlay",
+            "id": "${item.extra.seriesId}",
+            "episodeId": "${item.url}"
+          }
+        },
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${response.data.url}",
+          "headers": "${response.data.headers}",
+          "timeoutMs": 20000
+        },
+        {
+          "op": "callFunction",
+          "fn": "mapRedfruitResponse",
+          "timeoutMs": 5000,
+          "params": {
+            "action": "resolvePlay",
+            "id": "${item.extra.seriesId}",
+            "episodeId": "${item.url}"
+          }
+        }
+      ]
+    },
+    "fetchNovelCatalog": {
+      "description": "直接请求红果 API 获取数据；不调用旧版规则。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "outputContract": "MediaItem[]",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "requestRedfruit",
+          "timeoutMs": 3000,
+          "params": {
+            "action": "novelCatalog",
+            "id": "${route.id}",
+            "page": "${params.page}"
+          }
+        },
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${response.data.url}",
+          "headers": "${response.data.headers}",
+          "timeoutMs": 20000
+        },
+        {
+          "op": "callFunction",
+          "fn": "mapRedfruitResponse",
+          "timeoutMs": 5000,
+          "params": {
+            "action": "novelCatalog",
+            "id": "${route.id}",
+            "page": "${params.page}"
+          }
+        }
+      ]
+    },
+    "fetchNovelText": {
+      "description": "直接请求红果 API 获取数据；不调用旧版规则。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": "MediaItem[]",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "requestRedfruit",
+          "timeoutMs": 3000,
+          "params": {
+            "action": "novelText",
+            "id": "${route.id}",
+            "itemId": "${route.url}"
+          }
+        },
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${response.data.url}",
+          "headers": "${response.data.headers}",
+          "timeoutMs": 20000
+        },
+        {
+          "op": "callFunction",
+          "fn": "mapRedfruitResponse",
+          "timeoutMs": 5000,
+          "params": {
+            "action": "novelText",
+            "id": "${route.id}",
+            "itemId": "${route.url}"
+          }
+        }
+      ]
+    },
+    "fetchComicCatalog": {
+      "description": "直接请求红果 API 获取数据；不调用旧版规则。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "outputContract": "MediaItem[]",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "requestRedfruit",
+          "timeoutMs": 3000,
+          "params": {
+            "action": "comicCatalog",
+            "id": "${route.id}",
+            "page": "${params.page}"
+          }
+        },
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${response.data.url}",
+          "headers": "${response.data.headers}",
+          "timeoutMs": 20000
+        },
+        {
+          "op": "callFunction",
+          "fn": "mapRedfruitResponse",
+          "timeoutMs": 5000,
+          "params": {
+            "action": "comicCatalog",
+            "id": "${route.id}",
+            "page": "${params.page}"
+          }
+        }
+      ]
+    },
+    "fetchComicPages": {
+      "description": "直接请求红果 API 获取数据；不调用旧版规则。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "outputContract": "MediaItem[]",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "requestRedfruit",
+          "timeoutMs": 3000,
+          "params": {
+            "action": "comicPages",
+            "id": "${route.id}",
+            "itemId": "${route.url}",
+            "page": "${params.page}"
+          }
+        },
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${response.data.url}",
+          "headers": "${response.data.headers}",
+          "timeoutMs": 20000
+        },
+        {
+          "op": "callFunction",
+          "fn": "mapRedfruitResponse",
+          "timeoutMs": 5000,
+          "params": {
+            "action": "comicPages",
+            "id": "${route.id}",
+            "itemId": "${route.url}",
+            "page": "${params.page}"
+          }
+        }
+      ]
+    },
+    "fetchAudioQueue": {
+      "description": "直接请求红果 API 获取数据；不调用旧版规则。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "outputContract": "MediaItem[]",
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "requestRedfruit",
+          "timeoutMs": 3000,
+          "params": {
+            "action": "audioQueue",
+            "id": "${route.id}",
+            "page": "${params.page}"
+          }
+        },
+        {
+          "op": "http",
+          "method": "GET",
+          "url": "${response.data.url}",
+          "headers": "${response.data.headers}",
+          "timeoutMs": 20000
+        },
+        {
+          "op": "callFunction",
+          "fn": "mapRedfruitResponse",
+          "timeoutMs": 5000,
+          "params": {
+            "action": "audioQueue",
+            "id": "${route.id}",
+            "page": "${params.page}"
+          }
+        }
+      ]
+    },
+    "checkFavorite": {
+      "description": "查询当前 DeepApp 作用域内的收藏状态。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "favorites",
+          "action": "check",
+          "currentAppOnly": true,
+          "id": "${route.id}",
+          "title": "${route.title}",
+          "cover": "${route.cover}",
+          "detailUrl": "${route.detailUrl}"
+        }
+      ]
+    },
+    "toggleFavorite": {
+      "description": "在当前 DeepApp 作用域内新增或移除作品收藏。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "favorites",
+          "action": "toggle",
+          "currentAppOnly": true,
+          "id": "${route.id}",
+          "title": "${route.title}",
+          "cover": "${route.cover}",
+          "detailUrl": "${route.detailUrl}",
+          "channel": "${route.channel}"
+        }
+      ]
+    },
+    "loadFavorites": {
+      "description": "读取仅属于本 DeepApp 的本地收藏。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": "MediaItem[]",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "favorites",
+          "action": "list",
+          "currentAppOnly": true
+        }
+      ]
+    },
+    "loadHistory": {
+      "description": "读取仅属于本 DeepApp 的本地媒体历史。",
+      "cachePolicy": "network-only",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": "MediaItem[]",
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "history",
+          "action": "list",
+          "currentAppOnly": true
+        }
+      ]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "发现",
+      "state": {
+        "category": "",
+        "categories": [],
+        "items": [],
+        "page": 1,
+        "error": "",
+        "loading": false,
+        "activeTab": "home",
+        "channel": "漫剧",
+        "favorites": [],
+        "history": []
+      },
+      "onLoad": [
+        {
+          "type": "setState",
+          "patch": {
+            "loading": true
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchCategories",
+          "assignTo": "state.categories",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "category": "${state.categories.1.value}"
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHome",
+          "params": {
+            "page": 1
+          },
+          "assignTo": "state.items",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadFavorites",
+          "assignTo": "state.favorites",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadHistory",
+          "assignTo": "state.history",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "loading": false
+          }
+        }
+      ],
+      "pagination": {
+        "pipeline": "fetchHome",
+        "assignTo": "state.items",
+        "mode": "page",
+        "paramKey": "page"
+      },
+      "root": {
+        "id": "home-root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "home-top-search",
+            "type": "Row",
+            "props": {
+              "gap": 8,
+              "align": "center"
+            },
+            "children": [
+              {
+                "id": "home-search",
+                "type": "SearchBar",
+                "props": {
+                  "placeholder": "今天看什么短剧？",
+                  "showHistory": true,
+                  "showSuggestions": true
+                },
+                "onSubmit": [
+                  {
+                    "type": "navigate",
+                    "page": "search",
+                    "params": {
+                      "keyword": "${event.keyword}",
+                      "channel": "真人剧"
+                    }
+                  }
+                ],
+                "style": {
+                  "flex": 1
+                }
+              },
+              {
+                "id": "home-settings",
+                "type": "IconButton",
+                "variant": "capsule",
+                "props": {
+                  "icon": "settings",
+                  "label": "设置"
+                },
+                "onClick": [
+                  {
+                    "type": "toast",
+                    "message": "设置由宿主提供"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "home-showcase",
+            "type": "Row",
+            "props": {
+              "gap": 8,
+              "align": "stretch"
+            },
+            "children": [
+              {
+                "id": "home-featured-poster-slot",
+                "type": "If",
+                "style": {
+                  "flex": 13
+                },
+                "props": {
+                  "condition": "${state.items.0.id}"
+                },
+                "thenChild": {
+                  "id": "home-featured-poster",
+                  "type": "MediaCard",
+                  "variant": "immersive-poster",
+                  "props": {
+                    "title": "${state.items.0.title}",
+                    "cover": "${state.items.0.cover}",
+                    "badge": "${state.items.0.badge}",
+                    "subtitle": "${state.items.0.subtitle}"
+                  },
+                  "onClick": [
+                    {
+                      "type": "navigate",
+                      "page": "detail",
+                      "params": {
+                        "id": "${state.items.0.id}",
+                        "title": "${state.items.0.title}",
+                        "cover": "${state.items.0.cover}",
+                        "detailUrl": "${state.items.0.detailUrl}",
+                        "description": "${state.items.0.description}",
+                        "channel": "${state.channel}"
+                      }
+                    }
+                  ]
+                },
+                "elseChild": {
+                  "id": "home-featured-poster-placeholder",
+                  "type": "Box",
+                  "children": [
+                    {
+                      "id": "home-featured-poster-placeholder-text",
+                      "type": "Text",
+                      "props": {
+                        "text": "正在读取推荐内容",
+                        "size": "sm",
+                        "tone": "muted"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "home-showcase-side",
+                "type": "Column",
+                "style": {
+                  "flex": 10
+                },
+                "props": {
+                  "gap": 8
+                },
+                "children": [
+                  {
+                    "id": "home-resume-card",
+                    "type": "Box",
+                    "style": {
+                      "flex": 3
+                    },
+                    "children": [
+                      {
+                        "id": "home-resume-title",
+                        "type": "Text",
+                        "props": {
+                          "text": "继续观看",
+                          "size": "sm",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "home-resume-name",
+                        "type": "Text",
+                        "props": {
+                          "text": "${state.history.0.title || '暂无观看记录'}",
+                          "size": "md",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "home-resume-episode",
+                        "type": "Text",
+                        "props": {
+                          "text": "${state.history.0.episodeTitle || '打开片库查看记录'}",
+                          "size": "xs",
+                          "tone": "muted"
+                        }
+                      },
+                      {
+                        "id": "home-resume-open",
+                        "type": "ActionButton",
+                        "variant": "soft",
+                        "props": {
+                          "label": "继续观看"
+                        },
+                        "visibleWhen": {
+                          "value": "${state.history.0.id}",
+                          "notEmpty": true
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "id": "${state.history.0.id}",
+                              "title": "${state.history.0.title}",
+                              "cover": "${state.history.0.cover}",
+                              "detailUrl": "${state.history.0.detailUrl}",
+                              "channel": "${state.history.0.channel || state.channel}",
+                              "description": "${state.history.0.description}"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "home-library-card",
+                    "type": "Box",
+                    "style": {
+                      "flex": 5
+                    },
+                    "children": [
+                      {
+                        "id": "home-library-favorites-label",
+                        "type": "Text",
+                        "props": {
+                          "text": "我的视频",
+                          "size": "sm",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "home-library-favorites",
+                        "type": "ActionButton",
+                        "variant": "ghost",
+                        "props": {
+                          "label": "共 ${state.favorites.length} 部收藏"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "library",
+                            "params": {
+                              "tab": "favorites"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "home-library-history-label",
+                        "type": "Text",
+                        "props": {
+                          "text": "历史记录",
+                          "size": "sm",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "home-library-history",
+                        "type": "ActionButton",
+                        "variant": "ghost",
+                        "props": {
+                          "label": "共 ${state.history.length} 条记录"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "library",
+                            "params": {
+                              "tab": "history"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "home-channels",
+            "type": "FilterBar",
+            "variant": "glass",
+            "props": {
+              "options": "${state.categories}",
+              "activeValue": "${state.category}"
+            },
+            "onChange": [
+              {
+                "type": "setState",
+                "patch": {
+                  "category": "${event.value}",
+                  "page": 1,
+                  "channel": "${event.label}"
+                }
+              },
+              {
+                "type": "setState",
+                "patch": {
+                  "loading": true
+                }
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "fetchHome",
+                "params": {
+                  "page": 1
+                },
+                "assignTo": "state.items",
+                "errorTo": "state.error"
+              },
+              {
+                "type": "setState",
+                "patch": {
+                  "loading": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "home-ranking",
+            "type": "ActionButton",
+            "variant": "soft",
+            "props": {
+              "label": "查看榜单"
+            },
+            "onClick": [
+              {
+                "type": "navigate",
+                "page": "ranking"
+              }
+            ]
+          },
+          {
+            "id": "home-loading",
+            "type": "If",
+            "props": {
+              "condition": "${state.loading}"
+            },
+            "thenChild": {
+              "id": "home-loading-progress",
+              "type": "Progress",
+              "props": {
+                "value": 30,
+                "max": 100,
+                "mode": "linear",
+                "label": "加载中",
+                "tone": "accent"
+              }
+            },
+            "elseChild": {
+              "id": "home-loading-spacer",
+              "type": "Spacer"
+            }
+          },
+          {
+            "id": "home-error",
+            "type": "Text",
+            "props": {
+              "text": "${state.error}",
+              "size": "xs",
+              "tone": "danger"
+            }
+          },
+          {
+            "id": "home-empty-hint",
+            "type": "Text",
+            "props": {
+              "text": "列表为空或接口暂不可用时，可以重试直连请求。",
+              "size": "xs",
+              "tone": "muted"
+            },
+            "visibleWhen": {
+              "value": "${state.items}",
+              "empty": true
+            }
+          },
+          {
+            "id": "home-retry",
+            "type": "ActionButton",
+            "variant": "outline",
+            "props": {
+              "label": "重试加载"
+            },
+            "onClick": [
+              {
+                "type": "setState",
+                "patch": {
+                  "loading": true
+                }
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "fetchCategories",
+                "assignTo": "state.categories",
+                "errorTo": "state.error"
+              },
+              {
+                "type": "setState",
+                "patch": {
+                  "category": "${state.category || state.categories.1.value}"
+                }
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "fetchHome",
+                "params": {
+                  "page": 1
+                },
+                "assignTo": "state.items",
+                "errorTo": "state.error"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadFavorites",
+                "assignTo": "state.favorites",
+                "errorTo": "state.error"
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "loadHistory",
+                "assignTo": "state.history",
+                "errorTo": "state.error"
+              },
+              {
+                "type": "setState",
+                "patch": {
+                  "loading": false
+                }
+              }
+            ],
+            "visibleWhen": {
+              "value": "${state.error}",
+              "notEmpty": true
+            }
+          },
+          {
+            "id": "home-featured",
+            "type": "Section",
+            "variant": "minimal-clean",
+            "props": {
+              "title": "漫剧热播",
+              "subtitle": "精选内容随频道切换"
+            },
+            "children": [
+              {
+                "id": "home-grid",
+                "type": "Grid",
+                "props": {
+                  "columns": {
+                    "mobile": 3,
+                    "tablet": 5,
+                    "desktop": 6
+                  },
+                  "gap": 12,
+                  "aspectRatio": 0.58
+                },
+                "bind": "${state.items}",
+                "itemTemplate": {
+                  "id": "home-card",
+                  "type": "MediaCard",
+                  "variant": "clean-poster",
+                  "props": {
+                    "title": "${item.title}",
+                    "cover": "${item.cover}",
+                    "badge": "${item.badge}",
+                    "subtitle": "${item.subtitle}"
+                  },
+                  "onClick": [
+                    {
+                      "type": "navigate",
+                      "page": "detail",
+                      "params": {
+                        "id": "${item.id}",
+                        "title": "${item.title}",
+                        "cover": "${item.cover}",
+                        "detailUrl": "${item.url}",
+                        "channel": "${state.category}"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "home-bottom-nav",
+            "type": "BottomNav",
+            "props": {
+              "presentation": "icon-label",
+              "activeValue": "${state.activeTab}",
+              "anchor": "bottomOverlay",
+              "items": [
+                {
+                  "key": "home",
+                  "label": "首页",
+                  "icon": "home",
+                  "page": "home"
+                },
+                {
+                  "key": "search",
+                  "label": "搜索",
+                  "icon": "search",
+                  "page": "search"
+                },
+                {
+                  "key": "library",
+                  "label": "片库",
+                  "icon": "library",
+                  "page": "library"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "search": {
+      "title": "搜索",
+      "paramsSchema": {
+        "required": [
+          "keyword"
+        ],
+        "properties": {
+          "keyword": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          }
+        }
+      },
+      "state": {
+        "keyword": "",
+        "results": [],
+        "page": 1,
+        "error": "",
+        "loading": false,
+        "activeTab": "search",
+        "sheetOpen": true,
+        "backdropItems": [],
+        "recentSearches": [],
+        "category": "",
+        "channel": "真人剧"
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchCategories",
+          "assignTo": "state.categories",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "category": "${state.categories.1.value}"
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHome",
+          "params": {
+            "page": 1
+          },
+          "assignTo": "state.backdropItems",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "loading": true
+          }
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "keyword": "${route.keyword}",
+            "page": 1
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "search",
+          "params": {
+            "page": 1
+          },
+          "assignTo": "state.results",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "loading": false
+          }
+        }
+      ],
+      "pagination": {
+        "pipeline": "search",
+        "assignTo": "state.results",
+        "mode": "page",
+        "paramKey": "page"
+      },
+      "root": {
+        "id": "search-root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "search-backdrop-title",
+            "type": "Text",
+            "props": {
+              "text": "榜单",
+              "size": "lg",
+              "weight": "bold"
+            },
+            "visibleWhen": {
+              "value": "${state.sheetOpen}",
+              "eq": true
+            }
+          },
+          {
+            "id": "search-backdrop-grid",
+            "type": "Grid",
+            "props": {
+              "columns": {
+                "mobile": 3,
+                "tablet": 5,
+                "desktop": 6
+              },
+              "gap": 12,
+              "aspectRatio": 0.58
+            },
+            "bind": "${state.backdropItems}",
+            "itemTemplate": {
+              "id": "search-backdrop-grid-card",
+              "type": "MediaCard",
+              "variant": "clean-poster",
+              "props": {
+                "title": "${item.title}",
+                "cover": "${item.cover}",
+                "badge": "${item.badge}",
+                "subtitle": "${item.subtitle}"
+              },
+              "onClick": [
+                {
+                  "type": "navigate",
+                  "page": "detail",
+                  "params": {
+                    "id": "${item.id}",
+                    "title": "${item.title}",
+                    "cover": "${item.cover}",
+                    "detailUrl": "${item.url}",
+                    "channel": "${state.category}"
+                  }
+                }
+              ]
+            },
+            "visibleWhen": {
+              "value": "${state.sheetOpen}",
+              "eq": true
+            }
+          },
+          {
+            "id": "search-back",
+            "type": "ActionButton",
+            "variant": "ghost",
+            "props": {
+              "label": "返回发现"
+            },
+            "onClick": [
+              {
+                "type": "navigateBack",
+                "delta": 1
+              }
+            ],
+            "visibleWhen": false
+          },
+          {
+            "id": "search-input",
+            "type": "SearchBar",
+            "props": {
+              "placeholder": "搜索短剧、漫剧或作品名",
+              "showHistory": true,
+              "showSuggestions": true,
+              "value": "${state.keyword}"
+            },
+            "onSubmit": [
+              {
+                "type": "setState",
+                "patch": {
+                  "keyword": "${event.keyword}",
+                  "page": 1,
+                  "error": ""
+                }
+              },
+              {
+                "type": "setState",
+                "patch": {
+                  "loading": true
+                }
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "search",
+                "params": {
+                  "page": 1
+                },
+                "assignTo": "state.results",
+                "errorTo": "state.error"
+              },
+              {
+                "type": "setState",
+                "patch": {
+                  "loading": false
+                }
+              }
+            ],
+            "visibleWhen": false
+          },
+          {
+            "id": "search-scope-note",
+            "type": "Text",
+            "props": {
+              "text": "搜索接口暂未验证签名；请求失败时显示错误，不会切换到旧规则。",
+              "size": "xs",
+              "tone": "muted"
+            },
+            "visibleWhen": false
+          },
+          {
+            "id": "search-error",
+            "type": "Text",
+            "props": {
+              "text": "${state.error}",
+              "size": "xs",
+              "tone": "danger"
+            },
+            "visibleWhen": false
+          },
+          {
+            "id": "search-loading",
+            "type": "If",
+            "props": {
+              "condition": "${state.loading}"
+            },
+            "thenChild": {
+              "id": "search-loading-progress",
+              "type": "Progress",
+              "props": {
+                "value": 30,
+                "max": 100,
+                "mode": "linear",
+                "label": "加载中",
+                "tone": "accent"
+              }
+            },
+            "elseChild": {
+              "id": "search-loading-spacer",
+              "type": "Spacer"
+            },
+            "visibleWhen": false
+          },
+          {
+            "id": "search-empty-hint",
+            "type": "Text",
+            "props": {
+              "text": "没有结果时可调整关键词后重试。",
+              "size": "xs",
+              "tone": "muted"
+            },
+            "visibleWhen": false
+          },
+          {
+            "id": "search-retry",
+            "type": "ActionButton",
+            "variant": "outline",
+            "props": {
+              "label": "重试搜索"
+            },
+            "onClick": [
+              {
+                "type": "setState",
+                "patch": {
+                  "loading": true
+                }
+              },
+              {
+                "type": "fetchPipeline",
+                "pipeline": "search",
+                "params": {
+                  "page": 1
+                },
+                "assignTo": "state.results",
+                "errorTo": "state.error"
+              },
+              {
+                "type": "setState",
+                "patch": {
+                  "loading": false
+                }
+              }
+            ],
+            "visibleWhen": false
+          },
+          {
+            "id": "search-results",
+            "type": "Grid",
+            "props": {
+              "columns": {
+                "mobile": 2,
+                "tablet": 4,
+                "desktop": 5
+              },
+              "gap": 14
+            },
+            "bind": "${state.results}",
+            "itemTemplate": {
+              "id": "search-card",
+              "type": "MediaCard",
+              "variant": "glass-reflective",
+              "props": {
+                "title": "${item.title}",
+                "cover": "${item.cover}",
+                "badge": "${item.badge}",
+                "subtitle": "${item.subtitle}"
+              },
+              "onClick": [
+                {
+                  "type": "navigate",
+                  "page": "detail",
+                  "params": {
+                    "id": "${item.id}",
+                    "title": "${item.title}",
+                    "cover": "${item.cover}",
+                    "detailUrl": "${item.url}",
+                    "channel": "drama-real"
+                  }
+                }
+              ]
+            },
+            "visibleWhen": {
+              "value": "${state.sheetOpen}",
+              "eq": false
+            }
+          },
+          {
+            "id": "search-sheet",
+            "type": "BottomSheet",
+            "props": {
+              "open": "${state.sheetOpen}",
+              "expanded": true,
+              "expandedHeight": 92
+            },
+            "onClick": [
+              {
+                "type": "setState",
+                "patch": {
+                  "sheetOpen": false
+                }
+              }
+            ],
+            "children": [
+              {
+                "id": "search-sheet-header",
+                "type": "Row",
+                "props": {
+                  "justify": "between",
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "search-sheet-title",
+                    "type": "Text",
+                    "props": {
+                      "text": "搜索",
+                      "size": "xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "search-sheet-close",
+                    "type": "ActionButton",
+                    "variant": "ghost",
+                    "props": {
+                      "label": "×"
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "sheetOpen": false
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "search-sheet-prompt",
+                "type": "Text",
+                "props": {
+                  "text": "想看什么？",
+                  "size": "xl",
+                  "weight": "medium"
+                }
+              },
+              {
+                "id": "search-sheet-hint",
+                "type": "Text",
+                "props": {
+                  "text": "按片名、演员或关键词查找影片。",
+                  "size": "sm",
+                  "tone": "muted"
+                }
+              },
+              {
+                "id": "search-sheet-input",
+                "type": "SearchBar",
+                "props": {
+                  "placeholder": "片名、演员、关键词",
+                  "showHistory": true,
+                  "showSuggestions": true,
+                  "value": "${state.keyword}"
+                },
+                "onSubmit": [
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "keyword": "${event.keyword}",
+                      "page": 1,
+                      "error": ""
+                    }
+                  },
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "loading": true
+                    }
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "search",
+                    "params": {
+                      "page": 1
+                    },
+                    "assignTo": "state.results",
+                    "errorTo": "state.error"
+                  },
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "loading": false
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "search-sheet-recent",
+                "type": "Section",
+                "props": {
+                  "title": "最近搜索",
+                  "trailingText": "清空"
+                },
+                "onClick": [
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "recentSearches": []
+                    }
+                  }
+                ],
+                "children": [
+                  {
+                    "id": "search-sheet-history",
+                    "type": "ChipGroup",
+                    "props": {
+                      "options": "${state.recentSearches}",
+                      "value": "${state.keyword}"
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "keyword": "${event.value}",
+                          "page": 1
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "search",
+                        "params": {
+                          "page": 1,
+                          "keyword": "${event.value}"
+                        },
+                        "assignTo": "state.results",
+                        "errorTo": "state.error"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "search-sheet-bottom-nav",
+                "type": "BottomNav",
+                "props": {
+                  "presentation": "icon-label",
+                  "activeValue": "${state.activeTab}",
+                  "sheetSlot": "footer",
+                  "items": [
+                    {
+                      "key": "home",
+                      "label": "首页",
+                      "icon": "home",
+                      "page": "home"
+                    },
+                    {
+                      "key": "search",
+                      "label": "搜索",
+                      "icon": "search",
+                      "page": "search"
+                    },
+                    {
+                      "key": "library",
+                      "label": "片库",
+                      "icon": "library",
+                      "page": "library"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "detail": {
+      "title": "作品详情",
+      "paramsSchema": {
+        "required": [
+          "id",
+          "title",
+          "channel"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "cover": {
+            "type": "string"
+          },
+          "detailUrl": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          }
+        }
+      },
+      "state": {
+        "detail": {
+          "id": "",
+          "title": "",
+          "cover": "",
+          "description": "",
+          "playlists": []
+        },
+        "favorite": {
+          "favorited": false,
+          "label": "加入收藏"
+        },
+        "error": "",
+        "loading": false,
+        "sheetExpanded": false,
+        "reverseEpisodes": false
+      },
+      "onLoad": [
+        {
+          "type": "setState",
+          "patch": {
+            "loading": true
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchDetail",
+          "assignTo": "state.detail",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "checkFavorite",
+          "assignTo": "state.favorite"
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "loading": false
+          }
+        }
+      ],
+      "root": {
+        "id": "detail-root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "detail-back",
+            "type": "ActionButton",
+            "variant": "ghost",
+            "props": {
+              "label": "返回"
+            },
+            "onClick": [
+              {
+                "type": "navigateBack",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "id": "detail-header",
+            "type": "DetailHeader",
+            "props": {
+              "title": "${state.detail.title}",
+              "cover": "${state.detail.cover}",
+              "description": "${state.detail.description}"
+            }
+          },
+          {
+            "id": "detail-loading",
+            "type": "If",
+            "props": {
+              "condition": "${state.loading}"
+            },
+            "thenChild": {
+              "id": "detail-loading-progress",
+              "type": "Progress",
+              "props": {
+                "value": 30,
+                "max": 100,
+                "mode": "linear",
+                "label": "加载中",
+                "tone": "accent"
+              }
+            },
+            "elseChild": {
+              "id": "detail-loading-spacer",
+              "type": "Spacer"
+            }
+          },
+          {
+            "id": "detail-actions",
+            "type": "Row",
+            "children": [
+              {
+                "id": "detail-favorite",
+                "type": "ActionButton",
+                "variant": "capsule",
+                "props": {
+                  "label": "${state.favorite.label}"
+                },
+                "onClick": [
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "toggleFavorite",
+                    "assignTo": "state.favorite"
+                  }
+                ]
+              },
+              {
+                "id": "detail-retry",
+                "type": "ActionButton",
+                "variant": "ghost",
+                "props": {
+                  "label": "刷新详情"
+                },
+                "onClick": [
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "loading": true
+                    }
+                  },
+                  {
+                    "type": "fetchPipeline",
+                    "pipeline": "fetchDetail",
+                    "assignTo": "state.detail",
+                    "errorTo": "state.error"
+                  },
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "loading": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "detail-error",
+            "type": "Text",
+            "props": {
+              "text": "${state.error}",
+              "size": "xs",
+              "tone": "danger"
+            }
+          },
+          {
+            "id": "detail-channel-content",
+            "type": "Match",
+            "props": {
+              "value": "${route.channel}"
+            },
+            "cases": {
+              "真人剧": {
+                "id": "detail-real-episodes",
+                "type": "SeasonEpisodePicker",
+                "bind": "${state.detail.playlists}",
+                "props": {
+                  "seasonLayout": "tabs",
+                  "episodeLayout": "grid",
+                  "preserveEpisodeById": true
+                },
+                "onClick": [
+                  {
+                    "type": "playMedia",
+                    "mediaType": "video",
+                    "resolvePlayPipeline": "resolvePlay",
+                    "url": "${item.url}",
+                    "title": "${state.detail.title}",
+                    "episodeTitle": "${item.name}"
+                  }
+                ]
+              },
+              "漫剧": {
+                "id": "detail-anime-episodes",
+                "type": "SeasonEpisodePicker",
+                "bind": "${state.detail.playlists}",
+                "props": {
+                  "seasonLayout": "tabs",
+                  "episodeLayout": "grid",
+                  "preserveEpisodeById": true
+                },
+                "onClick": [
+                  {
+                    "type": "playMedia",
+                    "mediaType": "video",
+                    "resolvePlayPipeline": "resolvePlay",
+                    "url": "${item.url}",
+                    "title": "${state.detail.title}",
+                    "episodeTitle": "${item.name}"
+                  }
+                ]
+              },
+              "AI剧": {
+                "id": "detail-ai-episodes",
+                "type": "SeasonEpisodePicker",
+                "bind": "${state.detail.playlists}",
+                "props": {
+                  "seasonLayout": "tabs",
+                  "episodeLayout": "grid",
+                  "preserveEpisodeById": true
+                },
+                "onClick": [
+                  {
+                    "type": "playMedia",
+                    "mediaType": "video",
+                    "resolvePlayPipeline": "resolvePlay",
+                    "url": "${item.url}",
+                    "title": "${state.detail.title}",
+                    "episodeTitle": "${item.name}"
+                  }
+                ]
+              },
+              "漫画": {
+                "id": "detail-comic-entry",
+                "type": "Section",
+                "props": {
+                  "title": "漫画目录"
+                },
+                "children": [
+                  {
+                    "id": "detail-comic-hint",
+                    "type": "Text",
+                    "props": {
+                      "text": "漫画目录由红果接口直连加载；接口失败时显示重试提示。",
+                      "size": "sm",
+                      "tone": "muted"
+                    }
+                  },
+                  {
+                    "id": "detail-comic-open",
+                    "type": "ActionButton",
+                    "variant": "primary",
+                    "props": {
+                      "label": "打开漫画目录"
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "comicCatalog",
+                        "params": {
+                          "id": "${route.id}",
+                          "title": "${route.title}",
+                          "cover": "${route.cover}",
+                          "detailUrl": "${route.detailUrl}"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "小说": {
+                "id": "detail-novel-entry",
+                "type": "Section",
+                "props": {
+                  "title": "小说章节"
+                },
+                "children": [
+                  {
+                    "id": "detail-novel-hint",
+                    "type": "Text",
+                    "props": {
+                      "text": "小说章节与正文由红果接口直连加载；接口失败时显示重试提示。",
+                      "size": "sm",
+                      "tone": "muted"
+                    }
+                  },
+                  {
+                    "id": "detail-novel-open",
+                    "type": "ActionButton",
+                    "variant": "primary",
+                    "props": {
+                      "label": "打开章节目录"
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "novelCatalog",
+                        "params": {
+                          "id": "${route.id}",
+                          "title": "${route.title}",
+                          "cover": "${route.cover}",
+                          "detailUrl": "${route.detailUrl}"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "听书": {
+                "id": "detail-audio-entry",
+                "type": "Section",
+                "props": {
+                  "title": "听书"
+                },
+                "children": [
+                  {
+                    "id": "detail-audio-hint",
+                    "type": "Text",
+                    "props": {
+                      "text": "听书目录由红果接口直连加载，播放地址交给宿主音频播放器。",
+                      "size": "sm",
+                      "tone": "muted"
+                    }
+                  },
+                  {
+                    "id": "detail-audio-open",
+                    "type": "ActionButton",
+                    "variant": "primary",
+                    "props": {
+                      "label": "打开听书目录"
+                    },
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "audioQueue",
+                        "params": {
+                          "id": "${route.id}",
+                          "title": "${route.title}",
+                          "cover": "${route.cover}",
+                          "detailUrl": "${route.detailUrl}"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "defaultCase": {
+              "id": "detail-unknown-channel",
+              "type": "Text",
+              "props": {
+                "text": "频道映射未识别，请返回内容列表重试。",
+                "size": "sm",
+                "tone": "warning"
+              }
+            },
+            "visibleWhen": false
+          },
+          {
+            "id": "detail-episode-sheet",
+            "type": "BottomSheet",
+            "props": {
+              "open": true,
+              "expanded": "${state.sheetExpanded}",
+              "peekHeight": 45,
+              "expandedHeight": 92
+            },
+            "onChange": [
+              {
+                "type": "setState",
+                "patch": {
+                  "sheetExpanded": "${event.value}"
+                }
+              }
+            ],
+            "children": [
+              {
+                "id": "detail-sheet-heading",
+                "type": "Row",
+                "props": {
+                  "justify": "between",
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "detail-sheet-title",
+                    "type": "Text",
+                    "props": {
+                      "text": "选集 · 共 ${state.detail.episodeCount || state.detail.playlists.0.episodes.length} 集",
+                      "size": "lg",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "detail-sheet-expand",
+                    "type": "ActionButton",
+                    "variant": "soft",
+                    "props": {
+                      "label": "展开"
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "sheetExpanded": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "detail-sheet-description",
+                "type": "Text",
+                "props": {
+                  "text": "${state.detail.description}",
+                  "size": "sm"
+                }
+              },
+              {
+                "id": "detail-sheet-full-intro",
+                "type": "ActionButton",
+                "variant": "ghost",
+                "props": {
+                  "label": "查看完整简介"
+                },
+                "onClick": [
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "sheetExpanded": true
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "detail-sheet-resume",
+                "type": "ActionButton",
+                "variant": "primary",
+                "props": {
+                  "label": "▶ 继续播放 · ${state.detail.playlists.0.episodes.0.name}"
+                },
+                "onClick": [
+                  {
+                    "type": "playMedia",
+                    "mediaType": "video",
+                    "resolvePlayPipeline": "resolvePlay",
+                    "url": "${state.detail.playlists.0.episodes.0.url}",
+                    "title": "${state.detail.title}",
+                    "episodeTitle": "${state.detail.playlists.0.episodes.0.name}"
+                  }
+                ]
+              },
+              {
+                "id": "detail-sheet-actions",
+                "type": "Row",
+                "props": {
+                  "gap": 8
+                },
+                "children": [
+                  {
+                    "id": "detail-sheet-order",
+                    "type": "Match",
+                    "props": {
+                      "value": "${state.reverseEpisodes}"
+                    },
+                    "cases": {
+                      "true": {
+                        "id": "detail-sheet-order-desc",
+                        "type": "ActionButton",
+                        "variant": "soft",
+                        "props": {
+                          "label": "倒序"
+                        },
+                        "onClick": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "reverseEpisodes": false
+                            }
+                          }
+                        ]
+                      },
+                      "false": {
+                        "id": "detail-sheet-order-asc",
+                        "type": "ActionButton",
+                        "variant": "soft",
+                        "props": {
+                          "label": "正序"
+                        },
+                        "onClick": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "reverseEpisodes": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "defaultCase": {
+                      "id": "detail-sheet-order-default",
+                      "type": "ActionButton",
+                      "variant": "soft",
+                      "props": {
+                        "label": "正序"
+                      },
+                      "onClick": [
+                        {
+                          "type": "setState",
+                          "patch": {
+                            "reverseEpisodes": true
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "detail-sheet-all",
+                    "type": "ActionButton",
+                    "variant": "soft",
+                    "props": {
+                      "label": "全集"
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "sheetExpanded": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "detail-sheet-favorite",
+                    "type": "ActionButton",
+                    "variant": "soft",
+                    "props": {
+                      "label": "${state.favorite.label}"
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "toggleFavorite",
+                        "assignTo": "state.favorite"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "detail-sheet-season-line",
+                "type": "Text",
+                "props": {
+                  "text": "线路：${state.detail.playlists.0.sourceName}（共 ${state.detail.playlists.length} 条）"
+                }
+              },
+              {
+                "id": "sheet-detail-channel-content",
+                "type": "Match",
+                "props": {
+                  "value": "${route.channel}"
+                },
+                "cases": {
+                  "真人剧": {
+                    "id": "sheet-detail-real-episodes",
+                    "type": "SeasonEpisodePicker",
+                    "bind": "${state.detail.playlists}",
+                    "props": {
+                      "seasonLayout": "tabs",
+                      "episodeLayout": "grid",
+                      "preserveEpisodeById": true,
+                      "episodeColumns": 6,
+                      "reverseEpisodes": "${state.reverseEpisodes}"
+                    },
+                    "onClick": [
+                      {
+                        "type": "playMedia",
+                        "mediaType": "video",
+                        "resolvePlayPipeline": "resolvePlay",
+                        "url": "${item.url}",
+                        "title": "${state.detail.title}",
+                        "episodeTitle": "${item.name}"
+                      }
+                    ]
+                  },
+                  "漫剧": {
+                    "id": "sheet-detail-anime-episodes",
+                    "type": "SeasonEpisodePicker",
+                    "bind": "${state.detail.playlists}",
+                    "props": {
+                      "seasonLayout": "tabs",
+                      "episodeLayout": "grid",
+                      "preserveEpisodeById": true,
+                      "episodeColumns": 6,
+                      "reverseEpisodes": "${state.reverseEpisodes}"
+                    },
+                    "onClick": [
+                      {
+                        "type": "playMedia",
+                        "mediaType": "video",
+                        "resolvePlayPipeline": "resolvePlay",
+                        "url": "${item.url}",
+                        "title": "${state.detail.title}",
+                        "episodeTitle": "${item.name}"
+                      }
+                    ]
+                  },
+                  "AI剧": {
+                    "id": "sheet-detail-ai-episodes",
+                    "type": "SeasonEpisodePicker",
+                    "bind": "${state.detail.playlists}",
+                    "props": {
+                      "seasonLayout": "tabs",
+                      "episodeLayout": "grid",
+                      "preserveEpisodeById": true,
+                      "episodeColumns": 6,
+                      "reverseEpisodes": "${state.reverseEpisodes}"
+                    },
+                    "onClick": [
+                      {
+                        "type": "playMedia",
+                        "mediaType": "video",
+                        "resolvePlayPipeline": "resolvePlay",
+                        "url": "${item.url}",
+                        "title": "${state.detail.title}",
+                        "episodeTitle": "${item.name}"
+                      }
+                    ]
+                  },
+                  "漫画": {
+                    "id": "sheet-detail-comic-entry",
+                    "type": "Section",
+                    "props": {
+                      "title": "漫画目录"
+                    },
+                    "children": [
+                      {
+                        "id": "sheet-detail-comic-hint",
+                        "type": "Text",
+                        "props": {
+                          "text": "漫画目录由红果接口直连加载；接口失败时显示重试提示。",
+                          "size": "sm",
+                          "tone": "muted"
+                        }
+                      },
+                      {
+                        "id": "sheet-detail-comic-open",
+                        "type": "ActionButton",
+                        "variant": "primary",
+                        "props": {
+                          "label": "打开漫画目录"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "comicCatalog",
+                            "params": {
+                              "id": "${route.id}",
+                              "title": "${route.title}",
+                              "cover": "${route.cover}",
+                              "detailUrl": "${route.detailUrl}"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "小说": {
+                    "id": "sheet-detail-novel-entry",
+                    "type": "Section",
+                    "props": {
+                      "title": "小说章节"
+                    },
+                    "children": [
+                      {
+                        "id": "sheet-detail-novel-hint",
+                        "type": "Text",
+                        "props": {
+                          "text": "小说章节与正文由红果接口直连加载；接口失败时显示重试提示。",
+                          "size": "sm",
+                          "tone": "muted"
+                        }
+                      },
+                      {
+                        "id": "sheet-detail-novel-open",
+                        "type": "ActionButton",
+                        "variant": "primary",
+                        "props": {
+                          "label": "打开章节目录"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "novelCatalog",
+                            "params": {
+                              "id": "${route.id}",
+                              "title": "${route.title}",
+                              "cover": "${route.cover}",
+                              "detailUrl": "${route.detailUrl}"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "听书": {
+                    "id": "sheet-detail-audio-entry",
+                    "type": "Section",
+                    "props": {
+                      "title": "听书"
+                    },
+                    "children": [
+                      {
+                        "id": "sheet-detail-audio-hint",
+                        "type": "Text",
+                        "props": {
+                          "text": "听书目录由红果接口直连加载，播放地址交给宿主音频播放器。",
+                          "size": "sm",
+                          "tone": "muted"
+                        }
+                      },
+                      {
+                        "id": "sheet-detail-audio-open",
+                        "type": "ActionButton",
+                        "variant": "primary",
+                        "props": {
+                          "label": "打开听书目录"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "audioQueue",
+                            "params": {
+                              "id": "${route.id}",
+                              "title": "${route.title}",
+                              "cover": "${route.cover}",
+                              "detailUrl": "${route.detailUrl}"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "defaultCase": {
+                  "id": "sheet-detail-unknown-channel",
+                  "type": "Text",
+                  "props": {
+                    "text": "频道映射未识别，请返回内容列表重试。",
+                    "size": "sm",
+                    "tone": "warning"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "library": {
+      "title": "我的片单",
+      "state": {
+        "favorites": [],
+        "history": [],
+        "error": "",
+        "activeTab": "library",
+        "sheetOpen": true,
+        "libraryTab": "favorites",
+        "libraryView": "grid",
+        "backdropItems": [],
+        "category": "",
+        "channel": "漫剧"
+      },
+      "onLoad": [
+        {
+          "type": "setState",
+          "patch": {
+            "libraryTab": "${route.tab || 'favorites'}"
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchCategories",
+          "assignTo": "state.categories",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "category": "${state.categories.1.value}"
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHome",
+          "params": {
+            "page": 1
+          },
+          "assignTo": "state.backdropItems",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadFavorites",
+          "assignTo": "state.favorites",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "loadHistory",
+          "assignTo": "state.history",
+          "errorTo": "state.error"
+        }
+      ],
+      "root": {
+        "id": "library-root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "library-backdrop-title",
+            "type": "Text",
+            "props": {
+              "text": "榜单",
+              "size": "lg",
+              "weight": "bold"
+            },
+            "visibleWhen": {
+              "value": "${state.sheetOpen}",
+              "eq": true
+            }
+          },
+          {
+            "id": "library-backdrop-grid",
+            "type": "Grid",
+            "props": {
+              "columns": {
+                "mobile": 3,
+                "tablet": 5,
+                "desktop": 6
+              },
+              "gap": 12,
+              "aspectRatio": 0.58
+            },
+            "bind": "${state.backdropItems}",
+            "itemTemplate": {
+              "id": "library-backdrop-grid-card",
+              "type": "MediaCard",
+              "variant": "clean-poster",
+              "props": {
+                "title": "${item.title}",
+                "cover": "${item.cover}",
+                "badge": "${item.badge}",
+                "subtitle": "${item.subtitle}"
+              },
+              "onClick": [
+                {
+                  "type": "navigate",
+                  "page": "detail",
+                  "params": {
+                    "id": "${item.id}",
+                    "title": "${item.title}",
+                    "cover": "${item.cover}",
+                    "detailUrl": "${item.url}",
+                    "channel": "${state.category}"
+                  }
+                }
+              ]
+            },
+            "visibleWhen": {
+              "value": "${state.sheetOpen}",
+              "eq": true
+            }
+          },
+          {
+            "id": "library-sheet",
+            "type": "BottomSheet",
+            "props": {
+              "open": "${state.sheetOpen}",
+              "expanded": true,
+              "expandedHeight": 92
+            },
+            "onClick": [
+              {
+                "type": "setState",
+                "patch": {
+                  "sheetOpen": false
+                }
+              }
+            ],
+            "children": [
+              {
+                "id": "library-sheet-header",
+                "type": "Row",
+                "props": {
+                  "justify": "between",
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "library-sheet-title",
+                    "type": "Text",
+                    "props": {
+                      "text": "我的视频",
+                      "size": "xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "library-sheet-close",
+                    "type": "ActionButton",
+                    "variant": "ghost",
+                    "props": {
+                      "label": "×"
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "sheetOpen": false
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "library-count",
+                "type": "Text",
+                "props": {
+                  "text": "共 ${state.favorites.length} 部",
+                  "size": "sm",
+                  "tone": "muted"
+                }
+              },
+              {
+                "id": "library-tabs",
+                "type": "FilterBar",
+                "variant": "segmented",
+                "props": {
+                  "options": [
+                    {
+                      "label": "我的视频",
+                      "value": "favorites"
+                    },
+                    {
+                      "label": "历史记录",
+                      "value": "history"
+                    }
+                  ],
+                  "activeValue": "${state.libraryTab}"
+                },
+                "onChange": [
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "libraryTab": "${event.value}"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "library-view",
+                "type": "ChipGroup",
+                "props": {
+                  "options": [
+                    {
+                      "label": "列表",
+                      "value": "list"
+                    },
+                    {
+                      "label": "网格",
+                      "value": "grid"
+                    },
+                    {
+                      "label": "管理",
+                      "value": "manage"
+                    }
+                  ],
+                  "value": "${state.libraryView}"
+                },
+                "onChange": [
+                  {
+                    "type": "setState",
+                    "patch": {
+                      "libraryView": "${event.value}"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "library-sheet-error",
+                "type": "Text",
+                "props": {
+                  "text": "${state.error}",
+                  "size": "xs",
+                  "tone": "danger"
+                }
+              },
+              {
+                "id": "library-content",
+                "type": "Match",
+                "props": {
+                  "value": "${state.libraryTab}"
+                },
+                "cases": {
+                  "favorites": {
+                    "id": "library-favorites-state",
+                    "type": "If",
+                    "props": {
+                      "condition": {
+                        "value": "${state.favorites}",
+                        "empty": true
+                      }
+                    },
+                    "thenChild": {
+                      "id": "library-favorites-state-empty",
+                      "type": "Column",
+                      "props": {
+                        "centered": true,
+                        "gap": 8
+                      },
+                      "children": [
+                        {
+                          "id": "library-favorites-state-icon",
+                          "type": "Badge",
+                          "props": {
+                            "text": "▦"
+                          }
+                        },
+                        {
+                          "id": "library-favorites-state-title",
+                          "type": "Text",
+                          "props": {
+                            "text": "还没有收藏",
+                            "size": "lg",
+                            "weight": "bold"
+                          }
+                        },
+                        {
+                          "id": "library-favorites-state-hint",
+                          "type": "Text",
+                          "props": {
+                            "text": "在详情页点击收藏，就会出现在这里",
+                            "size": "sm",
+                            "tone": "muted"
+                          }
+                        }
+                      ]
+                    },
+                    "elseChild": {
+                      "id": "library-favorites-state-list",
+                      "type": "DataList",
+                      "bind": "${state.favorites}",
+                      "itemTemplate": {
+                        "id": "library-favorites-state-item",
+                        "type": "MediaCard",
+                        "variant": "clean-poster",
+                        "props": {
+                          "title": "${item.title}",
+                          "cover": "${item.cover}",
+                          "badge": "${item.badge}",
+                          "subtitle": "${item.subtitle}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "id": "${item.id}",
+                              "title": "${item.title}",
+                              "cover": "${item.cover}",
+                              "detailUrl": "${item.detailUrl}",
+                              "channel": "${item.channel}"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "history": {
+                    "id": "library-history-state",
+                    "type": "If",
+                    "props": {
+                      "condition": {
+                        "value": "${state.history}",
+                        "empty": true
+                      }
+                    },
+                    "thenChild": {
+                      "id": "library-history-state-empty",
+                      "type": "Column",
+                      "props": {
+                        "centered": true,
+                        "gap": 8
+                      },
+                      "children": [
+                        {
+                          "id": "library-history-state-icon",
+                          "type": "Badge",
+                          "props": {
+                            "text": "▦"
+                          }
+                        },
+                        {
+                          "id": "library-history-state-title",
+                          "type": "Text",
+                          "props": {
+                            "text": "还没有观看记录",
+                            "size": "lg",
+                            "weight": "bold"
+                          }
+                        },
+                        {
+                          "id": "library-history-state-hint",
+                          "type": "Text",
+                          "props": {
+                            "text": "播放过的作品会显示在这里",
+                            "size": "sm",
+                            "tone": "muted"
+                          }
+                        }
+                      ]
+                    },
+                    "elseChild": {
+                      "id": "library-history-state-list",
+                      "type": "DataList",
+                      "bind": "${state.history}",
+                      "itemTemplate": {
+                        "id": "library-history-state-item",
+                        "type": "MediaCard",
+                        "variant": "clean-poster",
+                        "props": {
+                          "title": "${item.title}",
+                          "cover": "${item.cover}",
+                          "badge": "${item.badge}",
+                          "subtitle": "${item.subtitle}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "id": "${item.id}",
+                              "title": "${item.title}",
+                              "cover": "${item.cover}",
+                              "detailUrl": "${item.detailUrl}",
+                              "channel": "${item.channel}"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "defaultCase": {
+                  "id": "library-empty-state",
+                  "type": "If",
+                  "props": {
+                    "condition": {
+                      "value": "${state.favorites}",
+                      "empty": true
+                    }
+                  },
+                  "thenChild": {
+                    "id": "library-empty-state-empty",
+                    "type": "Column",
+                    "props": {
+                      "centered": true,
+                      "gap": 8
+                    },
+                    "children": [
+                      {
+                        "id": "library-empty-state-icon",
+                        "type": "Badge",
+                        "props": {
+                          "text": "▦"
+                        }
+                      },
+                      {
+                        "id": "library-empty-state-title",
+                        "type": "Text",
+                        "props": {
+                          "text": "还没有收藏",
+                          "size": "lg",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "library-empty-state-hint",
+                        "type": "Text",
+                        "props": {
+                          "text": "在详情页点击收藏，就会出现在这里",
+                          "size": "sm",
+                          "tone": "muted"
+                        }
+                      }
+                    ]
+                  },
+                  "elseChild": {
+                    "id": "library-empty-state-list",
+                    "type": "DataList",
+                    "bind": "${state.favorites}",
+                    "itemTemplate": {
+                      "id": "library-empty-state-item",
+                      "type": "MediaCard",
+                      "variant": "clean-poster",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}",
+                        "badge": "${item.badge}",
+                        "subtitle": "${item.subtitle}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}",
+                            "detailUrl": "${item.detailUrl}",
+                            "channel": "${item.channel}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "id": "library-sheet-bottom-nav",
+                "type": "BottomNav",
+                "props": {
+                  "presentation": "icon-label",
+                  "activeValue": "${state.activeTab}",
+                  "sheetSlot": "footer",
+                  "items": [
+                    {
+                      "key": "home",
+                      "label": "首页",
+                      "icon": "home",
+                      "page": "home"
+                    },
+                    {
+                      "key": "search",
+                      "label": "搜索",
+                      "icon": "search",
+                      "page": "search"
+                    },
+                    {
+                      "key": "library",
+                      "label": "片库",
+                      "icon": "library",
+                      "page": "library"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "novelCatalog": {
+      "title": "小说目录",
+      "paramsSchema": {
+        "required": [
+          "id",
+          "title",
+          "detailUrl"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "cover": {
+            "type": "string"
+          },
+          "detailUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "state": {
+        "chapters": [],
+        "page": 1,
+        "error": ""
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchNovelCatalog",
+          "params": {
+            "page": 1
+          },
+          "assignTo": "state.chapters",
+          "errorTo": "state.error"
+        }
+      ],
+      "pagination": {
+        "pipeline": "fetchNovelCatalog",
+        "assignTo": "state.chapters",
+        "mode": "page",
+        "paramKey": "page"
+      },
+      "root": {
+        "id": "novel-catalog-root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "novel-catalog-title",
+            "type": "Text",
+            "props": {
+              "text": "${route.title}",
+              "size": "xl",
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "novel-catalog-error",
+            "type": "Text",
+            "props": {
+              "text": "${state.error}",
+              "size": "xs",
+              "tone": "danger"
+            }
+          },
+          {
+            "id": "novel-chapters",
+            "type": "DataList",
+            "bind": "${state.chapters}",
+            "itemTemplate": {
+              "id": "novel-chapter-card",
+              "type": "MediaCard",
+              "props": {
+                "title": "${item.title}",
+                "cover": "${item.cover}",
+                "badge": "${item.badge}",
+                "subtitle": "${item.subtitle}"
+              },
+              "onClick": [
+                {
+                  "type": "navigate",
+                  "page": "novelReader",
+                  "params": {
+                    "bookId": "${route.id}",
+                    "title": "${item.title}",
+                    "url": "${item.url}"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "novelReader": {
+      "title": "小说阅读",
+      "paramsSchema": {
+        "required": [
+          "bookId",
+          "title",
+          "url"
+        ],
+        "properties": {
+          "bookId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "state": {
+        "content": [],
+        "error": ""
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchNovelText",
+          "assignTo": "state.content",
+          "errorTo": "state.error"
+        }
+      ],
+      "root": {
+        "id": "novel-reader-root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "novel-reader-back",
+            "type": "ActionButton",
+            "variant": "ghost",
+            "props": {
+              "label": "返回章节"
+            },
+            "onClick": [
+              {
+                "type": "navigateBack",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "id": "novel-reader-title",
+            "type": "Text",
+            "props": {
+              "text": "${route.title}",
+              "size": "lg",
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "novel-reader-error",
+            "type": "Text",
+            "props": {
+              "text": "${state.error}",
+              "size": "xs",
+              "tone": "danger"
+            }
+          },
+          {
+            "id": "novel-reader-body",
+            "type": "DataList",
+            "bind": "${state.content}",
+            "itemTemplate": {
+              "id": "novel-reader-paragraph",
+              "type": "Text",
+              "props": {
+                "text": "${item.title}",
+                "size": "md"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "comicCatalog": {
+      "title": "漫画目录",
+      "paramsSchema": {
+        "required": [
+          "id",
+          "title",
+          "detailUrl"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "cover": {
+            "type": "string"
+          },
+          "detailUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "state": {
+        "chapters": [],
+        "page": 1,
+        "error": ""
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchComicCatalog",
+          "params": {
+            "page": 1
+          },
+          "assignTo": "state.chapters",
+          "errorTo": "state.error"
+        }
+      ],
+      "pagination": {
+        "pipeline": "fetchComicCatalog",
+        "assignTo": "state.chapters",
+        "mode": "page",
+        "paramKey": "page"
+      },
+      "root": {
+        "id": "comic-catalog-root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "comic-catalog-title",
+            "type": "Text",
+            "props": {
+              "text": "${route.title}",
+              "size": "xl",
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "comic-catalog-error",
+            "type": "Text",
+            "props": {
+              "text": "${state.error}",
+              "size": "xs",
+              "tone": "danger"
+            }
+          },
+          {
+            "id": "comic-chapters",
+            "type": "DataList",
+            "bind": "${state.chapters}",
+            "itemTemplate": {
+              "id": "comic-chapter-card",
+              "type": "MediaCard",
+              "props": {
+                "title": "${item.title}",
+                "cover": "${item.cover}",
+                "badge": "${item.badge}",
+                "subtitle": "${item.subtitle}"
+              },
+              "onClick": [
+                {
+                  "type": "navigate",
+                  "page": "comicReader",
+                  "params": {
+                    "title": "${item.title}",
+                    "url": "${item.url}"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "comicReader": {
+      "title": "漫画阅读",
+      "paramsSchema": {
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "state": {
+        "pages": [],
+        "error": ""
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchComicPages",
+          "params": {
+            "page": 1
+          },
+          "assignTo": "state.pages",
+          "errorTo": "state.error"
+        }
+      ],
+      "pagination": {
+        "pipeline": "fetchComicPages",
+        "assignTo": "state.pages",
+        "mode": "page",
+        "paramKey": "page"
+      },
+      "root": {
+        "id": "comic-reader-root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "comic-reader-back",
+            "type": "ActionButton",
+            "variant": "ghost",
+            "props": {
+              "label": "返回目录"
+            },
+            "onClick": [
+              {
+                "type": "navigateBack",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "id": "comic-reader-title",
+            "type": "Text",
+            "props": {
+              "text": "${route.title}",
+              "size": "lg",
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "comic-reader-error",
+            "type": "Text",
+            "props": {
+              "text": "${state.error}",
+              "size": "xs",
+              "tone": "danger"
+            }
+          },
+          {
+            "id": "comic-reader-pages",
+            "type": "DataList",
+            "bind": "${state.pages}",
+            "itemTemplate": {
+              "id": "comic-reader-image",
+              "type": "MediaCard",
+              "variant": "clean-poster",
+              "props": {
+                "title": "${item.title}",
+                "cover": "${item.cover}",
+                "subtitle": "${item.subtitle}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "audioQueue": {
+      "title": "听书",
+      "paramsSchema": {
+        "required": [
+          "id",
+          "title",
+          "detailUrl"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "cover": {
+            "type": "string"
+          },
+          "detailUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "state": {
+        "tracks": [],
+        "page": 1,
+        "error": ""
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchAudioQueue",
+          "params": {
+            "page": 1
+          },
+          "assignTo": "state.tracks",
+          "errorTo": "state.error"
+        }
+      ],
+      "pagination": {
+        "pipeline": "fetchAudioQueue",
+        "assignTo": "state.tracks",
+        "mode": "page",
+        "paramKey": "page"
+      },
+      "root": {
+        "id": "audio-queue-root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "audio-queue-title",
+            "type": "Text",
+            "props": {
+              "text": "${route.title}",
+              "size": "xl",
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "audio-queue-error",
+            "type": "Text",
+            "props": {
+              "text": "${state.error}",
+              "size": "xs",
+              "tone": "danger"
+            }
+          },
+          {
+            "id": "audio-queue-tracks",
+            "type": "DataList",
+            "bind": "${state.tracks}",
+            "itemTemplate": {
+              "id": "audio-track",
+              "type": "MediaCard",
+              "variant": "landscape",
+              "props": {
+                "title": "${item.title}",
+                "cover": "${item.cover}",
+                "badge": "${item.badge}",
+                "subtitle": "${item.subtitle}"
+              },
+              "onClick": [
+                {
+                  "type": "playMedia",
+                  "mediaType": "audio",
+                  "resolvePlayPipeline": "resolvePlay",
+                  "url": "${item.url}",
+                  "title": "${route.title}",
+                  "episodeTitle": "${item.title}"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ranking": {
+      "title": "榜单",
+      "state": {
+        "category": "",
+        "items": [],
+        "page": 1,
+        "error": "",
+        "loading": false,
+        "activeTab": "home",
+        "channel": "漫剧"
+      },
+      "onLoad": [
+        {
+          "type": "setState",
+          "patch": {
+            "loading": true
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchCategories",
+          "assignTo": "state.categories",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "category": "${state.categories.1.value}"
+          }
+        },
+        {
+          "type": "fetchPipeline",
+          "pipeline": "fetchHome",
+          "params": {
+            "page": 1
+          },
+          "assignTo": "state.items",
+          "errorTo": "state.error"
+        },
+        {
+          "type": "setState",
+          "patch": {
+            "loading": false
+          }
+        }
+      ],
+      "pagination": {
+        "pipeline": "fetchHome",
+        "assignTo": "state.items",
+        "mode": "page",
+        "paramKey": "page"
+      },
+      "root": {
+        "id": "ranking-root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "ranking-heading",
+            "type": "Row",
+            "props": {
+              "justify": "between"
+            },
+            "children": [
+              {
+                "id": "ranking-title",
+                "type": "Text",
+                "props": {
+                  "text": "榜单",
+                  "size": "xl",
+                  "weight": "bold"
+                }
+              },
+              {
+                "id": "ranking-page",
+                "type": "Badge",
+                "props": {
+                  "text": "第 ${state.page} 页"
+                }
+              }
+            ]
+          },
+          {
+            "id": "ranking-grid",
+            "type": "Grid",
+            "props": {
+              "columns": {
+                "mobile": 3,
+                "tablet": 5,
+                "desktop": 6
+              },
+              "gap": 12,
+              "aspectRatio": 0.58
+            },
+            "bind": "${state.items}",
+            "itemTemplate": {
+              "id": "ranking-grid-card",
+              "type": "MediaCard",
+              "variant": "clean-poster",
+              "props": {
+                "title": "${item.title}",
+                "cover": "${item.cover}",
+                "badge": "${item.badge}",
+                "subtitle": "${item.subtitle}"
+              },
+              "onClick": [
+                {
+                  "type": "navigate",
+                  "page": "detail",
+                  "params": {
+                    "id": "${item.id}",
+                    "title": "${item.title}",
+                    "cover": "${item.cover}",
+                    "detailUrl": "${item.url}",
+                    "channel": "${state.category}"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "ranking-bottom-nav",
+            "type": "BottomNav",
+            "props": {
+              "presentation": "icon-label",
+              "activeValue": "${state.activeTab}",
+              "anchor": "bottomOverlay",
+              "items": [
+                {
+                  "key": "home",
+                  "label": "首页",
+                  "icon": "home",
+                  "page": "home"
+                },
+                {
+                  "key": "search",
+                  "label": "搜索",
+                  "icon": "search",
+                  "page": "search"
+                },
+                {
+                  "key": "library",
+                  "label": "片库",
+                  "icon": "library",
+                  "page": "library"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "functions": {
+    "listChannels": {
+      "description": "返回红果规则映射的六个频道键。",
+      "returns": "CategoryItem[]",
+      "code": "return [\n  { label: '真人剧', value: 'drama-real' },\n  { label: '漫剧', value: 'drama-anime' },\n  { label: 'AI剧', value: 'drama-ai' },\n  { label: '漫画', value: 'comic' },\n  { label: '小说', value: 'novel' },\n  { label: '听书', value: 'audio' },\n];"
+    },
+    "requestRedfruit": {
+      "description": "构造红果原始 API 请求；真实网络 I/O 由 DSL http 步骤执行。",
+      "timeoutMs": 3000,
+      "code": "const action = String(params?.action || '');\nconst deviceId = String(Math.floor(100000000000000 + Math.random() * 899999999999999));\nconst query = {\n  iid: deviceId, device_id: deviceId, ac: 'wifi', channel: 'xiaomi_1967_64', aid: '1967',\n  app_name: 'novelapp', version_code: '72432', version_name: '7.2.4.32',\n  device_platform: 'android', os: 'android', ssmix: 'a', device_type: '25053RT47C',\n  device_brand: 'Redmi', language: 'zh', os_api: '36', os_version: '16',\n  manifest_version_code: '72432', resolution: '1280*2620', dpi: '520',\n  update_version_code: '72432', host_abi: 'arm64-v8a', dragon_device_type: 'phone',\n  pv_player: '72432', compliance_status: '0', need_personal_recommend: '1',\n  player_so_load: '1', is_android_pad_screen: '0',\n};\nconst channels = {\n  'drama-real': { fq: 'drama-real', tabType: 8, contentType: 1 },\n  'drama-anime': { fq: 'drama-anime', tabType: 8, contentType: 1004 },\n  'drama-ai': { fq: 'drama-ai', tabType: 8, contentType: 1004 },\n  comic: { fq: 'comic', tabType: 9 }, novel: { fq: 'novel', tabType: 25 }, audio: { fq: 'audio', tabType: 5 },\n};\nconst paths = {\n  feed: '/reading/bookapi/bookmall/tab/v', search: '/reading/bookapi/search/tab/v',\n  detail: '/reading/bookapi/detail/v', novelCatalog: '/reading/bookapi/directory/all_items/v',\n  novelText: '/api/novel/book/reader/content/v1', comicCatalog: '/reading/bookapi/search/tab/v',\n  comicPages: '/reading/bookapi/directory/all_items/v', audioQueue: '/reading/bookapi/search/tab/v',\n  resolvePlay: '/novel/player/multi_video_model/v1/' + encodeURIComponent(String(params?.id || '')) + '/',\n};\nconst path = paths[action];\nif (!path) throw new Error('未配置红果直连动作：' + action);\nif (action === 'feed') {\n  const channel = channels[String(params?.category || 'drama-anime')];\n  if (!channel) throw new Error('未配置红果频道：' + String(params?.category || ''));\n  query.fq = channel.fq; query.tab_type = String(channel.tabType);\n  query.offset = String(Math.max(0, Number(params?.page || 1) - 1));\n  query.last_search_query_from_rec = 'false'; query.last_tab_index = '0';\n  query.classic_tab_style = 'v3'; query.first_use_category_select = 'false';\n  query.last_session_video_tab_type = '0'; query.last_tab_type = '0'; query.req_rank_category_id = '0';\n  query.video_tab_cold_start = '0'; query.tab_index = '0'; query.lore_tab_style = 'v5';\n  query.landing_bottom_tab_type = '0'; query.bottom_tab_type = '0'; query.top_tab_extra = ''; query.migration_top_tab_enable = 'false';\n}\nif (['detail', 'novelCatalog', 'novelText', 'comicCatalog', 'comicPages'].includes(action)) query.book_id = String(params?.id || '');\nif (['search', 'comicCatalog', 'audioQueue'].includes(action)) {\n  query.fq = action === 'comicCatalog' ? 'comic' : action === 'audioQueue' ? 'audio' : 'drama-real';\n  query.query = String(params?.keyword || '');\n  query.offset = String(Math.max(0, Number(params?.page || 1) - 1));\n  query.count = '20';\n  query.tab_type = action === 'search' ? '1' : action === 'comicCatalog' ? '8' : '1';\n}\nif (action === 'novelText') query.item_id = String(params?.itemId || '');\nif (['novelCatalog', 'comicPages'].includes(action)) query.book_type = '0';\nconst qs = Object.keys(query).map(key => encodeURIComponent(key) + '=' + encodeURIComponent(query[key])).join('&');\nconst base = action === 'novelText' ? 'https://novel.snssdk.com' : 'https://api5-normal-sinfonlineb.fqnovel.com';\nreturn { url: base + path + '?' + qs, method: 'GET', headers: { 'User-Agent': 'com.dragon.read', Accept: 'application/json' } };"
+    },
+    "mapRedfruitResponse": {
+      "description": "映射红果原始 API 响应为 DeepApp 媒体数据。",
+      "code": "const action = String(params?.action || '');\nconst raw = input?.body ?? input?.data ?? input;\nif (!raw || (typeof raw === 'string' && !raw.trim())) throw new Error('红果直连接口返回空响应；未回退旧规则');\nconst payload = typeof raw === 'string' ? JSON.parse(raw) : raw;\nif (payload && payload.code !== undefined && Number(payload.code) !== 0) throw new Error('红果接口返回异常：' + String(payload.message || payload.code));\nconst channels = {\n  'drama-real': { tabType: 8, contentType: 1 },\n  'drama-anime': { tabType: 8, contentType: 1004 },\n  'drama-ai': { tabType: 8, contentType: 1004 },\n  comic: { tabType: 9 }, novel: { tabType: 25 }, audio: { tabType: 5 },\n};\nif (action === 'feed') {\n  const channel = channels[String(params?.category || 'drama-anime')];\n  const tab = (payload.data?.tab_item || []).find(item => Number(item.tab_type) === channel.tabType);\n  if (!tab) throw new Error('红果接口未返回频道数据：' + String(params?.category || ''));\n  const records = [];\n  const visit = node => {\n    if (Array.isArray(node)) { node.forEach(visit); return; }\n    if (!node || typeof node !== 'object') return;\n    for (const video of Array.isArray(node.video_data) ? node.video_data : []) {\n      if (channel.contentType && Number(video.content_type) !== channel.contentType) continue;\n      records.push(video);\n    }\n    for (const book of Array.isArray(node.book_data) ? node.book_data : []) records.push(book);\n    visit(node.cell_data);\n  };\n  visit(tab.cell_data);\n  const seen = new Set();\n  return records.map(item => {\n    const id = String(item.series_id || item.book_id || item.vid || '');\n    const title = String(item.title || item.book_name || '');\n    const count = Number(item.episode_cnt || item.serial_count) || 0;\n    const countText = params.category === 'comic' ? '共' + count + '话' : params.category === 'novel' ? '共' + count + '章' : params.category === 'audio' ? '共' + count + '集' : '全' + count + '集';\n    const heat = String(item.rec_text || item.rank_score || item.score || '');\n    return { id, title, cover: String(item.cover || item.thumb_url || item.thumbUri || ''), description: String(item.video_desc || item.abstract || item.description || ''), badge: count ? countText : '', subtitle: [count ? countText : '', heat].filter(Boolean).join(' · '), url: id, detailUrl: id, channel: String(params?.category || ''), extra: { seriesId: String(item.series_id || ''), videoId: String(item.vid || ''), contentType: Number(item.content_type) || 0 } };\n  }).filter(item => item.id && item.title && !seen.has(item.id) && seen.add(item.id));\n}\nif (action === 'detail') {\n  const data = payload.data || {};\n  return { id: String(data.book_id || params.id || ''), title: String(data.book_name || data.title || params.title || ''), cover: String(data.thumb_url || data.cover || params.cover || ''), summary: String(data.abstract || data.description || params.description || ''), playlists: Array.isArray(data.playlists) ? data.playlists : [] };\n}\nif (action === 'novelText') {\n  const data = payload.data || {};\n  const content = String(data.content || data.content_html || data.content_text || '');\n  if (!content) throw new Error('红果正文接口未返回正文内容');\n  return [{ id: String(params.itemId || ''), title: String(data.title || ''), content }];\n}\nif (action === 'resolvePlay') {\n  const data = payload.data || {};\n  const url = String(data.url || data.play_url || data.main_url || '');\n  if (!url) throw new Error('红果播放接口未返回可播放地址');\n  return { url, headers: data.headers && typeof data.headers === 'object' ? data.headers : {} };\n}\nconst rows = [];\nconst visit = node => {\n  if (Array.isArray(node)) { node.forEach(visit); return; }\n  if (!node || typeof node !== 'object') return;\n  const videos = Array.isArray(node.video_data) ? node.video_data : [];\n  const books = Array.isArray(node.book_data) ? node.book_data : [];\n  for (const item of [...videos, ...books]) {\n    const id = String(item.series_id || item.book_id || item.vid || '');\n    const title = String(item.title || item.book_name || '');\n    if (!id || !title) continue;\n    rows.push({ id, title, cover: String(item.cover || item.thumb_url || item.thumbUri || ''), description: String(item.video_desc || item.abstract || ''), badge: item.episode_cnt ? '全' + item.episode_cnt + '集' : '', subtitle: String(item.rec_text || item.rank_score || item.category || ''), url: id, detailUrl: id, channel: String(params.channel || '') });\n  }\n  visit(node.cell_data); visit(node.data); visit(node.search_tabs);\n};\nvisit(payload.data || payload);\nconst seen = new Set();\nconst items = rows.filter(item => !seen.has(item.id) && seen.add(item.id));\nif (['search', 'comicCatalog', 'audioQueue', 'novelCatalog', 'comicPages'].includes(action) && !items.length) throw new Error('红果接口没有返回可映射的内容记录');\nreturn items;"
+    }
+  }
+}

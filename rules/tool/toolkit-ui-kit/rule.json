@@ -6,6 +6,10 @@
   "app": {
     "id": "toolkit-ui-kit",
     "name": "通用组件库",
+    "version": 13,
+    "entryPage": "home",
+    "description": "提供五种独立海报 DSL 视图、独立列表与数据表、媒体体验及通用 DSL 积木预览与引用",
+    "author": "DeepCloud Community",
     "onboardingGuide": {
       "version": 1,
       "title": "通用组件库使用指引",
@@ -14,7 +18,9 @@
         {
           "title": "浏览组件示例",
           "description": "进入组件库查看海报、列表、表单、二维码和弹窗等演示。",
-          "checklist": ["先确认目标端支持对应组件"]
+          "checklist": [
+            "先确认目标端支持对应组件"
+          ]
         },
         {
           "title": "查看模板结构",
@@ -26,11 +32,7 @@
           "actionId": "open-capability"
         }
       ]
-    },
-    "version": 6,
-    "entryPage": "home",
-    "description": "提供海报、筛选、表格、图表、进度条、二维码、多控件表单与多态弹窗等全端通用组件演示与积木复用",
-    "author": "DeepCloud Community"
+    }
   },
   "styleRecipe": {
     "preset": "editorial",
@@ -46,7 +48,7 @@
         "id": "ui-kit-list-blocks",
         "role": "widget-provider",
         "pipeline": "listBlocks",
-        "description": "列举海报、列表、详情页、分类栏与提交表单标准组件积木",
+        "description": "列举媒体发现、搜索筛选、详情选集、收藏记录、偏好设置及通用组件积木",
         "priority": 95
       },
       {
@@ -60,7 +62,7 @@
     "mcpTools": [
       {
         "name": "ui_kit_list_blocks",
-        "description": "获取通用组件库提供的海报、分类栏、列表、详情页和表单标准积木清单",
+        "description": "获取通用组件库提供的媒体页面和基础控件标准积木清单",
         "pipeline": "listBlocks",
         "inputSchema": {
           "type": "object",
@@ -69,14 +71,14 @@
       },
       {
         "name": "ui_kit_get_block",
-        "description": "按积木 ID 读取标准 UI 组件 JSON 定义（poster-grid / category-filter / data-list / detail-episodes / submit-form）",
+        "description": "按积木 ID 读取标准 UI 组件 JSON 定义（如 media-discovery-home / media-detail-seasons / poster-grid）",
         "pipeline": "getBlockTemplate",
         "inputSchema": {
           "type": "object",
           "properties": {
             "id": {
               "type": "string",
-              "description": "组件积木 ID，如 poster-grid"
+              "description": "组件积木 ID，如 media-discovery-home"
             }
           }
         }
@@ -101,6 +103,14 @@
           "op": "hostQuery",
           "target": "static",
           "value": [
+            {
+              "id": "split-poster-hero",
+              "title": "分栏海报 Hero",
+              "category": "poster",
+              "summary": "左侧标题与状态、右侧竖版封面的分栏 Hero，可绑定影片数组并跳转详情。",
+              "recommendedProps": "Section + HeroBanner(variant: split-poster-card, bind: state.items)",
+              "refSnippet": "{\n  \"id\": \"ref_split_poster_hero\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"split-poster-hero\",\n    \"title\": \"分栏海报 Hero\"\n  }\n}"
+            },
             {
               "id": "poster-grid",
               "title": "海报网格",
@@ -190,12 +200,100 @@
               "refSnippet": "{\n  \"id\": \"ref_clean_poster_section\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"clean-poster-section\",\n    \"title\": \"净版分类栏目（全部 >）\"\n  }\n}"
             },
             {
+              "id": "landscape-poster-rail",
+              "title": "横版剧照轨道",
+              "category": "poster",
+              "summary": "横向滚动的 16:9 剧照卡片轨道，绑定影片数组并跳转详情。",
+              "recommendedProps": "Section + Rail(16:9, itemTemplate: MediaCard(landscape))",
+              "refSnippet": "{\n  \"id\": \"ref_landscape_poster_rail\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"landscape-poster-rail\",\n    \"title\": \"横版剧照轨道\"\n  }\n}"
+            },
+            {
               "id": "floating-capsule-dock",
               "title": "悬浮胶囊工具栏",
               "category": "filter",
               "summary": "圆角药丸悬浮条，适合承载快捷视图切换与高亮搜索入口。",
               "recommendedProps": "FloatingBar + ActionButton(capsule) + IconButton(capsule)",
               "refSnippet": "{\n  \"id\": \"ref_floating_capsule_dock\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"floating-capsule-dock\",\n    \"title\": \"悬浮胶囊工具栏\"\n  }\n}"
+            },
+            {
+              "id": "media-discovery-home",
+              "title": "沉浸发现首页",
+              "category": "media",
+              "summary": "海报氛围背景、关键词搜索、分类切换与精选媒体卡片组成的移动端发现页。",
+              "recommendedProps": "PosterMarquee + SearchBar + FilterBar + MediaCard(glass-reflective)",
+              "refSnippet": "{\n  \"id\": \"ref_media_discovery_home\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-discovery-home\",\n    \"title\": \"沉浸发现首页\"\n  }\n}"
+            },
+            {
+              "id": "media-search",
+              "title": "搜索与结果",
+              "category": "media",
+              "summary": "搜索框、历史建议、分类筛选、结果网格和空态重试组成的搜索页。",
+              "recommendedProps": "SearchBar + FacetFilterSheet + Grid(MediaCard)",
+              "refSnippet": "{\n  \"id\": \"ref_media_search\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-search\",\n    \"title\": \"搜索与结果\"\n  }\n}"
+            },
+            {
+              "id": "media-detail-seasons",
+              "title": "详情与分季选集",
+              "category": "media",
+              "summary": "作品简介、收藏/追更入口、分季选择和稳定 ID 选集组成的详情页。",
+              "recommendedProps": "DetailHeader + SeasonEpisodePicker(onClick: playMedia)",
+              "refSnippet": "{\n  \"id\": \"ref_media_detail_seasons\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-detail-seasons\",\n    \"title\": \"详情与分季选集\"\n  }\n}"
+            },
+            {
+              "id": "media-library",
+              "title": "收藏与观看记录",
+              "category": "media",
+              "summary": "收藏、观看记录页签及按稳定作品 ID 绑定的媒体海报列表。",
+              "recommendedProps": "FilterBar + Grid(MediaCard)",
+              "refSnippet": "{\n  \"id\": \"ref_media_library\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-library\",\n    \"title\": \"收藏与观看记录\"\n  }\n}"
+            },
+            {
+              "id": "media-preferences",
+              "title": "播放与显示偏好",
+              "category": "media",
+              "summary": "播放连续性、画质、字幕、减少动态效果和海报样式等偏好控制。",
+              "recommendedProps": "Section + Switch + Select + ChipGroup",
+              "refSnippet": "{\n  \"id\": \"ref_media_preferences\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-preferences\",\n    \"title\": \"播放与显示偏好\"\n  }\n}"
+            },
+            {
+              "id": "media-short-drama-home",
+              "title": "沉浸海报发现首页",
+              "category": "media",
+              "summary": "搜索入口、精选主视觉、动态频道、海报片单和图标底栏组成的移动端首页。",
+              "recommendedProps": "SearchBar + Row(immersive-poster, continue/library cards) + FilterBar + Grid(clean-poster) + BottomNav(icon-label)",
+              "refSnippet": "{\n  \"id\": \"ref_media_short_drama_home\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-short-drama-home\",\n    \"title\": \"沉浸海报发现首页\"\n  }\n}"
+            },
+            {
+              "id": "media-ranking-grid",
+              "title": "三列榜单海报网格",
+              "category": "media",
+              "summary": "移动端三列竖版海报、作品标题和榜单分页提示，使用规则绑定的条目。",
+              "recommendedProps": "Grid(columns.mobile: 3) + MediaCard(clean-poster)",
+              "refSnippet": "{\n  \"id\": \"ref_media_ranking_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-ranking-grid\",\n    \"title\": \"三列榜单海报网格\"\n  }\n}"
+            },
+            {
+              "id": "media-search-bottom-sheet",
+              "title": "搜索底部抽屉",
+              "category": "media",
+              "summary": "在已有媒体页面上展示圆角搜索抽屉，含最近搜索和固定图标导航。",
+              "recommendedProps": "Stack + BottomSheet + SearchBar + BottomNav(icon-label)",
+              "refSnippet": "{\n  \"id\": \"ref_media_search_bottom_sheet\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-search-bottom-sheet\",\n    \"title\": \"搜索底部抽屉\"\n  }\n}"
+            },
+            {
+              "id": "media-library-bottom-sheet",
+              "title": "片库空态底部抽屉",
+              "category": "media",
+              "summary": "收藏与历史记录切换、列表/网格显示选择、可复用空态和固定图标导航。",
+              "recommendedProps": "BottomSheet + FilterBar + ViewSwitch + ListGroup + BottomNav(icon-label)",
+              "refSnippet": "{\n  \"id\": \"ref_media_library_bottom_sheet\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-library-bottom-sheet\",\n    \"title\": \"片库空态底部抽屉\"\n  }\n}"
+            },
+            {
+              "id": "media-detail-episode-sheet",
+              "title": "详情与选集底部抽屉",
+              "category": "media",
+              "summary": "海报主视觉上叠加可收起/展开详情抽屉；季集列表滚动，操作区可固定。",
+              "recommendedProps": "Stack + BottomSheet(peek/expanded) + SeasonEpisodePicker",
+              "refSnippet": "{\n  \"id\": \"ref_media_detail_episode_sheet\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-detail-episode-sheet\",\n    \"title\": \"详情与选集底部抽屉\"\n  }\n}"
             }
           ]
         }
@@ -266,6 +364,39 @@
           "target": "static",
           "keyParam": "${params.id}",
           "value": {
+            "split-poster-hero": {
+              "id": "split-poster-hero",
+              "title": "分栏海报 Hero",
+              "category": "poster",
+              "summary": "左侧标题与状态、右侧竖版封面的分栏 Hero，可绑定影片数组并跳转详情。",
+              "recommendedProps": "Section + HeroBanner(variant: split-poster-card, bind: state.items)",
+              "template": {
+                "id": "blk_split_poster_hero",
+                "type": "Section",
+                "props": {
+                  "title": "精选片单"
+                },
+                "children": [
+                  {
+                    "id": "blk_split_poster_banner",
+                    "type": "HeroBanner",
+                    "variant": "split-poster-card",
+                    "bind": "${state.items}",
+                    "onClick": [
+                      {
+                        "type": "navigate",
+                        "page": "detail",
+                        "params": {
+                          "id": "${item.id}",
+                          "title": "${item.title}",
+                          "cover": "${item.cover}"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
             "poster-grid": {
               "id": "poster-grid",
               "title": "海报网格",
@@ -722,6 +853,53 @@
                 ]
               }
             },
+            "landscape-poster-rail": {
+              "id": "landscape-poster-rail",
+              "title": "横版剧照轨道",
+              "category": "poster",
+              "summary": "横向滚动的 16:9 剧照卡片轨道，绑定影片数组并跳转详情。",
+              "recommendedProps": "Section + Rail(16:9, itemTemplate: MediaCard(landscape))",
+              "template": {
+                "id": "blk_landscape_poster_sec",
+                "type": "Section",
+                "props": {
+                  "title": "横版剧照"
+                },
+                "children": [
+                  {
+                    "id": "blk_landscape_poster_rail",
+                    "type": "Rail",
+                    "props": {
+                      "cardWidth": 196,
+                      "ratio": "16:9",
+                      "gap": 12
+                    },
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "blk_landscape_poster_card",
+                      "type": "MediaCard",
+                      "variant": "landscape",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}",
+                        "badge": "${item.badge}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}",
+                            "title": "${item.title}",
+                            "cover": "${item.cover}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
             "floating-capsule-dock": {
               "id": "floating-capsule-dock",
               "title": "悬浮胶囊工具栏",
@@ -780,55 +958,1239 @@
                   }
                 ]
               }
-            }
-          },
-          "fallback": {
-            "id": "poster-grid",
-            "title": "海报网格",
-            "category": "poster",
-            "summary": "分栏标题 + 多列自适应海报卡片，绑定列表数组并跳转详情页。",
-            "recommendedProps": "Grid(columns: { desktop: 5, mobile: 3 }) + MediaCard(poster)",
-            "template": {
-              "id": "blk_poster_sec",
-              "type": "Section",
-              "props": {
-                "title": "推荐片单"
-              },
-              "children": [
-                {
-                  "id": "blk_poster_grid",
-                  "type": "Grid",
-                  "props": {
-                    "columns": {
-                      "desktop": 5,
-                      "tablet": 4,
-                      "mobile": 3
-                    },
-                    "gap": 14
-                  },
-                  "bind": "${state.items}",
-                  "itemTemplate": {
-                    "id": "blk_poster_card",
-                    "type": "MediaCard",
-                    "variant": "poster",
+            },
+            "media-discovery-home": {
+              "id": "media-discovery-home",
+              "title": "沉浸发现首页",
+              "category": "media",
+              "summary": "海报氛围背景、关键词搜索、分类切换与精选媒体卡片组成的移动端发现页。",
+              "recommendedProps": "PosterMarquee + SearchBar + FilterBar + MediaCard(glass-reflective)",
+              "template": {
+                "id": "media_home_root",
+                "type": "Page",
+                "children": [
+                  {
+                    "id": "media_home_atmosphere",
+                    "type": "PosterMarquee",
+                    "bind": "${state.items}",
                     "props": {
-                      "title": "${item.title}",
-                      "cover": "${item.cover}",
-                      "badge": "${item.badge}",
-                      "subtitle": "${item.subtitle}"
+                      "rows": 3,
+                      "maxItems": 18,
+                      "cycleSeconds": 52
+                    }
+                  },
+                  {
+                    "id": "media_home_search",
+                    "type": "SearchBar",
+                    "props": {
+                      "placeholder": "搜索作品、演员或关键词",
+                      "showHistory": true
                     },
-                    "onClick": [
+                    "onSubmit": [
                       {
                         "type": "navigate",
-                        "page": "detail",
+                        "page": "search",
                         "params": {
-                          "id": "${item.id}",
-                          "title": "${item.title}",
-                          "cover": "${item.cover}"
+                          "keyword": "${event.keyword}"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "media_home_categories",
+                    "type": "FilterBar",
+                    "variant": "pill",
+                    "props": {
+                      "options": "${state.categories}",
+                      "activeValue": "${state.category}"
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "category": "${event.value}",
+                          "page": 1
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "fetchHome",
+                        "params": {
+                          "category": "${event.value}"
+                        },
+                        "assignTo": "state.items"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "media_home_featured",
+                    "type": "Section",
+                    "props": {
+                      "title": "为你精选",
+                      "subtitle": "根据当前片单持续更新"
+                    },
+                    "children": [
+                      {
+                        "id": "media_home_grid",
+                        "type": "Grid",
+                        "props": {
+                          "columns": {
+                            "mobile": 2,
+                            "tablet": 4,
+                            "desktop": 5
+                          },
+                          "gap": 14
+                        },
+                        "bind": "${state.items}",
+                        "itemTemplate": {
+                          "id": "media_home_card",
+                          "type": "MediaCard",
+                          "variant": "glass-reflective",
+                          "props": {
+                            "title": "${item.title}",
+                            "cover": "${item.cover}",
+                            "badge": "${item.badge}",
+                            "subtitle": "${item.subtitle}"
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}"
+                              }
+                            }
+                          ]
                         }
                       }
                     ]
                   }
+                ]
+              },
+              "dataSlots": [
+                "state.items",
+                "item.id",
+                "item.cover"
+              ]
+            },
+            "media-search": {
+              "id": "media-search",
+              "title": "搜索与结果",
+              "category": "media",
+              "summary": "搜索框、历史建议、分类筛选、结果网格和空态重试组成的搜索页。",
+              "recommendedProps": "SearchBar + FacetFilterSheet + Grid(MediaCard)",
+              "template": {
+                "id": "media_search_root",
+                "type": "Page",
+                "children": [
+                  {
+                    "id": "media_search_input",
+                    "type": "SearchBar",
+                    "props": {
+                      "placeholder": "搜索作品、演员或关键词",
+                      "showHistory": true,
+                      "showSuggestions": true
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "keyword": "${event.keyword}",
+                          "page": 1
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "search",
+                        "params": {
+                          "keyword": "${event.keyword}"
+                        },
+                        "assignTo": "state.results"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "media_search_filters",
+                    "type": "FacetFilterSheet",
+                    "bind": "${state.filterGroups}",
+                    "props": {
+                      "title": "筛选",
+                      "selected": "${state.filters}",
+                      "defaults": "${state.defaultFilters}"
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "filters": "${event.selected}",
+                          "page": 1
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "search",
+                        "params": {
+                          "keyword": "${state.keyword}",
+                          "filters": "${event.selected}"
+                        },
+                        "assignTo": "state.results"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "media_search_results",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "mobile": 2,
+                        "tablet": 4,
+                        "desktop": 5
+                      },
+                      "gap": 14
+                    },
+                    "bind": "${state.results}",
+                    "itemTemplate": {
+                      "id": "media_search_card",
+                      "type": "MediaCard",
+                      "variant": "glass-reflective",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}",
+                        "subtitle": "${item.subtitle}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "dataSlots": [
+                "state.filterGroups",
+                "group.id",
+                "group.options"
+              ]
+            },
+            "media-detail-seasons": {
+              "id": "media-detail-seasons",
+              "title": "详情与分季选集",
+              "category": "media",
+              "summary": "作品简介、收藏/追更入口、分季选择和稳定 ID 选集组成的详情页。",
+              "recommendedProps": "DetailHeader + SeasonEpisodePicker(onClick: playMedia)",
+              "template": {
+                "id": "media_detail_root",
+                "type": "Page",
+                "children": [
+                  {
+                    "id": "media_detail_header",
+                    "type": "DetailHeader",
+                    "props": {
+                      "title": "${state.detail.title}",
+                      "cover": "${state.detail.cover}",
+                      "description": "${state.detail.description}",
+                      "year": "${state.detail.year}",
+                      "region": "${state.detail.region}",
+                      "rating": "${state.detail.rating}"
+                    }
+                  },
+                  {
+                    "id": "media_detail_seasons",
+                    "type": "SeasonEpisodePicker",
+                    "bind": "${state.detail.seasons}",
+                    "props": {
+                      "seasonLayout": "tabs",
+                      "episodeLayout": "grid",
+                      "preserveEpisodeById": true
+                    },
+                    "onClick": [
+                      {
+                        "type": "playMedia",
+                        "mediaType": "video",
+                        "url": "${item.url}",
+                        "urls": "${item.urls}",
+                        "title": "${state.detail.title}",
+                        "episodeTitle": "${item.name}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "dataSlots": [
+                "state.seasons",
+                "season.id",
+                "season.episodes",
+                "episode.id",
+                "episode.url"
+              ]
+            },
+            "media-library": {
+              "id": "media-library",
+              "title": "收藏与观看记录",
+              "category": "media",
+              "summary": "收藏、观看记录页签及按稳定作品 ID 绑定的媒体海报列表。",
+              "recommendedProps": "FilterBar + Grid(MediaCard)",
+              "template": {
+                "id": "media_library_root",
+                "type": "Page",
+                "children": [
+                  {
+                    "id": "media_library_tabs",
+                    "type": "FilterBar",
+                    "variant": "pill",
+                    "props": {
+                      "options": [
+                        {
+                          "label": "收藏",
+                          "value": "favorites"
+                        },
+                        {
+                          "label": "观看记录",
+                          "value": "history"
+                        }
+                      ],
+                      "activeValue": "${state.libraryTab}"
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "libraryTab": "${event.value}"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "loadLibrary",
+                        "params": {
+                          "tab": "${event.value}"
+                        },
+                        "assignTo": "state.libraryItems"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "media_library_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "mobile": 2,
+                        "tablet": 4,
+                        "desktop": 5
+                      },
+                      "gap": 14
+                    },
+                    "bind": "${state.libraryItems}",
+                    "itemTemplate": {
+                      "id": "media_library_card",
+                      "type": "MediaCard",
+                      "variant": "glass-reflective",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}",
+                        "subtitle": "${item.subtitle}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "dataSlots": []
+            },
+            "media-preferences": {
+              "id": "media-preferences",
+              "title": "播放与显示偏好",
+              "category": "media",
+              "summary": "播放连续性、画质、字幕、减少动态效果和海报样式等偏好控制。",
+              "recommendedProps": "Section + Switch + Select + ChipGroup",
+              "template": {
+                "id": "media_preferences_root",
+                "type": "Page",
+                "children": [
+                  {
+                    "id": "media_preferences_playback",
+                    "type": "Section",
+                    "props": {
+                      "title": "播放偏好"
+                    },
+                    "children": [
+                      {
+                        "id": "media_preferences_continue",
+                        "type": "Switch",
+                        "props": {
+                          "label": "连续播放下一集",
+                          "value": "${state.preferences.autoNext}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "preferences.autoNext": "${event.value}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "media_preferences_quality",
+                        "type": "Select",
+                        "props": {
+                          "label": "默认画质",
+                          "value": "${state.preferences.quality}",
+                          "options": [
+                            {
+                              "label": "自动",
+                              "value": "auto"
+                            },
+                            {
+                              "label": "高清",
+                              "value": "high"
+                            }
+                          ]
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "preferences.quality": "${event.value}"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "media_preferences_accessibility",
+                    "type": "Section",
+                    "props": {
+                      "title": "显示与辅助"
+                    },
+                    "children": [
+                      {
+                        "id": "media_preferences_motion",
+                        "type": "Switch",
+                        "props": {
+                          "label": "减少动态效果",
+                          "value": "${state.preferences.reduceMotion}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "preferences.reduceMotion": "${event.value}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "media_preferences_captions",
+                        "type": "Switch",
+                        "props": {
+                          "label": "优先显示字幕",
+                          "value": "${state.preferences.captions}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "preferences.captions": "${event.value}"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "dataSlots": []
+            },
+            "media-short-drama-home": {
+              "id": "media-short-drama-home",
+              "title": "沉浸海报发现首页",
+              "category": "media",
+              "summary": "搜索入口、精选主视觉、动态频道、海报片单和图标底栏组成的移动端首页。",
+              "recommendedProps": "SearchBar + Row(immersive-poster, continue/library cards) + FilterBar + Grid(clean-poster) + BottomNav(icon-label)",
+              "template": {
+                "id": "media_short_home_root",
+                "type": "Page",
+                "children": [
+                  {
+                    "id": "media_short_home_search",
+                    "type": "SearchBar",
+                    "props": {
+                      "placeholder": "搜索作品、演员或关键词",
+                      "showHistory": true
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "keyword": "${event.keyword}"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "media_short_home_showcase",
+                    "type": "Row",
+                    "props": {
+                      "gap": 8,
+                      "align": "stretch"
+                    },
+                    "children": [
+                      {
+                        "id": "media_short_home_feature",
+                        "type": "MediaCard",
+                        "variant": "immersive-poster",
+                        "style": {
+                          "flex": 13
+                        },
+                        "props": {
+                          "title": "${state.items.0.title}",
+                          "cover": "${state.items.0.cover}",
+                          "badge": "${state.items.0.badge}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "navigate",
+                            "page": "detail",
+                            "params": {
+                              "id": "${state.items.0.id}",
+                              "detailUrl": "${state.items.0.detailUrl}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "media_short_home_side",
+                        "type": "Column",
+                        "style": {
+                          "flex": 10
+                        },
+                        "props": {
+                          "gap": 8
+                        },
+                        "children": [
+                          {
+                            "id": "media_short_home_resume",
+                            "type": "Box",
+                            "style": {
+                              "flex": 3
+                            },
+                            "children": [
+                              {
+                                "id": "media_short_home_resume_title",
+                                "type": "Text",
+                                "props": {
+                                  "text": "继续观看",
+                                  "size": "sm",
+                                  "weight": "bold"
+                                }
+                              },
+                              {
+                                "id": "media_short_home_resume_item",
+                                "type": "Text",
+                                "props": {
+                                  "text": "${state.history.0.title || '暂无观看记录'}",
+                                  "size": "md",
+                                  "weight": "bold"
+                                }
+                              },
+                              {
+                                "id": "media_short_home_resume_meta",
+                                "type": "Text",
+                                "props": {
+                                  "text": "${state.history.0.episodeTitle || '打开片库查看记录'}",
+                                  "size": "xs",
+                                  "tone": "muted"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "media_short_home_library",
+                            "type": "Box",
+                            "style": {
+                              "flex": 5
+                            },
+                            "children": [
+                              {
+                                "id": "media_short_home_favorites",
+                                "type": "ActionButton",
+                                "variant": "ghost",
+                                "props": {
+                                  "label": "我的视频 · ${state.favorites.length} 部"
+                                },
+                                "onClick": [
+                                  {
+                                    "type": "navigate",
+                                    "page": "library",
+                                    "params": {
+                                      "tab": "favorites"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "media_short_home_history",
+                                "type": "ActionButton",
+                                "variant": "ghost",
+                                "props": {
+                                  "label": "历史记录 · ${state.history.length} 条"
+                                },
+                                "onClick": [
+                                  {
+                                    "type": "navigate",
+                                    "page": "library",
+                                    "params": {
+                                      "tab": "history"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "media_short_home_channels",
+                    "type": "FilterBar",
+                    "variant": "pill",
+                    "props": {
+                      "options": "${state.categories}",
+                      "activeValue": "${state.category}"
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "category": "${event.value}",
+                          "channel": "${event.label}"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "fetchHome",
+                        "params": {
+                          "page": 1
+                        },
+                        "assignTo": "state.items"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "media_short_home_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "mobile": 3,
+                        "tablet": 5,
+                        "desktop": 6
+                      },
+                      "gap": 12,
+                      "aspectRatio": 0.58
+                    },
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "media_short_home_card",
+                      "type": "MediaCard",
+                      "variant": "clean-poster",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}",
+                        "badge": "${item.badge}",
+                        "subtitle": "${item.subtitle}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}",
+                            "detailUrl": "${item.detailUrl}"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "media_short_home_nav",
+                    "type": "BottomNav",
+                    "bind": "${state.activeTab}",
+                    "props": {
+                      "presentation": "icon-label",
+                      "activeValue": "${state.activeTab}",
+                      "anchor": "bottomOverlay",
+                      "items": [
+                        {
+                          "key": "home",
+                          "label": "首页",
+                          "icon": "home",
+                          "page": "home"
+                        },
+                        {
+                          "key": "search",
+                          "label": "搜索",
+                          "icon": "search",
+                          "page": "search"
+                        },
+                        {
+                          "key": "library",
+                          "label": "片库",
+                          "icon": "library",
+                          "page": "library"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "dataSlots": []
+            },
+            "media-ranking-grid": {
+              "id": "media-ranking-grid",
+              "title": "三列榜单海报网格",
+              "category": "media",
+              "summary": "移动端三列竖版海报、作品标题和榜单分页提示，使用规则绑定的条目。",
+              "recommendedProps": "Grid(columns.mobile: 3) + MediaCard(clean-poster)",
+              "template": {
+                "id": "media_ranking_root",
+                "type": "Page",
+                "children": [
+                  {
+                    "id": "media_ranking_heading",
+                    "type": "Row",
+                    "props": {
+                      "justify": "between"
+                    },
+                    "children": [
+                      {
+                        "id": "media_ranking_title",
+                        "type": "Text",
+                        "props": {
+                          "text": "${state.rankingTitle}",
+                          "size": "xl",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "media_ranking_page",
+                        "type": "Badge",
+                        "props": {
+                          "text": "第 ${state.page} 页"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "media_ranking_grid",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "mobile": 3,
+                        "tablet": 5,
+                        "desktop": 6
+                      },
+                      "gap": 12,
+                      "aspectRatio": 0.58
+                    },
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "media_ranking_card",
+                      "type": "MediaCard",
+                      "variant": "clean-poster",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}",
+                        "badge": "${item.badge}",
+                        "subtitle": "${item.subtitle}"
+                      },
+                      "onClick": [
+                        {
+                          "type": "navigate",
+                          "page": "detail",
+                          "params": {
+                            "id": "${item.id}"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "media_ranking_nav",
+                    "type": "BottomNav",
+                    "bind": "${state.activeTab}",
+                    "props": {
+                      "presentation": "icon-label",
+                      "activeValue": "${state.activeTab}",
+                      "anchor": "bottomOverlay",
+                      "items": [
+                        {
+                          "key": "home",
+                          "label": "首页",
+                          "icon": "home",
+                          "page": "home"
+                        },
+                        {
+                          "key": "search",
+                          "label": "搜索",
+                          "icon": "search",
+                          "page": "search"
+                        },
+                        {
+                          "key": "library",
+                          "label": "片库",
+                          "icon": "library",
+                          "page": "library"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "dataSlots": []
+            },
+            "media-search-bottom-sheet": {
+              "id": "media-search-bottom-sheet",
+              "title": "搜索底部抽屉",
+              "category": "media",
+              "summary": "在已有媒体页面上展示圆角搜索抽屉，含最近搜索和固定图标导航。",
+              "recommendedProps": "Stack + BottomSheet + SearchBar + BottomNav(icon-label)",
+              "template": {
+                "id": "media_search_sheet_root",
+                "type": "Page",
+                "children": [
+                  {
+                    "id": "media_search_sheet_background",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "mobile": 3,
+                        "tablet": 5,
+                        "desktop": 6
+                      },
+                      "gap": 12,
+                      "aspectRatio": 0.58
+                    },
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "media_search_sheet_backdrop_card",
+                      "type": "MediaCard",
+                      "variant": "clean-poster",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "media_search_sheet",
+                    "type": "BottomSheet",
+                    "props": {
+                      "open": "${state.sheetOpen}",
+                      "expanded": true,
+                      "expandedHeight": 92
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "sheetOpen": false
+                        }
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "media_search_sheet_heading",
+                        "type": "Text",
+                        "props": {
+                          "text": "搜索\\n想看什么？",
+                          "size": "xl",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "media_search_sheet_hint",
+                        "type": "Text",
+                        "props": {
+                          "text": "按片名、演员或关键词查找影片。",
+                          "size": "sm",
+                          "tone": "muted"
+                        }
+                      },
+                      {
+                        "id": "media_search_sheet_input",
+                        "type": "SearchBar",
+                        "props": {
+                          "placeholder": "片名、演员、关键词",
+                          "showHistory": true
+                        },
+                        "onSubmit": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "keyword": "${event.keyword}",
+                              "page": 1
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "media_search_sheet_recent",
+                        "type": "ChipGroup",
+                        "props": {
+                          "options": "${state.recentSearches}",
+                          "value": "${state.keyword}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "keyword": "${event.value}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "media_search_sheet_nav",
+                        "type": "BottomNav",
+                        "bind": "${state.activeTab}",
+                        "props": {
+                          "presentation": "icon-label",
+                          "activeValue": "${state.activeTab}",
+                          "sheetSlot": "footer",
+                          "items": [
+                            {
+                              "key": "home",
+                              "label": "首页",
+                              "icon": "home",
+                              "page": "home"
+                            },
+                            {
+                              "key": "search",
+                              "label": "搜索",
+                              "icon": "search",
+                              "page": "search"
+                            },
+                            {
+                              "key": "library",
+                              "label": "片库",
+                              "icon": "library",
+                              "page": "library"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "dataSlots": []
+            },
+            "media-library-bottom-sheet": {
+              "id": "media-library-bottom-sheet",
+              "title": "片库空态底部抽屉",
+              "category": "media",
+              "summary": "收藏与历史记录切换、列表/网格显示选择、可复用空态和固定图标导航。",
+              "recommendedProps": "BottomSheet + FilterBar + ViewSwitch + ListGroup + BottomNav(icon-label)",
+              "template": {
+                "id": "media_library_sheet_root",
+                "type": "Page",
+                "children": [
+                  {
+                    "id": "media_library_sheet_background",
+                    "type": "Grid",
+                    "props": {
+                      "columns": {
+                        "mobile": 3,
+                        "tablet": 5,
+                        "desktop": 6
+                      },
+                      "gap": 12,
+                      "aspectRatio": 0.58
+                    },
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "media_library_sheet_backdrop_card",
+                      "type": "MediaCard",
+                      "variant": "clean-poster",
+                      "props": {
+                        "title": "${item.title}",
+                        "cover": "${item.cover}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "media_library_sheet",
+                    "type": "BottomSheet",
+                    "props": {
+                      "open": "${state.sheetOpen}",
+                      "expanded": true,
+                      "expandedHeight": 92
+                    },
+                    "onClick": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "sheetOpen": false
+                        }
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "media_library_sheet_title",
+                        "type": "Text",
+                        "props": {
+                          "text": "我的视频",
+                          "size": "xl",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "media_library_sheet_tabs",
+                        "type": "FilterBar",
+                        "variant": "segmented",
+                        "props": {
+                          "options": [
+                            {
+                              "label": "我的视频",
+                              "value": "favorites"
+                            },
+                            {
+                              "label": "历史记录",
+                              "value": "history"
+                            }
+                          ],
+                          "activeValue": "${state.libraryTab}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "libraryTab": "${event.value}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "media_library_sheet_view",
+                        "type": "ViewSwitch",
+                        "props": {
+                          "value": "${state.libraryView}",
+                          "options": [
+                            {
+                              "label": "列表",
+                              "value": "list"
+                            },
+                            {
+                              "label": "网格",
+                              "value": "grid"
+                            },
+                            {
+                              "label": "管理",
+                              "value": "manage"
+                            }
+                          ]
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "libraryView": "${event.value}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "media_library_sheet_empty",
+                        "type": "Section",
+                        "props": {
+                          "title": "还没有收藏",
+                          "subtitle": "在详情页点击收藏，就会出现在这里"
+                        }
+                      },
+                      {
+                        "id": "media_library_sheet_nav",
+                        "type": "BottomNav",
+                        "bind": "${state.activeTab}",
+                        "props": {
+                          "presentation": "icon-label",
+                          "activeValue": "${state.activeTab}",
+                          "sheetSlot": "footer",
+                          "items": [
+                            {
+                              "key": "home",
+                              "label": "首页",
+                              "icon": "home",
+                              "page": "home"
+                            },
+                            {
+                              "key": "search",
+                              "label": "搜索",
+                              "icon": "search",
+                              "page": "search"
+                            },
+                            {
+                              "key": "library",
+                              "label": "片库",
+                              "icon": "library",
+                              "page": "library"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "dataSlots": []
+            },
+            "media-detail-episode-sheet": {
+              "id": "media-detail-episode-sheet",
+              "title": "详情与选集底部抽屉",
+              "category": "media",
+              "summary": "海报主视觉上叠加可收起/展开详情抽屉；季集列表滚动，操作区可固定。",
+              "recommendedProps": "Stack + BottomSheet(peek/expanded) + SeasonEpisodePicker",
+              "template": {
+                "id": "media_detail_sheet_root",
+                "type": "Page",
+                "children": [
+                  {
+                    "id": "media_detail_sheet_hero",
+                    "type": "DetailHeader",
+                    "props": {
+                      "title": "${state.detail.title}",
+                      "cover": "${state.detail.cover}",
+                      "description": "${state.detail.description}"
+                    }
+                  },
+                  {
+                    "id": "media_detail_episode_sheet",
+                    "type": "BottomSheet",
+                    "props": {
+                      "open": true,
+                      "expanded": "${state.sheetExpanded}",
+                      "peekHeight": 45,
+                      "expandedHeight": 92
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "sheetExpanded": "${event.value}"
+                        }
+                      }
+                    ],
+                    "children": [
+                      {
+                        "id": "media_detail_sheet_title",
+                        "type": "Text",
+                        "props": {
+                          "text": "选集 · 共 ${state.episodeCount} 集",
+                          "size": "lg",
+                          "weight": "bold"
+                        }
+                      },
+                      {
+                        "id": "media_detail_sheet_description",
+                        "type": "Text",
+                        "props": {
+                          "text": "${state.detail.description}",
+                          "size": "sm"
+                        }
+                      },
+                      {
+                        "id": "media_detail_sheet_resume",
+                        "type": "ActionButton",
+                        "variant": "primary",
+                        "props": {
+                          "label": "▶ 继续播放 · ${state.resumeLabel}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "playMedia",
+                            "mediaType": "video",
+                            "url": "${state.resumeUrl}",
+                            "title": "${state.detail.title}",
+                            "episodeTitle": "${state.resumeLabel}"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "media_detail_sheet_picker",
+                        "type": "SeasonEpisodePicker",
+                        "bind": "${state.seasons}",
+                        "props": {
+                          "seasonLayout": "tabs",
+                          "episodeLayout": "grid",
+                          "episodeColumns": 6,
+                          "preserveEpisodeById": true
+                        },
+                        "onClick": [
+                          {
+                            "type": "playMedia",
+                            "mediaType": "video",
+                            "url": "${item.url}",
+                            "title": "${state.detail.title}",
+                            "episodeTitle": "${item.name}"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "dataSlots": [
+                "state.seasons",
+                "season.id",
+                "season.episodes",
+                "episode.id",
+                "episode.url"
+              ]
+            }
+          },
+          "fallback": {
+            "id": "split-poster-hero",
+            "title": "分栏海报 Hero",
+            "category": "poster",
+            "summary": "左侧标题与状态、右侧竖版封面的分栏 Hero，可绑定影片数组并跳转详情。",
+            "recommendedProps": "Section + HeroBanner(variant: split-poster-card, bind: state.items)",
+            "template": {
+              "id": "blk_split_poster_hero",
+              "type": "Section",
+              "props": {
+                "title": "精选片单"
+              },
+              "children": [
+                {
+                  "id": "blk_split_poster_banner",
+                  "type": "HeroBanner",
+                  "variant": "split-poster-card",
+                  "bind": "${state.items}",
+                  "onClick": [
+                    {
+                      "type": "navigate",
+                      "page": "detail",
+                      "params": {
+                        "id": "${item.id}",
+                        "title": "${item.title}",
+                        "cover": "${item.cover}"
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -999,6 +2361,16 @@
         "timeoutSec": 15,
         "concurrency": 4,
         "progressVal": 72,
+        "kitTheme": "glass",
+        "kitThemeLabel": "琉璃透镜 · Glass",
+        "kitQuality": "4k",
+        "kitChecks": [
+          "mobile",
+          "tv"
+        ],
+        "kitCount": 5,
+        "kitRate": 4,
+        "kitStep": 1,
         "lastPreset": "标准 JSON 源",
         "categories": [
           {
@@ -1018,6 +2390,86 @@
             "value": "anime"
           }
         ],
+        "filterGroups": [
+          {
+            "id": "genre",
+            "title": "类型",
+            "options": [
+              {
+                "id": "drama",
+                "label": "剧情"
+              },
+              {
+                "id": "fantasy",
+                "label": "奇幻"
+              },
+              {
+                "id": "comedy",
+                "label": "喜剧"
+              }
+            ]
+          }
+        ],
+        "selectedFacets": {},
+        "seasons": [
+          {
+            "id": "season-one",
+            "title": "第一季",
+            "episodes": [
+              {
+                "id": "episode-one",
+                "name": "第 01 集",
+                "url": ""
+              },
+              {
+                "id": "episode-two",
+                "name": "第 02 集",
+                "url": ""
+              }
+            ]
+          },
+          {
+            "id": "season-two",
+            "title": "第二季",
+            "episodes": [
+              {
+                "id": "episode-two",
+                "name": "特别篇",
+                "url": ""
+              },
+              {
+                "id": "episode-three",
+                "name": "第 03 集",
+                "url": ""
+              }
+            ]
+          }
+        ],
+        "favorites": [
+          {
+            "id": "sample_1",
+            "title": "示例作品 · 星海航线",
+            "cover": "",
+            "badge": "4K",
+            "rating": 9.4,
+            "subtitle": "科幻 · 悬疑",
+            "year": "2026"
+          },
+          {
+            "id": "sample_2",
+            "title": "示例作品 · 暮色之城",
+            "cover": "",
+            "badge": "更新至12集",
+            "rating": 9.1,
+            "subtitle": "剧情 · 推理",
+            "year": "2026"
+          }
+        ],
+        "mediaLibraryTab": "favorites",
+        "preferences": {
+          "autoNext": true,
+          "reduceMotion": false
+        },
         "filterTags": [
           {
             "label": "支持搜索",
@@ -1094,6 +2546,86 @@
             "value": 92
           }
         ],
+        "detail": {
+          "id": "sample_1",
+          "title": "示例作品 · 星海航线",
+          "cover": "",
+          "year": "2026",
+          "region": "精选演示",
+          "rating": 9.4,
+          "badge": "4K",
+          "description": "标准详情页示例：上方展示海报、片名、年份、评分与简介，下方展示多线路切换与分集矩阵。",
+          "playlists": [
+            {
+              "name": "示例线路 A",
+              "episodes": [
+                {
+                  "name": "第 01 集",
+                  "url": ""
+                },
+                {
+                  "name": "第 02 集",
+                  "url": ""
+                },
+                {
+                  "name": "第 03 集",
+                  "url": ""
+                },
+                {
+                  "name": "第 04 集",
+                  "url": ""
+                }
+              ]
+            },
+            {
+              "name": "示例线路 B",
+              "episodes": [
+                {
+                  "name": "HD 高清版",
+                  "url": ""
+                },
+                {
+                  "name": "4K 原画版",
+                  "url": ""
+                }
+              ]
+            }
+          ],
+          "seasons": [
+            {
+              "id": "season-one",
+              "title": "第一季",
+              "episodes": [
+                {
+                  "id": "episode-one",
+                  "name": "第 01 集",
+                  "url": ""
+                },
+                {
+                  "id": "episode-two",
+                  "name": "第 02 集",
+                  "url": ""
+                }
+              ]
+            },
+            {
+              "id": "season-two",
+              "title": "第二季",
+              "episodes": [
+                {
+                  "id": "episode-two",
+                  "name": "特别篇",
+                  "url": ""
+                },
+                {
+                  "id": "episode-three",
+                  "name": "第 03 集",
+                  "url": ""
+                }
+              ]
+            }
+          ]
+        },
         "items": [
           {
             "id": "sample_1",
@@ -1153,6 +2685,14 @@
           }
         ],
         "blocks": [
+          {
+            "id": "split-poster-hero",
+            "title": "分栏海报 Hero",
+            "category": "poster",
+            "summary": "左侧标题与状态、右侧竖版封面的分栏 Hero，可绑定影片数组并跳转详情。",
+            "recommendedProps": "Section + HeroBanner(variant: split-poster-card, bind: state.items)",
+            "refSnippet": "{\n  \"id\": \"ref_split_poster_hero\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"split-poster-hero\",\n    \"title\": \"分栏海报 Hero\"\n  }\n}"
+          },
           {
             "id": "poster-grid",
             "title": "海报网格",
@@ -1242,12 +2782,100 @@
             "refSnippet": "{\n  \"id\": \"ref_clean_poster_section\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"clean-poster-section\",\n    \"title\": \"净版分类栏目（全部 >）\"\n  }\n}"
           },
           {
+            "id": "landscape-poster-rail",
+            "title": "横版剧照轨道",
+            "category": "poster",
+            "summary": "横向滚动的 16:9 剧照卡片轨道，绑定影片数组并跳转详情。",
+            "recommendedProps": "Section + Rail(16:9, itemTemplate: MediaCard(landscape))",
+            "refSnippet": "{\n  \"id\": \"ref_landscape_poster_rail\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"landscape-poster-rail\",\n    \"title\": \"横版剧照轨道\"\n  }\n}"
+          },
+          {
             "id": "floating-capsule-dock",
             "title": "悬浮胶囊工具栏",
             "category": "filter",
             "summary": "圆角药丸悬浮条，适合承载快捷视图切换与高亮搜索入口。",
             "recommendedProps": "FloatingBar + ActionButton(capsule) + IconButton(capsule)",
             "refSnippet": "{\n  \"id\": \"ref_floating_capsule_dock\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"floating-capsule-dock\",\n    \"title\": \"悬浮胶囊工具栏\"\n  }\n}"
+          },
+          {
+            "id": "media-discovery-home",
+            "title": "沉浸发现首页",
+            "category": "media",
+            "summary": "海报氛围背景、关键词搜索、分类切换与精选媒体卡片组成的移动端发现页。",
+            "recommendedProps": "PosterMarquee + SearchBar + FilterBar + MediaCard(glass-reflective)",
+            "refSnippet": "{\n  \"id\": \"ref_media_discovery_home\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-discovery-home\",\n    \"title\": \"沉浸发现首页\"\n  }\n}"
+          },
+          {
+            "id": "media-search",
+            "title": "搜索与结果",
+            "category": "media",
+            "summary": "搜索框、历史建议、分类筛选、结果网格和空态重试组成的搜索页。",
+            "recommendedProps": "SearchBar + FacetFilterSheet + Grid(MediaCard)",
+            "refSnippet": "{\n  \"id\": \"ref_media_search\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-search\",\n    \"title\": \"搜索与结果\"\n  }\n}"
+          },
+          {
+            "id": "media-detail-seasons",
+            "title": "详情与分季选集",
+            "category": "media",
+            "summary": "作品简介、收藏/追更入口、分季选择和稳定 ID 选集组成的详情页。",
+            "recommendedProps": "DetailHeader + SeasonEpisodePicker(onClick: playMedia)",
+            "refSnippet": "{\n  \"id\": \"ref_media_detail_seasons\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-detail-seasons\",\n    \"title\": \"详情与分季选集\"\n  }\n}"
+          },
+          {
+            "id": "media-library",
+            "title": "收藏与观看记录",
+            "category": "media",
+            "summary": "收藏、观看记录页签及按稳定作品 ID 绑定的媒体海报列表。",
+            "recommendedProps": "FilterBar + Grid(MediaCard)",
+            "refSnippet": "{\n  \"id\": \"ref_media_library\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-library\",\n    \"title\": \"收藏与观看记录\"\n  }\n}"
+          },
+          {
+            "id": "media-preferences",
+            "title": "播放与显示偏好",
+            "category": "media",
+            "summary": "播放连续性、画质、字幕、减少动态效果和海报样式等偏好控制。",
+            "recommendedProps": "Section + Switch + Select + ChipGroup",
+            "refSnippet": "{\n  \"id\": \"ref_media_preferences\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-preferences\",\n    \"title\": \"播放与显示偏好\"\n  }\n}"
+          },
+          {
+            "id": "media-short-drama-home",
+            "title": "沉浸海报发现首页",
+            "category": "media",
+            "summary": "搜索入口、精选主视觉、动态频道、海报片单和图标底栏组成的移动端首页。",
+            "recommendedProps": "SearchBar + Row(immersive-poster, continue/library cards) + FilterBar + Grid(clean-poster) + BottomNav(icon-label)",
+            "refSnippet": "{\n  \"id\": \"ref_media_short_drama_home\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-short-drama-home\",\n    \"title\": \"沉浸海报发现首页\"\n  }\n}"
+          },
+          {
+            "id": "media-ranking-grid",
+            "title": "三列榜单海报网格",
+            "category": "media",
+            "summary": "移动端三列竖版海报、作品标题和榜单分页提示，使用规则绑定的条目。",
+            "recommendedProps": "Grid(columns.mobile: 3) + MediaCard(clean-poster)",
+            "refSnippet": "{\n  \"id\": \"ref_media_ranking_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-ranking-grid\",\n    \"title\": \"三列榜单海报网格\"\n  }\n}"
+          },
+          {
+            "id": "media-search-bottom-sheet",
+            "title": "搜索底部抽屉",
+            "category": "media",
+            "summary": "在已有媒体页面上展示圆角搜索抽屉，含最近搜索和固定图标导航。",
+            "recommendedProps": "Stack + BottomSheet + SearchBar + BottomNav(icon-label)",
+            "refSnippet": "{\n  \"id\": \"ref_media_search_bottom_sheet\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-search-bottom-sheet\",\n    \"title\": \"搜索底部抽屉\"\n  }\n}"
+          },
+          {
+            "id": "media-library-bottom-sheet",
+            "title": "片库空态底部抽屉",
+            "category": "media",
+            "summary": "收藏与历史记录切换、列表/网格显示选择、可复用空态和固定图标导航。",
+            "recommendedProps": "BottomSheet + FilterBar + ViewSwitch + ListGroup + BottomNav(icon-label)",
+            "refSnippet": "{\n  \"id\": \"ref_media_library_bottom_sheet\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-library-bottom-sheet\",\n    \"title\": \"片库空态底部抽屉\"\n  }\n}"
+          },
+          {
+            "id": "media-detail-episode-sheet",
+            "title": "详情与选集底部抽屉",
+            "category": "media",
+            "summary": "海报主视觉上叠加可收起/展开详情抽屉；季集列表滚动，操作区可固定。",
+            "recommendedProps": "Stack + BottomSheet(peek/expanded) + SeasonEpisodePicker",
+            "refSnippet": "{\n  \"id\": \"ref_media_detail_episode_sheet\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"media-detail-episode-sheet\",\n    \"title\": \"详情与选集底部抽屉\"\n  }\n}"
           }
         ],
         "selectedRefSnippet": "{\n  \"id\": \"ref_poster_grid\",\n  \"type\": \"BlockRef\",\n  \"props\": {\n    \"block\": \"poster-grid\",\n    \"title\": \"海报网格\"\n  }\n}",
@@ -1262,37 +2890,52 @@
           "activeValue": "${state.activeView}",
           "sections": [
             {
-              "title": "UI 组件演示",
+              "title": "视觉与海报",
               "items": [
                 {
-                  "label": "海报组件",
+                  "label": "主题工坊",
+                  "value": "theme_studio",
+                  "icon": "palette"
+                },
+                {
+                  "label": "旗舰巨幕",
                   "value": "posters",
-                  "icon": "home"
-                },
-                {
-                  "label": "搜索筛选",
-                  "value": "filters",
-                  "icon": "layers"
-                },
-                {
-                  "label": "列表表格",
-                  "value": "lists",
-                  "icon": "source"
-                },
-                {
-                  "label": "详情选集",
-                  "value": "detail_entry",
                   "icon": "play"
                 },
                 {
-                  "label": "提交表单",
-                  "value": "forms",
+                  "label": "海报网格",
+                  "value": "poster_grid",
+                  "icon": "widgets"
+                }
+              ]
+            },
+            {
+              "title": "通用组件",
+              "items": [
+                {
+                  "label": "表单控件",
+                  "value": "forms_kit",
                   "icon": "tune"
                 },
                 {
-                  "label": "数据看板",
-                  "value": "dashboard",
+                  "label": "反馈与展示",
+                  "value": "feedback_kit",
+                  "icon": "layers"
+                },
+                {
+                  "label": "导航与容器",
+                  "value": "nav_kit",
+                  "icon": "nav"
+                },
+                {
+                  "label": "列表与数据",
+                  "value": "lists",
                   "icon": "chart"
+                },
+                {
+                  "label": "媒体与详情",
+                  "value": "media",
+                  "icon": "movie"
                 }
               ]
             },
@@ -1302,7 +2945,7 @@
                 {
                   "label": "积木清单",
                   "value": "catalog",
-                  "icon": "widgets"
+                  "icon": "folder"
                 }
               ]
             }
@@ -1332,20 +2975,11 @@
                 },
                 "children": [
                   {
-                    "id": "uikit_poster_title",
-                    "type": "Text",
-                    "props": {
-                      "text": "海报与视觉风格多变体（经典套件 vs 沉浸净版套件）",
-                      "size": "xl",
-                      "weight": "bold"
-                    }
-                  },
-                  {
                     "id": "uikit_sec_classic_hero",
                     "type": "Section",
                     "variant": "minimal-clean",
                     "props": {
-                      "title": "套件 A · 原有分栏海报 Hero（split-poster-card）"
+                      "title": "分栏海报 Hero（split-poster-card）"
                     },
                     "children": [
                       {
@@ -1355,13 +2989,23 @@
                         "bind": "${state.items}"
                       }
                     ]
-                  },
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_immersive_poster",
+                "type": "Column",
+                "props": {
+                  "viewKey": "poster_immersive",
+                  "gap": 16
+                },
+                "children": [
                   {
                     "id": "uikit_sec_immersive_hero",
                     "type": "Section",
                     "variant": "accent-bar",
                     "props": {
-                      "title": "套件 B · 新增沉浸全幅 Hero（immersive-backdrop）"
+                      "title": "沉浸全幅 Hero（immersive-backdrop）"
                     },
                     "children": [
                       {
@@ -1371,7 +3015,17 @@
                         "bind": "${state.items}"
                       }
                     ]
-                  },
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_classic_grid",
+                "type": "Column",
+                "props": {
+                  "viewKey": "poster_grid",
+                  "gap": 16
+                },
+                "children": [
                   {
                     "id": "uikit_sec_classic_grid",
                     "type": "Section",
@@ -1415,7 +3069,17 @@
                         }
                       }
                     ]
-                  },
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_clean_grid",
+                "type": "Column",
+                "props": {
+                  "viewKey": "poster_clean",
+                  "gap": 16
+                },
+                "children": [
                   {
                     "id": "uikit_sec_clean_grid",
                     "type": "Section",
@@ -1465,7 +3129,17 @@
                         }
                       }
                     ]
-                  },
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_landscape_rail",
+                "type": "Column",
+                "props": {
+                  "viewKey": "poster_rail",
+                  "gap": 16
+                },
+                "children": [
                   {
                     "id": "uikit_sec_landscape_rail",
                     "type": "Section",
@@ -1735,6 +3409,11 @@
                     "id": "uikit_pro_table",
                     "type": "ProDataTable",
                     "bind": "${state.tableRows}",
+                    "mobileFallback": {
+                      "id": "uikit_list_table_mobile",
+                      "type": "DataList",
+                      "variant": "compact"
+                    },
                     "props": {
                       "columns": "${state.tableColumns}",
                       "emptyText": "暂无能力清单"
@@ -2144,7 +3823,7 @@
                       "items": [
                         {
                           "label": "内置积木数",
-                          "value": "9 套标准积木",
+                          "value": "19 套标准积木",
                           "tone": "accent"
                         },
                         {
@@ -2203,6 +3882,11 @@
                     "id": "uikit_dash_chart",
                     "type": "ChartCard",
                     "bind": "${state.chartSeries}",
+                    "mobileFallback": {
+                      "id": "uikit_dash_chart_mobile",
+                      "type": "DataList",
+                      "variant": "ranked"
+                    },
                     "props": {
                       "title": "全端组件分类完备度统计"
                     }
@@ -2214,6 +3898,1033 @@
                       "data": "${state.qrValue}",
                       "size": 150
                     }
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_media",
+                "type": "Column",
+                "props": {
+                  "viewKey": "media",
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "uikit_media_title",
+                    "type": "Text",
+                    "props": {
+                      "text": "媒体发现与观看体验组件",
+                      "size": "xl",
+                      "weight": "bold"
+                    }
+                  },
+                  {
+                    "id": "uikit_media_intro",
+                    "type": "Text",
+                    "props": {
+                      "text": "同一套声明式组件覆盖发现首页、筛选、分季选集、收藏记录和显示偏好。"
+                    }
+                  },
+                  {
+                    "id": "uikit_media_marquee",
+                    "type": "PosterMarquee",
+                    "bind": "${state.items}",
+                    "props": {
+                      "rows": 2,
+                      "maxItems": 12,
+                      "cycleSeconds": 52,
+                      "pauseWhenOffscreen": true
+                    }
+                  },
+                  {
+                    "id": "uikit_media_search_row",
+                    "type": "Row",
+                    "props": {
+                      "gap": 10,
+                      "wrap": true
+                    },
+                    "children": [
+                      {
+                        "id": "uikit_media_search",
+                        "type": "SearchBar",
+                        "props": {
+                          "placeholder": "搜索作品、演员或关键词",
+                          "showHistory": true
+                        },
+                        "onSubmit": [
+                          {
+                            "type": "toast",
+                            "message": "搜索关键词：${event.keyword}"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "uikit_media_filter",
+                        "type": "FacetFilterSheet",
+                        "bind": "${state.filterGroups}",
+                        "props": {
+                          "title": "多维筛选",
+                          "selected": "${state.selectedFacets}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "selectedFacets": "${event.selected}",
+                              "page": 1
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_media_featured",
+                    "type": "Section",
+                    "variant": "category-more-row",
+                    "props": {
+                      "title": "精选片单",
+                      "trailingText": "查看全部"
+                    },
+                    "children": [
+                      {
+                        "id": "uikit_media_grid",
+                        "type": "Grid",
+                        "props": {
+                          "columns": {
+                            "desktop": 5,
+                            "tablet": 4,
+                            "mobile": 2
+                          },
+                          "gap": 12
+                        },
+                        "bind": "${state.items}",
+                        "itemTemplate": {
+                          "id": "uikit_media_card",
+                          "type": "MediaCard",
+                          "variant": "glass-reflective",
+                          "props": {
+                            "title": "${item.title}",
+                            "cover": "${item.cover}",
+                            "subtitle": "${item.subtitle}",
+                            "badge": "${item.badge}"
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_media_seasons",
+                    "type": "Section",
+                    "props": {
+                      "title": "分季选集",
+                      "subtitle": "切换季时按集 ID 保留仍可用的选择"
+                    },
+                    "children": [
+                      {
+                        "id": "uikit_media_episode_picker",
+                        "type": "SeasonEpisodePicker",
+                        "bind": "${state.seasons}",
+                        "props": {
+                          "seasonLayout": "tabs",
+                          "episodeLayout": "grid",
+                          "preserveEpisodeById": true
+                        },
+                        "onClick": [
+                          {
+                            "type": "toast",
+                            "message": "已选择 ${item.name}"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_media_library",
+                    "type": "Section",
+                    "props": {
+                      "title": "收藏与观看记录"
+                    },
+                    "children": [
+                      {
+                        "id": "uikit_media_library_tabs",
+                        "type": "FilterBar",
+                        "variant": "pill",
+                        "props": {
+                          "options": [
+                            {
+                              "label": "收藏",
+                              "value": "favorites"
+                            },
+                            {
+                              "label": "观看记录",
+                              "value": "history"
+                            }
+                          ],
+                          "activeValue": "${state.mediaLibraryTab}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "mediaLibraryTab": "${event.value}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "uikit_media_library_cards",
+                        "type": "Grid",
+                        "props": {
+                          "columns": {
+                            "desktop": 4,
+                            "mobile": 2
+                          },
+                          "gap": 12
+                        },
+                        "bind": "${state.favorites}",
+                        "itemTemplate": {
+                          "id": "uikit_media_library_card",
+                          "type": "MediaCard",
+                          "variant": "glass-reflective",
+                          "props": {
+                            "title": "${item.title}",
+                            "cover": "${item.cover}",
+                            "subtitle": "${item.subtitle}"
+                          },
+                          "onClick": [
+                            {
+                              "type": "navigate",
+                              "page": "detail",
+                              "params": {
+                                "id": "${item.id}",
+                                "title": "${item.title}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "uikit_media_preferences",
+                    "type": "Section",
+                    "props": {
+                      "title": "观看偏好"
+                    },
+                    "children": [
+                      {
+                        "id": "uikit_media_auto_next",
+                        "type": "Switch",
+                        "props": {
+                          "label": "连续播放下一集",
+                          "value": "${state.preferences.autoNext}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "preferences.autoNext": "${event.value}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "uikit_media_reduce_motion",
+                        "type": "Switch",
+                        "props": {
+                          "label": "减少动态效果",
+                          "value": "${state.preferences.reduceMotion}"
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "preferences.reduceMotion": "${event.value}"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_theme_studio",
+                "type": "Page",
+                "props": {
+                  "viewKey": "theme_studio"
+                },
+                "children": [
+                  {
+                    "id": "theme_studio_sec",
+                    "type": "Section",
+                    "props": {
+                      "title": "主题与风格工坊",
+                      "subtitle": "完全隔离宿主主题 · 切换四套独立风格家族实时对比材质与色阶"
+                    },
+                    "children": [
+                      {
+                        "id": "theme_sandbox_root",
+                        "type": "ThemeSandbox",
+                        "props": {
+                          "archetype": "${state.kitTheme}"
+                        },
+                        "children": [
+                          {
+                            "id": "theme_alert",
+                            "type": "Alert",
+                            "props": {
+                              "tone": "info",
+                              "title": "独立沙箱预览：${state.kitThemeLabel}",
+                              "description": "本区域完全隔离宿主当前明暗与皮肤，无论外部主题如何变化，以下材质、圆角与色阶均独立呈现。"
+                            }
+                          },
+                          {
+                            "id": "theme_radio",
+                            "type": "Radio",
+                            "variant": "card",
+                            "props": {
+                              "value": "${state.kitTheme}",
+                              "options": [
+                                {
+                                  "value": "bento",
+                                  "label": "灵动模块 · Bento",
+                                  "description": "明亮冷灰 · 白卡 12px 圆角"
+                                },
+                                {
+                                  "value": "glass",
+                                  "label": "琉璃透镜 · Glass",
+                                  "description": "深海渐变 · 磨砂镜面高光"
+                                },
+                                {
+                                  "value": "cyber",
+                                  "label": "零号终端 · Cyber",
+                                  "description": "曜石黑底 · 电光青线框"
+                                },
+                                {
+                                  "value": "ink",
+                                  "label": "砚墨宣纸 · Ink",
+                                  "description": "暖白宣纸 · 朱砂印红"
+                                }
+                              ]
+                            },
+                            "onChange": [
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "kitTheme": "${event.value}",
+                                  "kitThemeLabel": "${event.label}"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "theme_div",
+                            "type": "Divider",
+                            "props": {
+                              "label": "实时联动控件"
+                            }
+                          },
+                          {
+                            "id": "theme_preview_row",
+                            "type": "Row",
+                            "style": {
+                              "gap": "sm",
+                              "wrap": true
+                            },
+                            "children": [
+                              {
+                                "id": "tp_btn1",
+                                "type": "ActionButton",
+                                "variant": "primary",
+                                "props": {
+                                  "label": "主要操作"
+                                }
+                              },
+                              {
+                                "id": "tp_btn2",
+                                "type": "ActionButton",
+                                "variant": "soft",
+                                "props": {
+                                  "label": "软底按钮"
+                                }
+                              },
+                              {
+                                "id": "tp_btn3",
+                                "type": "ActionButton",
+                                "variant": "outline",
+                                "props": {
+                                  "label": "线框按钮"
+                                }
+                              },
+                              {
+                                "id": "tp_btn4",
+                                "type": "ActionButton",
+                                "variant": "capsule",
+                                "props": {
+                                  "label": "胶囊按钮"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "tp_prog",
+                            "type": "Progress",
+                            "props": {
+                              "value": "${state.progressVal}",
+                              "max": 100,
+                              "label": "主题进度条预览"
+                            }
+                          },
+                          {
+                            "id": "theme_rate_row",
+                            "type": "Row",
+                            "style": {
+                              "gap": "lg",
+                              "wrap": true,
+                              "align": "center"
+                            },
+                            "children": [
+                              {
+                                "id": "tp_num",
+                                "type": "InputNumber",
+                                "props": {
+                                  "value": "${state.kitCount}",
+                                  "min": 1,
+                                  "max": 20
+                                },
+                                "onChange": [
+                                  {
+                                    "type": "setState",
+                                    "patch": {
+                                      "kitCount": "${event.value}"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "tp_rate",
+                                "type": "Rate",
+                                "props": {
+                                  "value": "${state.kitRate}",
+                                  "max": 5,
+                                  "showScore": true
+                                },
+                                "onChange": [
+                                  {
+                                    "type": "setState",
+                                    "patch": {
+                                      "kitRate": "${event.value}"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "theme_oss_div",
+                        "type": "Divider",
+                        "props": {
+                          "label": "已装包四大开源设计系统（原厂独立主题域实渲染）",
+                          "align": "left"
+                        }
+                      },
+                      {
+                        "id": "theme_oss_showcase",
+                        "type": "OssShowcase",
+                        "props": {
+                          "library": "shadcn",
+                          "dark": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_forms_kit",
+                "type": "Page",
+                "props": {
+                  "viewKey": "forms_kit"
+                },
+                "children": [
+                  {
+                    "id": "forms_kit_sec",
+                    "type": "Section",
+                    "props": {
+                      "title": "扩展表单组件",
+                      "subtitle": "Radio / Checkbox / Textarea / InputNumber / Rate · 全原生 TV 可寻焦"
+                    },
+                    "children": [
+                      {
+                        "id": "forms_kit_echo",
+                        "type": "Alert",
+                        "props": {
+                          "tone": "success",
+                          "title": "当前状态回显",
+                          "description": "画质=${state.kitQuality} · 并发=${state.kitCount} · 评分=${state.kitRate} 分"
+                        }
+                      },
+                      {
+                        "id": "fk_div1",
+                        "type": "Divider",
+                        "props": {
+                          "label": "Radio 单选（default / pill / card）",
+                          "align": "left"
+                        }
+                      },
+                      {
+                        "id": "fk_radio_def",
+                        "type": "Radio",
+                        "variant": "default",
+                        "props": {
+                          "value": "${state.kitQuality}",
+                          "options": [
+                            {
+                              "value": "4k",
+                              "label": "超清 4K"
+                            },
+                            {
+                              "value": "1080p",
+                              "label": "高清 1080P"
+                            },
+                            {
+                              "value": "720p",
+                              "label": "流畅 720P"
+                            }
+                          ]
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "kitQuality": "${event.value}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "fk_radio_pill",
+                        "type": "Radio",
+                        "variant": "pill",
+                        "props": {
+                          "value": "${state.kitQuality}",
+                          "options": [
+                            {
+                              "value": "4k",
+                              "label": "超清 4K"
+                            },
+                            {
+                              "value": "1080p",
+                              "label": "高清 1080P"
+                            },
+                            {
+                              "value": "720p",
+                              "label": "流畅 720P"
+                            }
+                          ]
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "kitQuality": "${event.value}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "fk_radio_card",
+                        "type": "Radio",
+                        "variant": "card",
+                        "props": {
+                          "value": "${state.kitQuality}",
+                          "options": [
+                            {
+                              "value": "4k",
+                              "label": "超清 4K",
+                              "description": "适合宽带与大屏 TV"
+                            },
+                            {
+                              "value": "1080p",
+                              "label": "高清 1080P",
+                              "description": "画质与流量均衡"
+                            }
+                          ]
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "kitQuality": "${event.value}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "fk_div2",
+                        "type": "Divider",
+                        "props": {
+                          "label": "Checkbox 多选（chip / default）",
+                          "align": "left"
+                        }
+                      },
+                      {
+                        "id": "fk_check_chip",
+                        "type": "Checkbox",
+                        "variant": "chip",
+                        "props": {
+                          "value": "${state.kitChecks}",
+                          "options": [
+                            {
+                              "value": "mobile",
+                              "label": "手机端"
+                            },
+                            {
+                              "value": "desktop",
+                              "label": "桌面端"
+                            },
+                            {
+                              "value": "tv",
+                              "label": "TV 大屏"
+                            },
+                            {
+                              "value": "danmaku",
+                              "label": "弹幕增强"
+                            }
+                          ]
+                        },
+                        "onChange": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "kitChecks": "${event.value}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "fk_div3",
+                        "type": "Divider",
+                        "props": {
+                          "label": "InputNumber 计数器 & Rate 评分",
+                          "align": "left"
+                        }
+                      },
+                      {
+                        "id": "fk_row_num_rate",
+                        "type": "Row",
+                        "style": {
+                          "gap": "lg",
+                          "wrap": true,
+                          "align": "center"
+                        },
+                        "children": [
+                          {
+                            "id": "fk_input_num",
+                            "type": "InputNumber",
+                            "props": {
+                              "value": "${state.kitCount}",
+                              "min": 1,
+                              "max": 20,
+                              "step": 1
+                            },
+                            "onChange": [
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "kitCount": "${event.value}"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "fk_rate",
+                            "type": "Rate",
+                            "props": {
+                              "value": "${state.kitRate}",
+                              "max": 5,
+                              "showScore": true
+                            },
+                            "onChange": [
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "kitRate": "${event.value}"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "fk_div4",
+                        "type": "Divider",
+                        "props": {
+                          "label": "Textarea 多行文本",
+                          "align": "left"
+                        }
+                      },
+                      {
+                        "id": "fk_textarea",
+                        "type": "Textarea",
+                        "props": {
+                          "label": "意见备注",
+                          "placeholder": "输入说明内容，实时触发 onChange...",
+                          "rows": 3
+                        }
+                      },
+                      {
+                        "id": "fk_json_collapse",
+                        "type": "Collapse",
+                        "props": {
+                          "title": "查看 Radio / InputNumber 调用 JSON 示例",
+                          "subtitle": "点击展开复制"
+                        },
+                        "children": [
+                          {
+                            "id": "fk_json_txt",
+                            "type": "Text",
+                            "props": {
+                              "text": "{ \"type\": \"Radio\", \"variant\": \"card\", \"props\": { \"value\": \"${state.quality}\", \"options\": [...] }, \"onChange\": [{ \"type\": \"setState\", \"patch\": { \"quality\": \"${event.value}\" } }] }"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_feedback_kit",
+                "type": "Page",
+                "props": {
+                  "viewKey": "feedback_kit"
+                },
+                "children": [
+                  {
+                    "id": "feedback_kit_sec",
+                    "type": "Section",
+                    "props": {
+                      "title": "反馈与展示组件",
+                      "subtitle": "Alert / Avatar / Skeleton / Empty · 统一语义色与呼吸加载"
+                    },
+                    "children": [
+                      {
+                        "id": "fb_alert_info",
+                        "type": "Alert",
+                        "props": {
+                          "tone": "info",
+                          "title": "信息提示（Info）",
+                          "description": "支持关闭按钮与双端跟肤。",
+                          "closable": true
+                        }
+                      },
+                      {
+                        "id": "fb_alert_ok",
+                        "type": "Alert",
+                        "props": {
+                          "tone": "success",
+                          "title": "校验通过（Success）",
+                          "description": "当前 DSL 节点均符合 v3 安全契约。"
+                        }
+                      },
+                      {
+                        "id": "fb_alert_warn",
+                        "type": "Alert",
+                        "props": {
+                          "tone": "warning",
+                          "title": "降级提示（Warning）",
+                          "description": "低配 TV 模式自动关闭重模糊效果。"
+                        }
+                      },
+                      {
+                        "id": "fb_alert_err",
+                        "type": "Alert",
+                        "props": {
+                          "tone": "error",
+                          "title": "异常提示（Error）",
+                          "description": "网络超时，请点击重试或检查节点配置。"
+                        }
+                      },
+                      {
+                        "id": "fb_div1",
+                        "type": "Divider",
+                        "props": {
+                          "label": "Avatar 头像尺寸与形状",
+                          "align": "left"
+                        }
+                      },
+                      {
+                        "id": "fb_avatar_row",
+                        "type": "Row",
+                        "style": {
+                          "gap": "md",
+                          "align": "center",
+                          "wrap": true
+                        },
+                        "children": [
+                          {
+                            "id": "av_sm",
+                            "type": "Avatar",
+                            "props": {
+                              "name": "D",
+                              "size": "sm"
+                            }
+                          },
+                          {
+                            "id": "av_md",
+                            "type": "Avatar",
+                            "props": {
+                              "name": "Cloud",
+                              "size": "md",
+                              "online": true
+                            }
+                          },
+                          {
+                            "id": "av_lg",
+                            "type": "Avatar",
+                            "props": {
+                              "name": "TV",
+                              "size": "lg",
+                              "shape": "rounded"
+                            }
+                          },
+                          {
+                            "id": "av_xl",
+                            "type": "Avatar",
+                            "props": {
+                              "name": "UI",
+                              "size": "xl",
+                              "online": true
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "fb_div2",
+                        "type": "Divider",
+                        "props": {
+                          "label": "Skeleton 海报网格骨架屏",
+                          "align": "left"
+                        }
+                      },
+                      {
+                        "id": "fb_skel_grid",
+                        "type": "Skeleton",
+                        "variant": "poster-grid",
+                        "props": {
+                          "count": 4
+                        }
+                      },
+                      {
+                        "id": "fb_div3",
+                        "type": "Divider",
+                        "props": {
+                          "label": "Skeleton 列表骨架屏",
+                          "align": "left"
+                        }
+                      },
+                      {
+                        "id": "fb_skel_list",
+                        "type": "Skeleton",
+                        "variant": "list",
+                        "props": {
+                          "count": 2
+                        }
+                      },
+                      {
+                        "id": "fb_div4",
+                        "type": "Divider",
+                        "props": {
+                          "label": "Empty 空状态占位",
+                          "align": "left"
+                        }
+                      },
+                      {
+                        "id": "fb_empty",
+                        "type": "Empty",
+                        "props": {
+                          "title": "当前列表暂无内容",
+                          "description": "支持配置主行动按钮触发刷新或跳转。",
+                          "actionLabel": "刷新数据"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "uikit_view_nav_kit",
+                "type": "Page",
+                "props": {
+                  "viewKey": "nav_kit"
+                },
+                "children": [
+                  {
+                    "id": "nav_kit_sec",
+                    "type": "Section",
+                    "props": {
+                      "title": "导航与容器组件",
+                      "subtitle": "Breadcrumb / Divider / Steps / Collapse · 声明式组合嵌套"
+                    },
+                    "children": [
+                      {
+                        "id": "nk_div1",
+                        "type": "Divider",
+                        "props": {
+                          "label": "Breadcrumb 面包屑路径",
+                          "align": "left"
+                        }
+                      },
+                      {
+                        "id": "nk_bc",
+                        "type": "Breadcrumb",
+                        "props": {
+                          "items": [
+                            {
+                              "label": "首页",
+                              "value": "home"
+                            },
+                            {
+                              "label": "通用组件库",
+                              "value": "kit"
+                            },
+                            {
+                              "label": "导航与容器",
+                              "value": "nav"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "nk_div2",
+                        "type": "Divider",
+                        "props": {
+                          "label": "Steps 步骤条（可交互切换）",
+                          "align": "left"
+                        }
+                      },
+                      {
+                        "id": "nk_steps",
+                        "type": "Steps",
+                        "props": {
+                          "active": "${state.kitStep}",
+                          "items": [
+                            {
+                              "title": "选择主题",
+                              "description": "styleRecipe"
+                            },
+                            {
+                              "title": "组合组件",
+                              "description": "DSL JSON"
+                            },
+                            {
+                              "title": "跨端预览",
+                              "description": "Flutter & Web"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "nk_step_btns",
+                        "type": "Row",
+                        "style": {
+                          "gap": "sm"
+                        },
+                        "children": [
+                          {
+                            "id": "nk_prev",
+                            "type": "ActionButton",
+                            "variant": "outline",
+                            "props": {
+                              "label": "上一步"
+                            },
+                            "onClick": [
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "kitStep": 0
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "nk_mid",
+                            "type": "ActionButton",
+                            "variant": "soft",
+                            "props": {
+                              "label": "第 2 步"
+                            },
+                            "onClick": [
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "kitStep": 1
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "nk_next",
+                            "type": "ActionButton",
+                            "variant": "primary",
+                            "props": {
+                              "label": "完成第 3 步"
+                            },
+                            "onClick": [
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "kitStep": 2
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "nk_div3",
+                        "type": "Divider",
+                        "props": {
+                          "label": "居中分割线",
+                          "align": "center"
+                        }
+                      },
+                      {
+                        "id": "nk_collapse",
+                        "type": "Collapse",
+                        "props": {
+                          "title": "折叠面板 Collapse（默认展开）",
+                          "subtitle": "内部可嵌套任意表单、提示与列表节点",
+                          "defaultExpanded": true
+                        },
+                        "children": [
+                          {
+                            "id": "nk_col_alert",
+                            "type": "Alert",
+                            "props": {
+                              "tone": "info",
+                              "title": "折叠区内部嵌套组件",
+                              "description": "本面板本身也由纯 DSL JSON 声明并在 Web/Flutter 同构渲染。"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },

@@ -85,6 +85,7 @@ function buildIndex() {
       if (fs.existsSync(metaJsonPath)) {
         try { metaData = JSON.parse(fs.readFileSync(metaJsonPath, 'utf8')); } catch {}
       }
+      if (metaData.hiddenInIndex === true) continue;
       const isDeepApp = ruleData.kind === 'DeepApp' && ruleData.app && typeof ruleData.app === 'object';
       const id = `${cat.name}:${slug}`;
       const title = ruleData.title || ruleData.name || (isDeepApp ? ruleData.app.name : '') || slug;
@@ -95,6 +96,11 @@ function buildIndex() {
       const contentHash = computeHash(rawRuleText);
       const category = String(metaData.category || cat.name).trim();
       const capabilityBase = metaData.capabilityBase === true || category === 'capability';
+      const rawReplaces = metaData.replaces ?? (isDeepApp ? ruleData.replaces : undefined);
+      const replacesList = Array.isArray(rawReplaces)
+        ? rawReplaces.map((v) => String(v || '').trim()).filter(Boolean)
+        : (rawReplaces && typeof rawReplaces === 'object' ? Object.keys(rawReplaces).map((k) => k.trim()).filter(Boolean) : []);
+      const removeReplaced = metaData.removeReplaced === true || ruleData.removeReplaced === true;
       const versions = archiveVersionSnapshot({
         catName: cat.name, slug, version, contentHash, updatedAt, notes: metaData.releaseNotes || description, rawContent: rawRuleText,
       });
@@ -107,6 +113,8 @@ function buildIndex() {
         recommendTier: metaData.recommendTier || 'standard',
         sortOrder: Number.isFinite(Number(metaData.sortOrder)) ? Number(metaData.sortOrder) : 500,
         capabilityBase: capabilityBase ? true : undefined,
+        replaces: replacesList.length ? replacesList : undefined,
+        removeReplaced: (replacesList.length && removeReplaced) ? true : undefined,
         roles: isDeepApp && Array.isArray(ruleData.roles) && ruleData.roles.length ? ruleData.roles : undefined,
         protocols: isDeepApp && Array.isArray(ruleData.protocols) && ruleData.protocols.length ? ruleData.protocols : undefined,
         contentHash,

@@ -35,8 +35,11 @@
     "filterPlayableSources": {
       "code": "var list = Array.isArray(input) ? input : []; var out = []; for (var i = 0; i < list.length; i++) { var s = list[i]; if (!s || typeof s !== 'object') continue; var k = String(s.kind || '').toLowerCase(); var sid = String(s.id || '').toLowerCase(); var url = String(s.url || '').trim(); if (k === 'tvbox_env_deps' || k === 'tvbox_repo_bookmarks' || k === 'tvbox_parses' || sid === 'tvbox_env_deps' || sid === 'tvbox_multi_repos' || sid.indexOf('tvbox_parses_') === 0) continue; if (url === 'csp_PanConfigGuard' || url === 'csp_MyPanGuard' || url === 'csp_PushGuard') continue; out.push(s); } return out;"
     },
+    "filterSourceCards": {
+      "code": "var p = input && typeof input === 'object' ? input : {}; var list = Array.isArray(p.items) ? p.items : []; var kw = String(p.keyword || '').trim().toLowerCase(); if (!kw) return list; return list.filter(function(s) { if (!s || typeof s !== 'object') return false; return String(s.title || '').toLowerCase().indexOf(kw) >= 0 || String(s.label || '').toLowerCase().indexOf(kw) >= 0 || String(s.packTitle || '').toLowerCase().indexOf(kw) >= 0 || String(s.subGroup || '').toLowerCase().indexOf(kw) >= 0 || String(s.badge || '').toLowerCase().indexOf(kw) >= 0 || String(s.url || '').toLowerCase().indexOf(kw) >= 0; });"
+    },
     "collapseTvboxSubscriptions": {
-      "code": "var list = Array.isArray(input) ? input : []; var out = []; var buckets = {}; var order = []; for (var i = 0; i < list.length; i++) { var s = list[i]; if (!s || typeof s !== 'object') continue; var k = String(s.kind || '').toLowerCase(); var sid = String(s.id || '').toLowerCase(); var bdg = String(s.badge || ''); if (k === 'tvbox_env_deps' || k === 'tvbox_repo_bookmarks' || k === 'tvbox_parses' || sid === 'tvbox_env_deps' || sid === 'tvbox_multi_repos' || sid.indexOf('tvbox_parses_') === 0) continue; var isLive = k === 'live_playlist' || sid.indexOf('live_playlist_') === 0 || String(s.capabilityTag || '').toLowerCase() === 'live' || bdg === '直播'; if (isLive) { var liveId = String(s.id || s.value || ''); if (!liveId) continue; var metric = String(s.metricRight || ''); var count = Number(s.channelCount); var matchedCount = metric.match(/(\\d+)\\s*频道/); if ((!Number.isFinite(count) || count <= 0) && matchedCount) count = Number(matchedCount[1]); var known = Number.isFinite(count) && count > 0; var liveStatus = String(s.liveLoadStatus || s.lastLoadStatus || ''); var status = s.active === true ? '当前使用' : (liveStatus === 'failed' ? '最近加载失败' : (liveStatus === 'empty' ? '未解析到频道' : (known ? '频道列表已就绪' : '频道待加载'))); var liveTitle = String(s.title || s.label || s.name || '未命名直播源'); out.push({ id: liveId, value: liveId, kind: 'live_playlist', targetView: 'live', title: liveTitle, label: liveTitle, group: '直播频道', subGroup: String(s.subGroup || s.group || '直播频道'), badge: '直播源', statusText: status, active: s.active === true, url: String(s.url || s.baseUrl || ''), metricLeft: known ? (String(count) + ' 个频道') : '频道待加载', metricRight: '点击选台', lastLoadAtMs: Number(s.lastLoadAtMs || 0) }); continue; } var isStandalonePy = (k === 'tvbox_py' || bdg === 'TVBox/Py') && !String(s.packId || '').trim() && (!String(s.subGroup || '').trim() || String(s.subGroup || '') === '本地 Python 源'); if (isStandalonePy) { var singlePy = {}; for (var pk in s) if (Object.prototype.hasOwnProperty.call(s, pk)) singlePy[pk] = s[pk]; singlePy.targetView = 'vod'; out.push(singlePy); continue; } var isTvbox = k.indexOf('tvbox_') === 0 || sid.indexOf('tvbox_') === 0 || bdg.indexOf('TVBox') === 0; if (isTvbox) { var g = String(s.subGroup || s.group || 'TVBox 订阅').trim() || 'TVBox 订阅'; if (g === 'TVBox / 爬虫' || g === '直播频道') g = 'TVBox 订阅'; if (!buckets[g]) { buckets[g] = { group: g, vodCount: 0, firstId: '', firstUrl: '', activeId: '', anyActive: false }; order.push(g); } var b = buckets[g]; if (!b.firstId) { b.firstId = String(s.id || ''); b.firstUrl = String(s.url || ''); } b.vodCount++; if (s.active === true) { b.anyActive = true; b.activeId = String(s.id || ''); } } else { var ordinary = {}; for (var key in s) if (Object.prototype.hasOwnProperty.call(s, key)) ordinary[key] = s[key]; ordinary.targetView = 'vod'; out.push(ordinary); } } for (var j = 0; j < order.length; j++) { var b = buckets[order[j]]; out.push({ id: b.activeId || b.firstId, value: b.activeId || b.firstId, title: b.group, label: b.group, group: 'TVBox 订阅', badge: 'TVBOX 订阅', statusText: b.anyActive ? ('当前使用 · ' + b.vodCount + ' 源') : ('共 ' + b.vodCount + ' 个站点'), active: b.anyActive, url: b.firstUrl, metricLeft: b.vodCount + ' 影视', metricRight: '首页右上角切源', targetView: 'vod' }); } return out;"
+      "code": "var list = Array.isArray(input) ? input : []; var out = []; var buckets = {}; var liveByPack = {}; var order = []; var packKeyOf = function(s) { var pid = String(s.packId || '').trim(); if (pid) return 'pack:' + pid; var g = String(s.subGroup || s.group || 'TVBox 订阅').trim() || 'TVBox 订阅'; if (g === 'TVBox / 爬虫' || g === '直播频道') g = 'TVBox 订阅'; return 'grp:' + g; }; for (var i = 0; i < list.length; i++) { var s = list[i]; if (!s || typeof s !== 'object') continue; var k = String(s.kind || '').toLowerCase(); var sid = String(s.id || '').toLowerCase(); var bdg = String(s.badge || ''); if (k === 'tvbox_env_deps' || k === 'tvbox_repo_bookmarks' || k === 'tvbox_parses' || sid === 'tvbox_env_deps' || sid === 'tvbox_multi_repos' || sid.indexOf('tvbox_parses_') === 0) continue; var isLive = k === 'live_playlist' || sid.indexOf('live_playlist_') === 0 || String(s.capabilityTag || '').toLowerCase() === 'live' || bdg === '直播'; if (isLive) { var liveId = String(s.id || s.value || ''); if (!liveId) continue; var lpid = String(s.packId || '').trim(); if (lpid) liveByPack['pack:' + lpid] = (liveByPack['pack:' + lpid] || 0) + 1; var metric = String(s.metricRight || ''); var count = Number(s.channelCount); var matchedCount = metric.match(/(\\d+)\\s*频道/); if ((!Number.isFinite(count) || count <= 0) && matchedCount) count = Number(matchedCount[1]); var known = Number.isFinite(count) && count > 0; var liveStatus = String(s.liveLoadStatus || s.lastLoadStatus || ''); var status = s.active === true ? '当前使用' : (liveStatus === 'failed' ? '最近加载失败' : (liveStatus === 'empty' ? '未解析到频道' : (known ? '频道列表已就绪' : '频道待加载'))); var liveTitle = String(s.title || s.label || s.name || '未命名直播源'); var liveRow = { id: liveId, value: liveId, kind: 'live_playlist', targetView: 'live', title: liveTitle, label: liveTitle, group: '直播频道', subGroup: String(s.subGroup || s.group || '直播频道'), badge: '直播源', statusText: status, active: s.active === true, url: String(s.url || s.baseUrl || ''), metricLeft: known ? (String(count) + ' 个频道') : '频道待加载', metricRight: '点击选台', lastLoadAtMs: Number(s.lastLoadAtMs || 0) }; if (lpid) liveRow.packId = lpid; if (s.packTitle) liveRow.packTitle = String(s.packTitle); out.push(liveRow); continue; } var isStandalonePy = (k === 'tvbox_py' || bdg === 'TVBox/Py') && !String(s.packId || '').trim() && (!String(s.subGroup || '').trim() || String(s.subGroup || '') === '本地 Python 源'); if (isStandalonePy) { var singlePy = {}; for (var pk in s) if (Object.prototype.hasOwnProperty.call(s, pk)) singlePy[pk] = s[pk]; singlePy.targetView = 'vod'; out.push(singlePy); continue; } var isTvbox = k.indexOf('tvbox_') === 0 || sid.indexOf('tvbox_') === 0 || bdg.indexOf('TVBox') === 0; if (isTvbox) { var bkey = packKeyOf(s); var g = String(s.packTitle || '').trim() || String(s.subGroup || s.group || 'TVBox 订阅').trim() || 'TVBox 订阅'; if (g === 'TVBox / 爬虫' || g === '直播频道') g = 'TVBox 订阅'; if (!buckets[bkey]) { buckets[bkey] = { key: bkey, packId: String(s.packId || '').trim(), group: g, vodCount: 0, firstId: '', firstUrl: '', activeId: '', anyActive: false }; order.push(bkey); } var b = buckets[bkey]; if (!b.firstId) { b.firstId = String(s.id || ''); b.firstUrl = String(s.url || ''); } b.vodCount++; if (s.active === true) { b.anyActive = true; b.activeId = String(s.id || ''); } } else { var ordinary = {}; for (var key in s) if (Object.prototype.hasOwnProperty.call(s, key)) ordinary[key] = s[key]; ordinary.targetView = 'vod'; out.push(ordinary); } } for (var j = 0; j < order.length; j++) { var b = buckets[order[j]]; var lc = liveByPack[b.key] || 0; var row = { id: b.activeId || b.firstId, value: b.activeId || b.firstId, title: b.group, label: b.group, group: 'TVBox 订阅', badge: 'TVBOX 订阅', statusText: b.anyActive ? ('当前使用 · ' + b.vodCount + ' 源') : (lc > 0 ? ('共 ' + b.vodCount + ' 个站点 · 含 ' + lc + ' 直播') : ('共 ' + b.vodCount + ' 个站点')), active: b.anyActive, url: b.firstUrl, metricLeft: lc > 0 ? (b.vodCount + ' 影视 · ' + lc + ' 直播') : (b.vodCount + ' 影视'), metricRight: '首页右上角切源', targetView: 'vod' }; if (b.packId) row.packId = b.packId; out.push(row); } return out;"
     },
     "filterLiveSources": {
       "code": "var rows=Array.isArray(input)?input:[]; var out=[]; rows.forEach(function(row){if(!row||typeof row!=='object')return; var kind=String(row.kind||row.type||row.sourceType||'').toLowerCase(); var id=String(row.id||row.sourceId||row.value||'').trim(); var badge=String(row.badge||''); var capability=String(row.capabilityTag||'').toLowerCase(); var live=kind==='live_playlist'||kind==='live'||id.toLowerCase().indexOf('live_playlist_')===0||capability==='live'||badge==='直播'||badge.indexOf('直播')===0; if(!live||!id)return; var title=String(row.title||row.label||row.name||'未命名直播源'); out.push(Object.assign({},row,{id:id,value:id,title:title,label:title,kind:'live_playlist',group:String(row.group||'直播频道'),subGroup:String(row.subGroup||row.group||'直播频道')}));}); return out;"
@@ -82,6 +85,9 @@
     },
     "normalizeHomeCategoryPills": {
       "code": "var state=input&&typeof input==='object'?input:{}; var cats=Array.isArray(state.categoryOptions)?state.categoryOptions:[]; var skip={'全部':1,'全部频道':1,'全部资源':1,'首页':1,'推荐':1,'精选':1,'latest':1,'all':1}; var seen={}; var out=[]; for(var i=0;i<cats.length;i++){var item=cats[i]; if(!item||typeof item!=='object')continue; var val=String(item.value!=null?item.value:(item.id||'')).trim(); var label=String(item.label!=null?item.label:(item.title||item.name||val)).trim(); if(!val||skip[label.toLowerCase()]||seen[val])continue; seen[val]=true; out.push({label:label,value:val}); if(out.length>=16)break;} return out;"
+    },
+    "resolveSearchScopeMeta": {
+      "code": "var state=input&&typeof input==='object'?input:{}; var sources=Array.isArray(state.sources)?state.sources:[]; var activeId=String(state.activeSourceId||'').trim(); var activeSrc=null; for(var i=0;i<sources.length;i++){var s=sources[i]; if(s&&typeof s==='object'&&String(s.id||s.value||'').trim()===activeId){activeSrc=s; break;}} var packId=activeSrc?String(activeSrc.packId||'').trim():''; var hasPack=packId.length>0; var requested=String(state.searchScope||'pack').trim().toLowerCase(); if(requested!=='source'&&requested!=='pack'&&requested!=='all') requested='pack'; var effective=(requested==='pack'&&!hasPack)?'source':requested; var scopeOptions=[{label:'当前源',value:'source'}]; if(hasPack) scopeOptions.push({label:'当前资源包',value:'pack'}); scopeOptions.push({label:'全部影视源',value:'all'}); var placeholder=effective==='pack'?'输入片名，在当前资源包内多源聚合搜索...':(effective==='all'?'输入片名，在全部影视源中聚合搜索...':'输入片名，在当前影视源中搜索...'); var raw=Array.isArray(state.searchResults)?state.searchResults:[]; var counts={}; var titles={}; var order=[]; var decorated=[]; for(var j=0;j<raw.length;j++){var row=raw[j]; if(!row||typeof row!=='object')continue; var sid=String(row.sourceId||'').trim(); var st=String(row.sourceTitle||row.sourceLabel||'').trim(); if(!st&&sid){for(var k=0;k<sources.length;k++){var sr=sources[k]; if(sr&&String(sr.id||sr.value||'').trim()===sid){st=String(sr.title||sr.label||sr.name||''); break;}}} var copy={}; for(var key in row) if(Object.prototype.hasOwnProperty.call(row,key)) copy[key]=row[key]; copy.searchSourceLabel=st||String(row.subtitle||''); decorated.push(copy); if(sid){if(!counts[sid]){counts[sid]=0; titles[sid]=st||sid; order.push(sid);} counts[sid]++;}} var filter=String(state.searchSourceFilter||'').trim(); if(filter&&!counts[filter]) filter=''; var filtered=filter?decorated.filter(function(r){return String(r.sourceId||'').trim()===filter;}):decorated; var sourceOpts=[]; if(order.length>=2){sourceOpts.push({label:'全部来源 ('+decorated.length+')',value:''}); for(var m=0;m<order.length;m++){var oid=order[m]; sourceOpts.push({label:titles[oid]+' ('+counts[oid]+')',value:oid});}} var statusText=decorated.length>0?(order.length>=2?('共 '+decorated.length+' 条 · 来自 '+order.length+' 个源'):('共 '+decorated.length+' 条结果')):''; return {hasPack:hasPack,activePackId:packId,effectiveScope:effective,scopeOptions:scopeOptions,placeholder:placeholder,sourceFilterOptions:sourceOpts,showSourceFilters:sourceOpts.length>0,activeSourceFilter:filter,filteredResults:filtered,statusText:statusText};"
     }
   },
   "pipelines": {
@@ -116,12 +122,14 @@
       "cacheTtlMs": 120000
     },
     "searchMedia": {
-      "description": "通过宿主四段式统一目录契约执行检索",
+      "description": "通过宿主四段式统一目录契约执行单源/资源包/全库检索",
       "steps": [
         {
           "op": "hostQuery",
           "target": "mediaCatalog",
           "stage": "search",
+          "scope": "${state.searchScope}",
+          "packId": "${state.searchMeta.activePackId}",
           "sourceId": "${state.activeSourceId}",
           "apiBaseUrl": "${state.apiBaseUrl}",
           "keyword": "${state.keyword}",
@@ -609,11 +617,26 @@
         "badgeMode": "内置",
         "items": [],
         "searchResults": [],
+        "searchScope": "pack",
+        "searchSourceFilter": "",
+        "searchFilteredResults": [],
+        "searchScopeOptions": [
+          { "label": "当前源", "value": "source" },
+          { "label": "当前资源包", "value": "pack" },
+          { "label": "全部影视源", "value": "all" }
+        ],
+        "searchSourceFilterOptions": [],
+        "searchShowSourceFilters": false,
+        "searchPlaceholder": "输入片名，在当前资源包内多源聚合搜索...",
+        "searchStatusText": "",
+        "searchMeta": {},
         "favorites": [],
         "tracking": [],
         "history": [],
         "sources": [],
         "sourceCards": [],
+        "sourceKeyword": "",
+        "showSourceSearch": false,
         "tmdbTrending": [],
         "netdiskAccounts": {
           "summaryText": "未登录",
@@ -2493,22 +2516,142 @@
                     "id": "shell_search_bar",
                     "type": "SearchBar",
                     "props": {
-                      "placeholder": "输入片名、关键词在已连接源中检索...",
+                      "placeholder": "${state.searchPlaceholder}",
                       "defaultValue": "${state.keyword}"
                     },
                     "onSubmit": [
                       {
                         "type": "setState",
                         "patch": {
-                          "keyword": "${event.keyword}"
+                          "keyword": "${event.keyword}",
+                          "searchSourceFilter": ""
+                        }
+                      },
+                      {
+                        "type": "runFunction",
+                        "fn": "resolveSearchScopeMeta",
+                        "assignTo": "state.searchMeta"
+                      },
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "searchScope": "${state.searchMeta.effectiveScope}",
+                          "searchScopeOptions": "${state.searchMeta.scopeOptions}",
+                          "searchPlaceholder": "${state.searchMeta.placeholder}"
                         }
                       },
                       {
                         "type": "fetchPipeline",
                         "pipeline": "searchMedia",
                         "assignTo": "state.searchResults"
+                      },
+                      {
+                        "type": "runFunction",
+                        "fn": "resolveSearchScopeMeta",
+                        "assignTo": "state.searchMeta"
+                      },
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "searchFilteredResults": "${state.searchMeta.filteredResults}",
+                          "searchSourceFilterOptions": "${state.searchMeta.sourceFilterOptions}",
+                          "searchShowSourceFilters": "${state.searchMeta.showSourceFilters}",
+                          "searchSourceFilter": "${state.searchMeta.activeSourceFilter}",
+                          "searchStatusText": "${state.searchMeta.statusText}"
+                        }
                       }
                     ]
+                  },
+                  {
+                    "id": "shell_search_scope_bar",
+                    "type": "FilterBar",
+                    "variant": "pill",
+                    "props": {
+                      "activeValue": "${state.searchScope}",
+                      "options": "${state.searchScopeOptions}"
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "searchScope": "${event.value}",
+                          "searchSourceFilter": ""
+                        }
+                      },
+                      {
+                        "type": "runFunction",
+                        "fn": "resolveSearchScopeMeta",
+                        "assignTo": "state.searchMeta"
+                      },
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "searchScope": "${state.searchMeta.effectiveScope}",
+                          "searchScopeOptions": "${state.searchMeta.scopeOptions}",
+                          "searchPlaceholder": "${state.searchMeta.placeholder}"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "searchMedia",
+                        "assignTo": "state.searchResults",
+                        "when": "${state.keyword}"
+                      },
+                      {
+                        "type": "runFunction",
+                        "fn": "resolveSearchScopeMeta",
+                        "assignTo": "state.searchMeta"
+                      },
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "searchFilteredResults": "${state.searchMeta.filteredResults}",
+                          "searchSourceFilterOptions": "${state.searchMeta.sourceFilterOptions}",
+                          "searchShowSourceFilters": "${state.searchMeta.showSourceFilters}",
+                          "searchSourceFilter": "${state.searchMeta.activeSourceFilter}",
+                          "searchStatusText": "${state.searchMeta.statusText}"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "shell_search_source_filter_bar",
+                    "type": "FilterBar",
+                    "variant": "pill",
+                    "visibleWhen": "${state.searchShowSourceFilters}",
+                    "props": {
+                      "activeValue": "${state.searchSourceFilter}",
+                      "options": "${state.searchSourceFilterOptions}"
+                    },
+                    "onChange": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "searchSourceFilter": "${event.value}"
+                        }
+                      },
+                      {
+                        "type": "runFunction",
+                        "fn": "resolveSearchScopeMeta",
+                        "assignTo": "state.searchMeta"
+                      },
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "searchFilteredResults": "${state.searchMeta.filteredResults}",
+                          "searchStatusText": "${state.searchMeta.statusText}"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "shell_search_status",
+                    "type": "Text",
+                    "visibleWhen": "${state.searchStatusText}",
+                    "props": {
+                      "text": "${state.searchStatusText}",
+                      "size": "sm"
+                    }
                   },
                   {
                     "id": "shell_search_grid",
@@ -2521,7 +2664,7 @@
                       },
                       "gap": 14
                     },
-                    "bind": "${state.searchResults}",
+                    "bind": "${state.searchFilteredResults}",
                     "itemTemplate": {
                       "id": "search_card",
                       "type": "MediaCard",
@@ -2529,7 +2672,7 @@
                       "props": {
                         "showCornerRibbon": false,
                         "badgePosition": "bottom-right",
-                        "subtitle": ""
+                        "subtitle": "${item.searchSourceLabel}"
                       },
                       "onClick": [
                         {
@@ -3143,14 +3286,14 @@
                             "variant": "ghost",
                             "props": {
                               "icon": "search",
-                              "label": "搜索源",
+                              "label": "搜索资源包",
                               "iconOnly": true
                             },
                             "onClick": [
                               {
                                 "type": "setState",
                                 "patch": {
-                                  "activeView": "search"
+                                  "showSourceSearch": true
                                 }
                               }
                             ]
@@ -3230,6 +3373,38 @@
                             ]
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "source_search_bar",
+                    "type": "SearchBar",
+                    "visibleWhen": "${state.showSourceSearch}",
+                    "props": {
+                      "placeholder": "搜索资源包、直播源或站点名称...",
+                      "defaultValue": "${state.sourceKeyword}",
+                      "showHistory": false
+                    },
+                    "onSubmit": [
+                      {
+                        "type": "setState",
+                        "patch": {
+                          "sourceKeyword": "${event.keyword}"
+                        }
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "loadSourceCards",
+                        "assignTo": "state.sourceCards"
+                      },
+                      {
+                        "type": "runFunction",
+                        "fn": "filterSourceCards",
+                        "params": {
+                          "items": "${state.sourceCards}",
+                          "keyword": "${state.sourceKeyword}"
+                        },
+                        "assignTo": "state.sourceCards"
                       }
                     ]
                   },

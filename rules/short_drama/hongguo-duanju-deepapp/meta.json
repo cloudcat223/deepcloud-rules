@@ -1,0 +1,12 @@
+{
+  "name": "🍓红果短漫剧",
+  "title": "🍓红果短漫剧",
+  "author": "DeepCloud Community",
+  "version": "6",
+  "category": "short_drama",
+  "description": "DeepPage DSL v3 短剧与漫剧体验；原生 HTTP 管道直接请求红果原始数据接口。",
+  "releaseNotes": "修复频道与详情传参、首页响应解包及搜索结果被弹层遮挡的问题；搜索服务不可用时可在本频道已加载的推荐中查找。",
+  "updatedAt": "2026-12-19",
+  "recommendTier": "standard",
+  "sortOrder": 211
+}

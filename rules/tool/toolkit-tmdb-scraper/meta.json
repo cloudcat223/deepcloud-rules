@@ -1,19 +1,21 @@
 {
   "id": "toolkit-tmdb-scraper",
-  "name": "影视元数据刮削",
-  "title": "影视元数据刮削",
+  "name": "TMDB 刮削与追更",
+  "title": "TMDB 刮削与追更",
   "category": "capability",
   "engine": "deep-dsl-v1",
-  "version": 2,
+  "version": 3,
   "author": "DeepCloud Community",
-  "description": "提供 TMDB 海报简介自动刮削和热门榜单能力",
+  "description": "统一提供 TMDB 刮削与榜单检索、剧集追更列表、更新检查、可选在线片头片尾匹配及 Trakt 离线同步配置能力",
   "tags": [
     "工具包",
     "TMDB",
+    "追更",
+    "Trakt",
     "元数据刮削",
     "DeepDSL"
   ],
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-23",
   "recommendTier": "core",
   "sortOrder": 50,
   "capabilityBase": true

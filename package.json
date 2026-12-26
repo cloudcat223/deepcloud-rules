@@ -8,6 +8,9 @@
     "test": "node scripts/run-tests.cjs",
     "build:index": "node scripts/build-index.cjs"
   },
+  "devDependencies": {
+    "@deepcloud/deep-page-dsl": "file:vendor/deepcloud-deep-page-dsl-1.0.4.tgz"
+  },
   "keywords": [
     "deepcloud",
     "hikerview",

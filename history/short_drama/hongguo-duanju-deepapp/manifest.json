@@ -1,0 +1,82 @@
+{
+  "id": "short_drama:hongguo-duanju-deepapp",
+  "versions": [
+    {
+      "version": "6",
+      "contentHash": "0f052aa9ab8b",
+      "updatedAt": "2026-12-19",
+      "notes": "修复频道与详情传参、首页响应解包及搜索结果被弹层遮挡的问题；搜索服务不可用时可在本频道已加载的推荐中查找。",
+      "file": "v6-0f052a.json"
+    },
+    {
+      "version": "6",
+      "contentHash": "1153be14e1d7",
+      "updatedAt": "2026-12-19",
+      "notes": "修复频道与详情传参、首页响应解包及搜索结果被弹层遮挡的问题；搜索服务不可用时可在本频道已加载的推荐中查找。",
+      "file": "v6.json"
+    },
+    {
+      "version": "5",
+      "contentHash": "8a864290aae9",
+      "updatedAt": "2026-12-19",
+      "notes": "修复隔离脚本没有 host.http 导致首页无数据的问题；请求由 DSL 原生 http 步骤执行，响应再映射为真实作品卡片。",
+      "file": "v5.json"
+    },
+    {
+      "version": "4",
+      "contentHash": "dc10c9727b53",
+      "updatedAt": "2026-12-19",
+      "notes": "首页漫剧列表改为 DSL 直接请求红果 bookmall/tab/v；移除海阔规则数据桥接，补齐直连接口失败反馈。",
+      "file": "v4-dc10c9.json"
+    },
+    {
+      "version": "4",
+      "contentHash": "1dad1bb6a0bb",
+      "updatedAt": "2026-12-19",
+      "notes": "首页漫剧列表改为 DSL 直接请求红果 bookmall/tab/v；移除海阔规则数据桥接，补齐直连接口失败反馈。",
+      "file": "v4.json"
+    },
+    {
+      "version": "3",
+      "contentHash": "dabb71f8a612",
+      "updatedAt": "2026-12-19",
+      "notes": "修复旧规则分类键、extra.url 详情地址及详情字段映射；首页与榜单改用宿主实时媒体数据和 2:3 通用海报组件。",
+      "file": "v3-dabb71.json"
+    },
+    {
+      "version": "3",
+      "contentHash": "32d85df6bee7",
+      "updatedAt": "2026-12-19",
+      "notes": "修复旧规则分类键、extra.url 详情地址及详情字段映射；首页与榜单改用宿主实时媒体数据和 2:3 通用海报组件。",
+      "file": "v3.json"
+    },
+    {
+      "version": "2",
+      "contentHash": "85d7e1bdeee5",
+      "updatedAt": "2026-12-19",
+      "notes": "新增频道发现、搜索、详情选集、外置规则播放桥接、小说/漫画/听书入口与本地个人库。",
+      "file": "v2-85d7e1.json"
+    },
+    {
+      "version": "2",
+      "contentHash": "1bfc82f69010",
+      "updatedAt": "2026-12-19",
+      "notes": "新增频道发现、搜索、详情选集、外置规则播放桥接、小说/漫画/听书入口与本地个人库。",
+      "file": "v2.json"
+    },
+    {
+      "version": "1",
+      "contentHash": "51fd9ff6ab1c",
+      "updatedAt": "2026-12-19",
+      "notes": "新增频道发现、搜索、详情选集、外置规则播放桥接、小说/漫画/听书入口与本地个人库。",
+      "file": "v1-51fd9f.json"
+    },
+    {
+      "version": "1",
+      "contentHash": "e387d7c3d0cd",
+      "updatedAt": "2026-12-19",
+      "notes": "新增频道发现、搜索、详情选集、外置规则播放桥接、小说/漫画/听书入口与本地个人库。",
+      "file": "v1.json"
+    }
+  ]
+}

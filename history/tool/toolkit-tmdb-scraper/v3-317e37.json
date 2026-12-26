@@ -1,0 +1,474 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-tmdb-scraper",
+    "name": "TMDB 刮削与追更",
+    "version": 3,
+    "entryPage": "home",
+    "description": "统一提供 TMDB 刮削与榜单检索、剧集追更列表、更新检查、可选在线片头片尾匹配及 Trakt 离线同步配置能力",
+    "author": "DeepCloud Community",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "TMDB 与追更快速开始",
+      "summary": "配置个人 TMDB 凭据进行海报简介刮削，并在同一规则内管理剧集追更、片头片尾匹配与 Trakt 同步。",
+      "steps": [
+        {
+          "title": "配置 TMDB 凭据",
+          "description": "填写个人 v3 API Key 或 v4 Read Access Token（仅保存本机，零内置凭据）。",
+          "checklist": ["核对 Key 与反代地址是否可连通"]
+        },
+        {
+          "title": "管理追更与同步规则",
+          "description": "切换至「追更与同步」页签，检查剧集更新或按需开启 TheIntroDB / IntroDB.app / Trakt。"
+        },
+        {
+          "title": "在播放与详情中生效",
+          "description": "播放器会自动读取本规则配置；默认全部关闭，未配置时零外部请求。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "metadata-provider",
+    "searchable-source",
+    "tracker-provider"
+  ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "tmdb-enrich-detail",
+        "role": "metadata-provider",
+        "pipeline": "enrichDetail",
+        "description": "TMDB 影视元数据自动刮削与剧集多线路收敛",
+        "priority": 90
+      },
+      {
+        "id": "tmdb-trending-feed",
+        "role": "metadata-provider",
+        "pipeline": "trending",
+        "description": "TMDB 今日/热门影视趋势榜单",
+        "priority": 90
+      },
+      {
+        "id": "tmdb-search-source",
+        "role": "searchable-source",
+        "pipeline": "search",
+        "description": "TMDB 全库影视关键词检索",
+        "priority": 65
+      },
+      {
+        "id": "tracker-load",
+        "role": "tracker-provider",
+        "pipeline": "loadTracking",
+        "description": "读取本机剧集追更列表",
+        "priority": 90
+      },
+      {
+        "id": "tracker-is",
+        "role": "tracker-provider",
+        "pipeline": "isTracked",
+        "description": "检测影视条目追更状态",
+        "priority": 90
+      },
+      {
+        "id": "tracker-toggle",
+        "role": "tracker-provider",
+        "pipeline": "toggleTrack",
+        "description": "加入或移出追更列表",
+        "priority": 90
+      },
+      {
+        "id": "tracker-updates",
+        "role": "tracker-provider",
+        "pipeline": "checkUpdates",
+        "description": "检查追更剧集新集数更新",
+        "priority": 90
+      },
+      {
+        "id": "tracker-remove",
+        "role": "tracker-provider",
+        "pipeline": "removeTracked",
+        "description": "移除单条追更记录",
+        "priority": 90
+      },
+      {
+        "id": "tracker-clear",
+        "role": "tracker-provider",
+        "pipeline": "clearTracked",
+        "description": "清空全部追更记录",
+        "priority": 90
+      }
+    ]
+  },
+  "exports": {
+    "pipelines": {
+      "getConfig": { "description": "读取本地 TMDB API Key 与反代配置状态" },
+      "saveConfig": { "description": "保存用户自定义的 TMDB Key 与代理配置" },
+      "enrichDetail": { "description": "基于文件名/片名与本地手动绑定对详情执行非破坏元数据刮削" },
+      "trending": { "description": "拉取 TMDB 流行趋势榜（trending_all / movie / tv）" },
+      "fetchCategories": { "description": "获取 TMDB 榜单与发现分类" },
+      "fetchHome": { "description": "拉取 TMDB 流行趋势或高分片单" },
+      "search": { "description": "TMDB 关键词影视检索导出管道" },
+      "discover": { "description": "TMDB 条件筛选发现片单" },
+      "scrapeFilename": { "description": "文件名 SxxExx 清洗与 TMDB 自动匹配刮削" },
+      "matchTitle": { "description": "片名手动校对并返回 TMDB 候选列表" },
+      "fetchDetail": { "description": "获取 TMDB 详情、演职表与相似影片" },
+      "loadTracking": { "description": "读取本地追更中剧集清单" },
+      "isTracked": { "description": "检查指定影视条目是否处于追更状态" },
+      "toggleTrack": { "description": "加入或移出追更清单并返回最新状态文本" },
+      "checkUpdates": { "description": "向原资源检查追更剧集新集数更新" },
+      "removeTracked": { "description": "移除单条追更记录并返回更新后清单" },
+      "clearTracked": { "description": "清空全部追更记录" },
+      "getSyncConfig": { "description": "读取片头片尾匹配与 Trakt 同步配置" },
+      "saveSyncConfig": { "description": "保存片头片尾匹配与 Trakt 同步配置（远程反代强制 HTTPS）" },
+      "flushTraktOutbox": { "description": "手动触发 Trakt 离线同步队列补同步" }
+    }
+  },
+  "pipelines": {
+    "getConfig": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tmdb", "action": "getConfig" }]
+    },
+    "saveConfig": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "saveConfig",
+          "apiKey": "${params.apiKey}",
+          "apiProxy": "${params.apiProxy}",
+          "imageProxy": "${params.imageProxy}",
+          "language": "${params.language}"
+        }
+      ]
+    },
+    "enrichDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tmdb",
+          "action": "enrichDetail",
+          "detail": "${params.detail}",
+          "unifyPlaylists": "${params.unifyPlaylists}",
+          "id": "${params.id}",
+          "title": "${params.title}",
+          "cover": "${params.cover}",
+          "backdrop": "${params.backdrop}",
+          "referer": "${params.referer}",
+          "year": "${params.year}",
+          "rating": "${params.rating}",
+          "description": "${params.description}",
+          "sourceId": "${params.sourceId}",
+          "sourceType": "${params.sourceType}",
+          "detailUrl": "${params.detailUrl}",
+          "badge": "${params.badge}"
+        }
+      ]
+    },
+    "trending": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tmdb", "action": "trending", "category": "${params.category}", "page": "${params.page}" }]
+    },
+    "fetchCategories": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tmdb", "action": "categories" }]
+    },
+    "fetchHome": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tmdb", "action": "list", "category": "${state.category}", "page": "${state.page}" }]
+    },
+    "search": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tmdb", "action": "search", "keyword": "${params.keyword}", "mediaType": "${params.mediaType}", "page": "${params.page}" }]
+    },
+    "discover": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tmdb", "action": "discover", "mediaType": "${params.mediaType}", "sortBy": "${params.sortBy}", "genre": "${params.genre}", "page": "${params.page}" }]
+    },
+    "scrapeFilename": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tmdb", "action": "scrapeFilename", "filename": "${params.filename}", "year": "${params.year}", "mediaType": "${params.mediaType}" }]
+    },
+    "matchTitle": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tmdb", "action": "matchTitle", "title": "${params.title}", "year": "${params.year}", "mediaType": "${params.mediaType}" }]
+    },
+    "fetchDetail": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tmdb", "action": "detail", "id": "${route.id}", "mediaType": "${route.mediaType}" }]
+    },
+    "loadTracking": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tracker", "action": "list", "appId": "${params.appId}" }]
+    },
+    "isTracked": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tracker", "action": "isTracked", "appId": "${params.appId}", "sourceId": "${params.sourceId}", "itemId": "${params.itemId}" }]
+    },
+    "toggleTrack": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "toggle",
+          "appId": "${params.appId}",
+          "sourceId": "${params.sourceId}",
+          "itemId": "${params.itemId}",
+          "title": "${params.title}",
+          "cover": "${params.cover}",
+          "badge": "${params.badge}",
+          "episodeCount": "${params.episodeCount}"
+        }
+      ]
+    },
+    "checkUpdates": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tracker", "action": "checkUpdates" }]
+    },
+    "removeTracked": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "tracker",
+          "action": "remove",
+          "appId": "${params.appId}",
+          "returnList": "${params.returnList}",
+          "entryId": "${params.entryId}",
+          "itemId": "${params.itemId}"
+        }
+      ]
+    },
+    "clearTracked": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tracker", "action": "clear", "appId": "${params.appId}" }]
+    },
+    "getSyncConfig": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tracker", "action": "getSyncConfig" }]
+    },
+    "saveSyncConfig": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tracker", "action": "saveSyncConfig", "config": "${params.config}" }]
+    },
+    "flushTraktOutbox": {
+      "steps": [{ "op": "hostQuery", "target": "toolkit", "toolkit": "tracker", "action": "flushTraktOutbox" }]
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "TMDB 刮削与追更",
+      "targets": ["desktop", "mobile"],
+      "state": {
+        "activeView": "home",
+        "category": "trending_all",
+        "page": 1,
+        "config": { "apiKeyMasked": "" },
+        "syncConfig": {},
+        "items": []
+      },
+      "onLoad": [
+        { "type": "fetchPipeline", "pipeline": "getConfig", "assignTo": "state.config" },
+        { "type": "fetchPipeline", "pipeline": "loadTracking", "assignTo": "state.items" },
+        { "type": "fetchPipeline", "pipeline": "getSyncConfig", "assignTo": "state.syncConfig" }
+      ],
+      "root": {
+        "id": "tmdb_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "TMDB 与追更",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                { "label": "TMDB 刮削", "value": "home", "icon": "search" },
+                { "label": "追更与同步", "value": "tracking", "icon": "tracking" }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "onChange": [
+          {
+            "type": "setState",
+            "patch": {
+              "activeView": "${event.value}"
+            }
+          }
+        ],
+        "children": [
+          {
+            "id": "tmdb_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "tmdb_view_home",
+                "type": "Column",
+                "props": { "viewKey": "home", "centered": true, "maxWidth": 680, "gap": 14 },
+                "children": [
+                  { "id": "tmdb_lbl_tmdb", "type": "Text", "props": { "text": "TMDB 刮削", "size": "xs", "tone": "muted", "weight": "semibold" } },
+                  {
+                    "id": "tmdb_grp_tmdb",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "tmdb_row_config_modal",
+                        "type": "ListRow",
+                        "props": { "icon": "key", "iconColor": "indigo", "title": "录入 TMDB API Key 与代理", "trailing": "${state.config.apiKeyMasked}" },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "title": "配置个人 TMDB 凭据（仅保存本机）",
+                            "submitLabel": "保存配置",
+                            "fields": [
+                              { "field": "apiKey", "label": "TMDB v3 API Key 或 v4 Token", "placeholder": "输入您自己的 TMDB 凭据" },
+                              { "field": "apiProxy", "label": "API 反代地址（可选）", "placeholder": "https://api.themoviedb.org/3" },
+                              { "field": "imageProxy", "label": "海报反代地址（可选）", "placeholder": "https://image.tmdb.org/t/p" },
+                              { "field": "language", "label": "首选语言", "placeholder": "zh-CN" }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "saveConfig",
+                                "params": { "apiKey": "${form.apiKey}", "apiProxy": "${form.apiProxy}", "imageProxy": "${form.imageProxy}", "language": "${form.language}" },
+                                "assignTo": "state.saveRes"
+                              },
+                              { "type": "fetchPipeline", "pipeline": "getConfig", "assignTo": "state.config" },
+                              { "type": "toast", "message": "TMDB 配置已保存到本机凭据池" }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "tmdb_row_config",
+                        "type": "ListRow",
+                        "props": { "icon": "tune", "iconColor": "blue", "title": "打开高级凭据与连通测试面板", "trailing": "详情" },
+                        "onClick": [
+                          { "type": "openHost", "target": "toolkitConfigTmdb" },
+                          { "type": "fetchPipeline", "pipeline": "getConfig", "assignTo": "state.config" }
+                        ]
+                      },
+                      {
+                        "id": "tmdb_row_match",
+                        "type": "ListRow",
+                        "props": { "icon": "search", "iconColor": "emerald", "title": "片名与文件名匹配", "trailing": "打开" },
+                        "onClick": [{ "type": "openHost", "target": "toolkitTmdbMatch" }]
+                      }
+                    ]
+                  },
+                  { "id": "tmdb_lbl_footer", "type": "Text", "props": { "text": "统一提供影视海报简介刮削、热门榜单、追更与 Trakt/片头片尾同步能力，凭据仅保存本机。", "size": "xs", "tone": "muted" } }
+                ]
+              },
+              {
+                "id": "trk_view_home",
+                "type": "Column",
+                "props": { "viewKey": "tracking", "centered": true, "maxWidth": 680, "gap": 14 },
+                "children": [
+                  { "id": "trk_lbl_tracker", "type": "Text", "props": { "text": "追更与同步设置", "size": "xs", "tone": "muted", "weight": "semibold" } },
+                  {
+                    "id": "trk_grp_tracker",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "trk_row_check",
+                        "type": "ListRow",
+                        "props": { "icon": "badge", "iconColor": "emerald", "title": "检查剧集更新", "trailing": "立即检查" },
+                        "onClick": [
+                          { "type": "fetchPipeline", "pipeline": "checkUpdates", "assignTo": "state.items" },
+                          { "type": "toast", "message": "已完成追更剧集更新检查" }
+                        ]
+                      },
+                      {
+                        "id": "trk_row_sync_modal",
+                        "type": "ListRow",
+                        "props": { "icon": "tune", "iconColor": "indigo", "title": "片头片尾与 Trakt 同步参数", "trailing": "配置" },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "title": "追更同步参数（零内置凭据，远程须 HTTPS）",
+                            "submitLabel": "保存同步配置",
+                            "fields": [
+                              { "field": "traktClientId", "label": "Trakt Client ID（自填）", "placeholder": "留空不启用 Trakt" },
+                              { "field": "traktApiBaseUrl", "label": "Trakt API 地址", "placeholder": "https://api.trakt.tv" },
+                              { "field": "theIntroDbBaseUrl", "label": "TheIntroDB 地址", "placeholder": "https://api.theintrodb.org" },
+                              { "field": "introDbAppBaseUrl", "label": "IntroDB.app 地址", "placeholder": "https://api.introdb.app" },
+                              { "field": "watchedThresholdPercent", "label": "自动已看阈值 (50~98)", "placeholder": "85" },
+                              { "field": "countdownSeconds", "label": "跳过倒计时秒数 (0~15)", "placeholder": "5" }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "fetchPipeline",
+                                "pipeline": "saveSyncConfig",
+                                "params": {
+                                  "config": {
+                                    "traktClientId": "${form.traktClientId}",
+                                    "traktApiBaseUrl": "${form.traktApiBaseUrl}",
+                                    "theIntroDbBaseUrl": "${form.theIntroDbBaseUrl}",
+                                    "introDbAppBaseUrl": "${form.introDbAppBaseUrl}",
+                                    "watchedThresholdPercent": "${form.watchedThresholdPercent}",
+                                    "countdownSeconds": "${form.countdownSeconds}"
+                                  }
+                                },
+                                "assignTo": "state.syncConfig"
+                              },
+                              { "type": "toast", "message": "追更同步参数已保存" }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "trk_row_flush",
+                        "type": "ListRow",
+                        "props": { "icon": "refresh", "iconColor": "blue", "title": "同步 Trakt 离线队列", "trailing": "立即同步" },
+                        "onClick": [
+                          { "type": "fetchPipeline", "pipeline": "flushTraktOutbox", "assignTo": "state.flushRes" },
+                          { "type": "toast", "message": "已触发 Trakt 队列同步" }
+                        ]
+                      },
+                      {
+                        "id": "trk_row_manage",
+                        "type": "ListRow",
+                        "props": { "icon": "layers", "iconColor": "purple", "title": "批量管理数据源", "trailing": "管理" },
+                        "onClick": [{ "type": "openHost", "target": "toolkitManageSources" }]
+                      }
+                    ]
+                  },
+                  { "id": "trk_lbl_tracked_items", "type": "Text", "props": { "text": "我的追更列表", "size": "xs", "tone": "muted", "weight": "semibold" } },
+                  {
+                    "id": "trk_grp_tracked_items",
+                    "type": "ListGroup",
+                    "bind": "${state.items}",
+                    "itemTemplate": {
+                      "id": "trk_item_row",
+                      "type": "ListRow",
+                      "props": { "icon": "tracking", "iconColor": "blue", "title": "${item.title}", "subtitle": "${item.subtitle}", "trailing": "${item.badge}" },
+                      "onClick": [
+                        { "type": "fetchPipeline", "pipeline": "removeTracked", "params": { "entryId": "${item.id}", "itemId": "${item.id}", "returnList": true }, "assignTo": "state.items" },
+                        { "type": "toast", "message": "已移除追更: ${item.title}" }
+                      ]
+                    }
+                  },
+                  { "id": "trk_lbl_footer", "type": "Text", "props": { "text": "统一记录追更剧集、片头片尾匹配与 Trakt 同步队列，数据仅保存本机。", "size": "xs", "tone": "muted" } }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "detail": {
+      "title": "TMDB 影视详情",
+      "targets": ["desktop", "mobile"],
+      "state": { "detail": {} },
+      "onLoad": [{ "type": "fetchPipeline", "pipeline": "fetchDetail", "assignTo": "state.detail" }],
+      "root": {
+        "id": "tmdb_detail_root",
+        "type": "Page",
+        "children": [
+          {
+            "id": "tmdb_detail_header",
+            "type": "DetailHeader",
+            "props": { "title": "${state.detail.title}", "cover": "${state.detail.cover}", "description": "${state.detail.description}", "year": "${state.detail.year}", "rating": "${state.detail.rating}" }
+          }
+        ]
+      }
+    }
+  }
+}

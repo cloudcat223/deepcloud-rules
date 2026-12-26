@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "18",
+      "contentHash": "de665cb4c5f4",
+      "updatedAt": "2026-12-09",
+      "notes": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
+      "file": "v18-de665c.json"
+    },
+    {
+      "version": "18",
       "contentHash": "13accba3dde6",
       "updatedAt": "2026-12-09",
       "notes": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",

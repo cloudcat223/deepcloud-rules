@@ -3,6 +3,13 @@
   "versions": [
     {
       "version": "203",
+      "contentHash": "a18f139cbd31",
+      "updatedAt": "2026-12-14",
+      "notes": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",
+      "file": "v203-a18f13.json"
+    },
+    {
+      "version": "203",
       "contentHash": "959119220edd",
       "updatedAt": "2026-12-14",
       "notes": "路线A标杆版：新DSL现代首页(visibleWhen/runFunction/select弹窗) + pan-search-source聚合回源 + netdisk-provider/netdiskAccounts通用网盘解析 + 单行胶囊工具栏",

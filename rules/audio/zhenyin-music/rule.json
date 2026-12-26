@@ -32,15 +32,19 @@
         "id": "discover_163",
         "title": "枕音 · 网易云歌单榜单",
         "domain": "audio",
-        "roles": ["audio-discover"],
+        "roles": [
+          "audio-discover"
+        ],
         "pipeline": "fetchHomePlaylists",
         "priority": 10
       },
       {
         "id": "kw",
-        "title": "枕音 · 酷我音乐通道",
+        "title": "枕音 · 酷我搜歌通道",
         "domain": "audio",
-        "roles": ["audio-search", "audio-resolver"],
+        "roles": [
+          "audio-search"
+        ],
         "pipeline": "searchMusic",
         "priority": 20
       },
@@ -48,17 +52,41 @@
         "id": "wy",
         "title": "枕音 · 网易云搜歌通道",
         "domain": "audio",
-        "roles": ["audio-search"],
+        "roles": [
+          "audio-search"
+        ],
         "pipeline": "searchMusic",
         "priority": 30
       },
       {
         "id": "mg",
-        "title": "枕音 · 咪咕音乐通道",
+        "title": "枕音 · 咪咕搜歌通道",
         "domain": "audio",
-        "roles": ["audio-search", "audio-resolver"],
+        "roles": [
+          "audio-search"
+        ],
         "pipeline": "searchMusic",
         "priority": 40
+      },
+      {
+        "id": "builtin_resolve_kw",
+        "title": "枕音 · 内置酷我兜底解析",
+        "domain": "audio",
+        "roles": [
+          "audio-resolver"
+        ],
+        "pipeline": "resolveSongUrl",
+        "priority": 50
+      },
+      {
+        "id": "builtin_resolve_mg",
+        "title": "枕音 · 内置咪咕兜底解析",
+        "domain": "audio",
+        "roles": [
+          "audio-resolver"
+        ],
+        "pipeline": "resolveSongUrl",
+        "priority": 60
       }
     ]
   },
@@ -357,14 +385,32 @@
       ]
     },
     "resolveSongUrl": {
-      "description": "智能无感直链解析（支持酷我直取/按名自动匹配兜底、咪咕接口及外部宿主音源平滑降级）",
+      "description": "外部托管洛雪音源优先解析，未返回直链时平滑降级至内置酷我/咪咕通道",
       "steps": [
         {
+          "op": "callRole",
+          "role": "audio-resolver",
+          "pipeline": "resolveSongUrl",
+          "mode": "first-success",
+          "params": {
+            "id": "${params.id}",
+            "kwRid": "${params.kwRid}",
+            "sourceTag": "${params.sourceTag}",
+            "title": "${params.title}",
+            "artist": "${params.artist}",
+            "quality": "${params.quality}"
+          },
+          "fallback": {
+            "url": ""
+          },
+          "saveAs": "resolved"
+        },
+        {
           "op": "http",
-          "sourceId": "kw",
+          "sourceId": "builtin_resolve_kw",
           "when": {
-            "value": "${params.kwRid}",
-            "notEmpty": true
+            "value": "${vars.resolved.url}",
+            "empty": true
           },
           "url": "http://nmobi.kuwo.cn/mobi.s?f=web&user=0&source=kwplayerhd_ar_1.1.4.5_tianbao_T1A_qirui.apk&type=convert_url_with_sign&rid=${params.kwRid}&br=${params.quality}",
           "method": "GET",
@@ -388,7 +434,7 @@
         },
         {
           "op": "http",
-          "sourceId": "kw",
+          "sourceId": "builtin_resolve_kw",
           "when": {
             "value": "${vars.resolved.url}",
             "empty": true
@@ -415,7 +461,7 @@
         },
         {
           "op": "http",
-          "sourceId": "kw",
+          "sourceId": "builtin_resolve_kw",
           "when": {
             "value": "${vars.kwHit.rid}",
             "notEmpty": true
@@ -442,7 +488,7 @@
         },
         {
           "op": "http",
-          "sourceId": "mg",
+          "sourceId": "builtin_resolve_mg",
           "when": {
             "value": "${vars.resolved.url}",
             "empty": true
@@ -466,26 +512,6 @@
             "url": "data.url || url"
           },
           "saveAs": "resolved"
-        },
-        {
-          "op": "callRole",
-          "when": {
-            "value": "${vars.resolved.url}",
-            "empty": true
-          },
-          "role": "audio-resolver",
-          "pipeline": "resolveSongUrl",
-          "mode": "first-success",
-          "params": {
-            "id": "${params.id}",
-            "kwRid": "${params.kwRid}",
-            "title": "${params.title}",
-            "artist": "${params.artist}",
-            "quality": "${params.quality}"
-          },
-          "fallback": {
-            "url": ""
-          }
         }
       ]
     },
@@ -555,6 +581,50 @@
           "target": "history",
           "action": "clear",
           "scope": "app"
+        }
+      ]
+    },
+    "resolveLyric": {
+      "description": "通过外部托管音源（如洛雪 LX v2）获取歌词与翻译歌词",
+      "steps": [
+        {
+          "op": "callRole",
+          "role": "audio-resolver",
+          "pipeline": "resolveSongUrl",
+          "mode": "first-success",
+          "params": {
+            "action": "lyric",
+            "id": "${params.id}",
+            "kwRid": "${params.kwRid}",
+            "sourceTag": "${params.sourceTag}",
+            "title": "${params.title}",
+            "artist": "${params.artist}"
+          },
+          "fallback": {
+            "lyric": ""
+          }
+        }
+      ]
+    },
+    "resolveCover": {
+      "description": "通过外部托管音源（如洛雪 LX v2）获取高清封面图地址",
+      "steps": [
+        {
+          "op": "callRole",
+          "role": "audio-resolver",
+          "pipeline": "resolveSongUrl",
+          "mode": "first-success",
+          "params": {
+            "action": "pic",
+            "id": "${params.id}",
+            "kwRid": "${params.kwRid}",
+            "sourceTag": "${params.sourceTag}",
+            "title": "${params.title}",
+            "artist": "${params.artist}"
+          },
+          "fallback": {
+            "url": ""
+          }
         }
       ]
     }

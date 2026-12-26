@@ -1693,13 +1693,9 @@
           },
           {
             "id": "episodes-toolbar-card",
-            "type": "Box",
-            "style": {
-              "surface": "card",
-              "border": "hairline",
-              "radius": "lg",
-              "padding": "md",
-              "gap": "sm"
+            "type": "Column",
+            "props": {
+              "gap": 8
             },
             "children": [
               {
@@ -1714,7 +1710,7 @@
                     "type": "ActionButton",
                     "variant": "primary",
                     "props": {
-                      "label": "浏览网盘目录",
+                      "label": "浏览目录",
                       "icon": "folder"
                     },
                     "onClick": [
@@ -1734,7 +1730,7 @@
                   {
                     "id": "btn-ep-netdisk-login",
                     "type": "ActionButton",
-                    "variant": "ghost",
+                    "variant": "tonal",
                     "props": {
                       "label": "网盘账号",
                       "icon": "cloud"
@@ -1756,9 +1752,9 @@
                   {
                     "id": "btn-ep-tmdb",
                     "type": "ActionButton",
-                    "variant": "ghost",
+                    "variant": "tonal",
                     "props": {
-                      "label": "TMDB 刮削",
+                      "label": "TMDB",
                       "icon": "auto_awesome"
                     },
                     "onClick": [
@@ -1785,7 +1781,7 @@
                   "notEmpty": true
                 },
                 "props": {
-                  "gap": 8
+                  "gap": 6
                 },
                 "children": [
                   {
@@ -1802,7 +1798,7 @@
                       "text": "${state.detail.summary}",
                       "size": "xs",
                       "tone": "muted",
-                      "maxLines": 2
+                      "maxLines": 1
                     }
                   }
                 ]

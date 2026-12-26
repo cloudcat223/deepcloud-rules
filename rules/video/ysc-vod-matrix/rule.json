@@ -582,7 +582,7 @@
   },
   "pages": {
     "home": {
-      "title": "影视仓多源直连矩阵",
+      "title": "影仓",
       "targets": [
         "desktop",
         "mobile"

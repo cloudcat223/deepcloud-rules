@@ -17,5 +17,8 @@
   "updatedAt": "2026-12-04",
   "recommendTier": "core",
   "sortOrder": 30,
-  "capabilityBase": true
+  "capabilityBase": true,
+  "deprecated": true,
+  "replacedBy": "toolkit-core-runtime",
+  "hiddenInIndex": true
 }

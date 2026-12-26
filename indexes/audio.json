@@ -1,7 +1,7 @@
 {
   "category": "audio",
   "total": 3,
-  "updatedAt": "2026-12-26T09:26:45.992Z",
+  "updatedAt": "2026-12-26T09:28:52.812Z",
   "rules": [
     {
       "id": "audio:zhenyin-music",
@@ -22,9 +22,16 @@
         "audio-search",
         "audio-resolver"
       ],
-      "contentHash": "1fb963ccd718",
+      "contentHash": "83f82726994d",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/audio/zhenyin-music/rule.json",
       "versions": [
+        {
+          "version": "3",
+          "contentHash": "83f82726994d",
+          "updatedAt": "2026-12-07",
+          "notes": "原生 DeepApp 音乐播放器与无损歌曲聚合检索工具",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/audio/zhenyin-music/v3-83f827.json"
+        },
         {
           "version": "3",
           "contentHash": "1fb963ccd718",

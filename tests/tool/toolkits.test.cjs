@@ -7,18 +7,13 @@ const path = require('node:path');
 
 const ROOT_DIR = path.resolve(__dirname, '../..');
 const TOOL_SLUGS = [
+  'toolkit-core-runtime',
   'toolkit-media-server',
-  'toolkit-tvbox-live-hub',
-  'toolkit-netdisk-resolver',
-  'toolkit-python-spider',
   'toolkit-tmdb-scraper',
   'toolkit-widget-hub',
-  'toolkit-catvod-host',
   'toolkit-series-tracker',
   'toolkit-video-enhancer',
-  'toolkit-env-detector',
   'toolkit-magnet-player',
-  'toolkit-netdisk-accounts',
   'biecuile-shell-template',
   'utility-toolbox-hub',
 ];
@@ -53,16 +48,17 @@ test('工具与能力底座 DeepPage DSL v1 模板格式完备且零预置商业
     assert.ok(pkg.app && pkg.app.name && pkg.pages && pkg.pages[pkg.app.entryPage]);
 
     // 严禁内置任何真实第三方商业 HTTP/HTTPS 网址；
-    // 仅允许 RFC 2606 占位域名 (.example/.invalid)、仓库源域名，以及 toolkit-env-detector 内的官方开源运行时分发源与 Tracker 节点
+    // 仅允许 RFC 2606 占位域名 (.example/.invalid)、仓库源域名，以及 toolkit-core-runtime / toolkit-env-detector 内的官方开源运行时分发源与 Tracker 节点
     const allowedRuntimeHost = /^https:\/\/(?:github\.com|ghfast\.top|gh-proxy\.com|nodejs\.org|www\.python\.org|pypi\.tuna\.tsinghua\.edu\.cn|cf\.trackerslist\.com)$/i;
-    const rawStr = slug === 'toolkit-env-detector'
+    const isRuntimeBase = slug === 'toolkit-core-runtime' || slug === 'toolkit-env-detector';
+    const rawStr = isRuntimeBase
       ? JSON.stringify(pkg).replace(/https?:\/\/[^\s"']+\/announce\b/gi, '')
       : JSON.stringify(pkg);
     const urls = (rawStr.match(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/gi) || [])
       .filter((u) => {
         if (/\.(?:example|invalid)$/i.test(u)) return false;
         if (/^https:\/\/(?:raw\.githubusercontent\.com|(?:cdn|fastly|gcore)\.jsdelivr\.net)$/i.test(u)) return false;
-        if (slug === 'toolkit-env-detector' && allowedRuntimeHost.test(u)) return false;
+        if (isRuntimeBase && allowedRuntimeHost.test(u)) return false;
         return true;
       });
     assert.deepEqual(urls, [], `${slug} 不得硬编码外部域名: ${urls.join(', ')}`);
@@ -93,5 +89,35 @@ test('只有运行环境检测底座声明环境探测与路径配置操作', ()
     if (actionIds.length > 0) declaringBases.push(slug);
   }
 
-  assert.deepEqual(declaringBases, ['toolkit-env-detector']);
+  assert.deepEqual(declaringBases, ['toolkit-core-runtime']);
+});
+
+test('通用组件库提供媒体体验控件、五类页面积木与中立预览', () => {
+  const dir = path.join(ROOT_DIR, 'rules', 'tool', 'toolkit-ui-kit');
+  const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'rule.json'), 'utf8'));
+  const blockIds = new Set((pkg.pages.home.state.blocks || []).map((block) => block.id));
+  const viewNodes = [];
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    viewNodes.push(node.type);
+    for (const child of node.children || []) walk(child);
+    if (node.itemTemplate) walk(node.itemTemplate);
+  };
+  walk(pkg.pages.home.root);
+
+  assert.equal(pkg.app.version, 9);
+  for (const id of ['split-poster-hero', 'immersive-hero', 'poster-grid', 'clean-poster-section', 'landscape-poster-rail']) {
+    assert.ok(blockIds.has(id), `缺少可复用海报积木 ${id}`);
+  }
+  for (const id of ['media-discovery-home', 'media-search', 'media-detail-seasons', 'media-library', 'media-preferences']) {
+    assert.ok(blockIds.has(id), `缺少媒体页面积木 ${id}`);
+  }
+  for (const type of ['PosterMarquee', 'FacetFilterSheet', 'SeasonEpisodePicker']) {
+    assert.ok(viewNodes.includes(type), `媒体体验预览未渲染 ${type}`);
+  }
+  const raw = JSON.stringify(pkg.pages.home.state.blocks.filter((block) => block.category === 'media'));
+  const externalUrls = (raw.match(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/gi) || [])
+    .filter((url) => !/\.(?:example|invalid)$/i.test(url));
+  assert.deepEqual(externalUrls, []);
+  assert.doesNotMatch(raw, /cookie|signature|token|hongguo|红果|🍓/i);
 });

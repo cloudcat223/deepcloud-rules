@@ -1,0 +1,33 @@
+{
+  "id": "toolkit-core-runtime",
+  "name": "核心运行底座",
+  "title": "核心运行底座",
+  "category": "capability",
+  "engine": "deep-dsl-v1",
+  "version": 1,
+  "author": "DeepCloud Community",
+  "description": "统一收敛网盘服务与解析、TVBox 与直播、CatVod 猫源、运行环境检测及 Python 爬虫能力，一包管理全栈运行时。",
+  "tags": [
+    "能力底座",
+    "核心运行底座",
+    "网盘",
+    "TVBox",
+    "CatVod",
+    "环境检测",
+    "Python",
+    "DeepDSL"
+  ],
+  "updatedAt": "2026-12-26",
+  "recommendTier": "core",
+  "sortOrder": 20,
+  "capabilityBase": true,
+  "replaces": [
+    "toolkit-netdisk-accounts",
+    "toolkit-netdisk-resolver",
+    "toolkit-tvbox-live-hub",
+    "toolkit-catvod-host",
+    "toolkit-env-detector",
+    "toolkit-python-spider"
+  ],
+  "removeReplaced": true
+}

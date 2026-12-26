@@ -2,6 +2,13 @@
   "id": "tool:toolkit-ui-kit",
   "versions": [
     {
+      "version": "13",
+      "contentHash": "322bafb05464",
+      "updatedAt": "2026-12-21",
+      "notes": "新增 OssShowcase 节点，在主题工坊中直接以独立原厂 Theme 作用域实渲染 shadcn_ui / forui / fluent_ui / macos_ui 四套已引入开源组件库。",
+      "file": "v13.json"
+    },
+    {
       "version": "6",
       "contentHash": "f53fc50fdf3b",
       "updatedAt": "2026-12-16",

@@ -4,6 +4,30 @@
   "description": "运行环境依赖清单：覆盖 Python、Node.js、Java / TVBox 受管运行时、磁力引擎 (Torrest / Tracker) 与 pip 依赖库。",
   "items": [
     {
+      "id": "env-python-managed-bundle",
+      "title": "Python 3.12 预装依赖受管包（免 pip · Mowen559/lib）",
+      "description": "预装 requests / urllib3 / bs4 / lxml / pyquery / aiohttp / pycryptodome 并已启用 site-packages，解压即用",
+      "kind": "python_manifest",
+      "runtimeId": "python",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/python/python-runtime-manifest.json",
+      "backupUrls": [
+        "https://fastly.jsdelivr.net/gh/Mowen559/lib@main/python/python-runtime-manifest.json",
+        "https://raw.githubusercontent.com/Mowen559/lib/main/python/python-runtime-manifest.json"
+      ],
+      "platforms": [
+        "windows-x64",
+        "macos-arm64",
+        "macos-x64",
+        "linux-x64"
+      ],
+      "recommended": true,
+      "tags": [
+        "Python",
+        "免pip",
+        "预装依赖"
+      ]
+    },
+    {
       "id": "env-python-win-embed",
       "title": "Python 3.12 嵌入式运行环境（Windows x64）",
       "description": "未检测到本机 Python 时自动下载官方便携绿包至应用沙箱，支持 .py 爬虫扩展",

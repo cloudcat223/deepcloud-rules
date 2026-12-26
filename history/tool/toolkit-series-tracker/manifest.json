@@ -2,6 +2,13 @@
   "id": "tool:toolkit-series-tracker",
   "versions": [
     {
+      "version": "4",
+      "contentHash": "e5529fa3b504",
+      "updatedAt": "2026-12-23",
+      "notes": "提供剧集追更记录管理、更新检查、可选在线片头片尾匹配与 Trakt 离线同步配置能力",
+      "file": "v4.json"
+    },
+    {
       "version": "3",
       "contentHash": "cb1b3ae799b4",
       "updatedAt": "2026-12-09",

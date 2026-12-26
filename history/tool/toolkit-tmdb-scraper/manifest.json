@@ -2,6 +2,13 @@
   "id": "tool:toolkit-tmdb-scraper",
   "versions": [
     {
+      "version": "3",
+      "contentHash": "585e21f07918",
+      "updatedAt": "2026-12-23",
+      "notes": "统一提供 TMDB 刮削与榜单检索、剧集追更列表、更新检查、可选在线片头片尾匹配及 Trakt 离线同步配置能力",
+      "file": "v3.json"
+    },
+    {
       "version": "2",
       "contentHash": "e10ba285509d",
       "updatedAt": "2026-12-04",

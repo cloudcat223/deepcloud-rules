@@ -13,7 +13,9 @@
         {
           "title": "检测当前环境",
           "description": "检测 Python、Node.js、Java 和磁力引擎的可用状态，查看哪些能力需要补充。",
-          "checklist": ["检测只读取环境状态，不会自动安装软件"],
+          "checklist": [
+            "检测只读取环境状态，不会自动安装软件"
+          ],
           "actionId": "probe-runtime"
         },
         {
@@ -24,7 +26,9 @@
         {
           "title": "管理沙箱安装",
           "description": "进入环境页面按需安装运行时。删除前会再次确认，且只清理影客沙箱内由应用管理的文件。",
-          "checklist": ["确认删除对象来自应用管理安装"]
+          "checklist": [
+            "确认删除对象来自应用管理安装"
+          ]
         },
         {
           "title": "查看检测结果",
@@ -544,13 +548,23 @@
                               "subtitle": "用于 TVBox .py 爬虫、局部脚本与数据采集插件",
                               "description": "桌面端可直接探测系统 Python 3.10+ 路径并一键补齐缺失依赖（requests / urllib3 / bs4 / lxml / pyquery / aiohttp / pycryptodome），也可通过独立绿色版压缩包或本地文件导入。",
                               "fileHint": "支持 .zip 运行时包或 python / python.exe / libpython3.so",
-                              "urlPlaceholder": "https://mirror.example/python-runtime.zip",
-                              "defaultUrl": "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip",
+                              "urlPlaceholder": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/python/python-runtime-manifest.json",
+                              "defaultUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/python/python-runtime-manifest.json",
                               "supportsDeps": true,
                               "presets": [
                                 {
+                                  "label": "Python 预装完整包清单（gh-proxy 加速，免 pip）",
+                                  "subtitle": "推荐：从 Mowen559/lib 清单自动校验并安装含 7 个常用依赖的便携 Python",
+                                  "value": "https://gh-proxy.com/https://raw.githubusercontent.com/Mowen559/lib/main/python/python-runtime-manifest.json"
+                                },
+                                {
+                                  "label": "Python 预装完整包清单（jsDelivr CDN）",
+                                  "subtitle": "fastly.jsdelivr.net 节点",
+                                  "value": "https://fastly.jsdelivr.net/gh/Mowen559/lib@main/python/python-runtime-manifest.json"
+                                },
+                                {
                                   "label": "Python 3.12.8 Windows x64 嵌入式绿包 (.zip)",
-                                  "subtitle": "python.org 官方绿色压缩包（桌面便携用）",
+                                  "subtitle": "python.org 官方绿色压缩包（解压后自动启用 site-packages）",
                                   "value": "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip"
                                 },
                                 {
@@ -559,7 +573,7 @@
                                   "value": "https://pypi.tuna.tsinghua.edu.cn/simple"
                                 }
                               ],
-                              "footerNote": "已安装 Python 时可直接点击「下载并补齐 Python 爬虫依赖库」安装缺少的三方库；若需便携运行时，可直接修改上方地址后点击下载并安装。"
+                              "footerNote": "推荐直接从 Mowen559/lib 清单拉取预装依赖的便携 Python 包（免 pip / 免 VC++ 编译）；如使用系统 Python，仍可点击下方按钮通过 pip 容错补齐缺失库。"
                             }
                           }
                         ]
@@ -771,7 +785,8 @@
           "isBuiltin": false,
           "canUninstall": false,
           "showDownloadControls": true,
-          "showLocalImport": true
+          "showLocalImport": true,
+          "hasMissing": false
         },
         "actionResult": {
           "ok": false,
@@ -800,7 +815,8 @@
         "props": {
           "centered": true,
           "maxWidth": 680,
-          "gap": 12
+          "padding": 16,
+          "gap": 14
         },
         "children": [
           {
@@ -816,7 +832,7 @@
                 "id": "env_detail_status_header",
                 "type": "Row",
                 "props": {
-                  "justify": "space-between",
+                  "justify": "between",
                   "align": "center",
                   "gap": 12
                 },
@@ -859,36 +875,96 @@
                 ]
               },
               {
+                "id": "env_detail_card_sp1",
+                "type": "Spacer",
+                "props": {
+                  "size": 10
+                }
+              },
+              {
                 "id": "env_detail_probe_summary",
                 "type": "Text",
                 "props": {
                   "text": "${state.probe.capabilitySummary}",
-                  "size": "sm"
+                  "size": "sm",
+                  "weight": "medium"
                 }
               },
               {
-                "id": "env_detail_probe_caps",
-                "type": "Text",
+                "id": "env_detail_card_sp2",
+                "type": "Spacer",
                 "props": {
-                  "text": "已具备：${state.probe.installedText}",
-                  "size": "xs",
-                  "tone": "muted"
+                  "size": 10
                 }
+              },
+              {
+                "id": "env_detail_row_installed",
+                "type": "Row",
+                "props": {
+                  "justify": "between",
+                  "gap": 12
+                },
+                "children": [
+                  {
+                    "id": "env_lbl_inst_k",
+                    "type": "Text",
+                    "props": {
+                      "text": "已具备",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
+                  },
+                  {
+                    "id": "env_lbl_inst_v",
+                    "type": "Text",
+                    "props": {
+                      "text": "${state.probe.installedText}",
+                      "size": "xs"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "env_detail_card_sp3",
+                "type": "Spacer",
+                "props": {
+                  "size": 6
+                }
+              },
+              {
+                "id": "env_detail_row_path",
+                "type": "Row",
+                "props": {
+                  "justify": "between",
+                  "gap": 12
+                },
+                "children": [
+                  {
+                    "id": "env_lbl_path_k",
+                    "type": "Text",
+                    "props": {
+                      "text": "路径",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
+                  },
+                  {
+                    "id": "env_lbl_path_v",
+                    "type": "Text",
+                    "props": {
+                      "text": "${state.probe.binaryPath}",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
+                  }
+                ]
               },
               {
                 "id": "env_detail_probe_missing",
                 "type": "Text",
+                "visibleWhen": "${state.probe.hasMissing}",
                 "props": {
                   "text": "待补齐：${state.probe.missingText}",
-                  "size": "xs",
-                  "tone": "muted"
-                }
-              },
-              {
-                "id": "env_detail_probe_path",
-                "type": "Text",
-                "props": {
-                  "text": "路径：${state.probe.binaryPath}",
                   "size": "xs",
                   "tone": "muted"
                 }
@@ -896,273 +972,47 @@
             ]
           },
           {
-            "id": "env_detail_desc",
-            "type": "Text",
+            "id": "env_detail_primary_section",
+            "type": "Section",
             "props": {
-              "text": "${route.description}",
-              "size": "xs",
-              "tone": "muted"
-            }
-          },
-          {
-            "id": "env_detail_lbl_install",
-            "type": "Text",
-            "props": {
-              "text": "安装与依赖下载",
-              "size": "xs",
-              "tone": "muted",
-              "weight": "semibold"
-            }
-          },
-          {
-            "id": "env_detail_url_input",
-            "type": "Input",
-            "visibleWhen": "${state.probe.showDownloadControls}",
-            "props": {
-              "field": "downloadUrl",
-              "label": "下载地址或镜像地址（可直接修改）",
-              "placeholder": "${route.urlPlaceholder}",
-              "defaultValue": "${state.downloadUrl}"
-            }
-          },
-          {
-            "id": "env_detail_actions_group",
-            "type": "ListGroup",
+              "title": "安装与维护"
+            },
             "children": [
               {
-                "id": "env_act_builtin_ready",
-                "type": "ListRow",
-                "visibleWhen": "${state.probe.isBuiltin}",
-                "props": {
-                  "icon": "check",
-                  "iconColor": "emerald",
-                  "title": "已内置就绪",
-                  "subtitle": "该能力已随当前客户端内置提供，无需下载也不支持卸载",
-                  "trailing": "原生可用"
-                }
-              },
-              {
-                "id": "env_act_install_deps",
-                "type": "ListRow",
-                "visibleWhen": "${route.supportsDeps}",
-                "props": {
-                  "icon": "download",
-                  "iconColor": "blue",
-                  "title": "下载并补齐缺失 Python 依赖库 (pip)",
-                  "subtitle": "自动安装 requests / urllib3 / bs4 / lxml / pyquery / aiohttp / pycryptodome",
-                  "trailing": "补齐依赖",
-                  "progressKey": "python"
-                },
-                "onClick": [
+                "id": "env_detail_actions_group",
+                "type": "ListGroup",
+                "children": [
                   {
-                    "type": "openModal",
-                    "title": "通过 pip 下载安装 Python 依赖",
-                    "message": "可留空直接使用默认源，或填写国内镜像（如清华 PyPI 源）加速下载。",
-                    "submitLabel": "开始安装",
-                    "fields": [
-                      {
-                        "field": "indexUrl",
-                        "label": "PyPI 镜像地址（可选）",
-                        "placeholder": "留空使用默认 PyPI 源"
-                      }
-                    ],
-                    "onSubmit": [
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "installDeps",
-                        "params": {
-                          "runtimeId": "${route.runtimeId}",
-                          "indexUrl": "${form.indexUrl}"
-                        },
-                        "assignTo": "state.actionResult"
-                      },
-                      {
-                        "type": "fetchPipeline",
-                        "pipeline": "probeRuntime",
-                        "params": {
-                          "runtimeId": "${route.runtimeId}"
-                        },
-                        "assignTo": "state.probe"
-                      },
-                      {
-                        "type": "toast",
-                        "message": "${state.actionResult.message}"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "env_act_download_install",
-                "type": "ListRow",
-                "visibleWhen": "${state.probe.showDownloadControls}",
-                "props": {
-                  "icon": "download",
-                  "iconColor": "rose",
-                  "title": "下载并安装",
-                  "subtitle": "按上方输入框中的下载地址拉取并解压安装到沙箱",
-                  "progressKey": "${route.runtimeId}"
-                },
-                "onClick": [
-                  {
-                    "type": "fetchPipeline",
-                    "pipeline": "downloadAndInstall",
-                    "params": {
-                      "runtimeId": "${route.runtimeId}",
-                      "url": "${form.downloadUrl}",
-                      "fallbackUrl": "${state.downloadUrl}"
-                    },
-                    "assignTo": "state.actionResult"
-                  },
-                  {
-                    "type": "fetchPipeline",
-                    "pipeline": "probeRuntime",
-                    "params": {
-                      "runtimeId": "${route.runtimeId}"
-                    },
-                    "assignTo": "state.probe"
-                  },
-                  {
-                    "type": "toast",
-                    "message": "${state.actionResult.message}"
-                  }
-                ]
-              },
-              {
-                "id": "env_act_uninstall",
-                "type": "ListRow",
-                "visibleWhen": "${state.probe.canUninstall}",
-                "props": {
-                  "icon": "delete",
-                  "iconColor": "rose",
-                  "title": "删除卸载",
-                  "subtitle": "删除沙箱内已安装的运行时目录并清理关联配置"
-                },
-                "onClick": [
-                  {
-                  "type": "openModal",
-                  "mode": "confirm",
-                  "title": "确认删除运行时",
-                  "message": "只删除影客应用沙箱中管理的 ${route.runtimeId} 安装目录，并清理指向该目录的配置。系统安装和沙箱外自定义路径不会删除。",
-                  "submitLabel": "确认删除",
-                  "onConfirm": [
-                    {
-                      "type": "fetchPipeline",
-                      "pipeline": "uninstall",
-                      "params": {
-                        "runtimeId": "${route.runtimeId}"
-                      },
-                      "assignTo": "state.actionResult"
-                    },
-                    {
-                      "type": "fetchPipeline",
-                      "pipeline": "probeRuntime",
-                      "params": {
-                        "runtimeId": "${route.runtimeId}"
-                      },
-                      "assignTo": "state.probe"
-                    },
-                    {
-                      "type": "toast",
-                      "message": "${state.actionResult.message}"
+                    "id": "env_act_builtin_ready",
+                    "type": "ListRow",
+                    "visibleWhen": "${state.probe.isBuiltin}",
+                    "props": {
+                      "icon": "check",
+                      "iconColor": "emerald",
+                      "title": "已内置就绪",
+                      "subtitle": "该能力已随当前客户端内置提供，无需下载也不支持卸载",
+                      "trailing": "原生可用"
                     }
-                  ]
-                  }
-                ]
-              },
-              {
-                "id": "env_act_select_preset",
-                "type": "ListRow",
-                "visibleWhen": "${state.probe.showDownloadControls}",
-                "props": {
-                  "icon": "swap",
-                  "iconColor": "purple",
-                  "title": "选择预置安装包 / 镜像源",
-                  "subtitle": "在 Android / Windows 与官方或国内加速镜像之间一键切换"
-                },
-                "onClick": [
-                  {
-                    "type": "openModal",
-                    "mode": "select",
-                    "title": "选择预置下载地址",
-                    "message": "选择对应平台的包或加速镜像填入输入框，再点击「下载并安装」。",
-                    "options": "${route.presets}",
-                    "onSelect": [
-                      {
-                        "type": "setState",
-                        "patch": {
-                          "downloadUrl": "${event.value}"
-                        }
-                      },
-                      {
-                        "type": "toast",
-                        "message": "已切换下载地址，可点击「下载并安装」"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "env_act_file_install",
-                "type": "ListRow",
-                "visibleWhen": "${state.probe.showDownloadControls}",
-                "props": {
-                  "icon": "folder",
-                  "iconColor": "emerald",
-                  "title": "从文件安装",
-                  "subtitle": "${route.fileHint}"
-                },
-                "onClick": [
-                  {
-                    "type": "fetchPipeline",
-                    "pipeline": "installFromFile",
-                    "params": {
-                      "runtimeId": "${route.runtimeId}"
-                    },
-                    "assignTo": "state.actionResult"
                   },
                   {
-                    "type": "fetchPipeline",
-                    "pipeline": "probeRuntime",
-                    "params": {
-                      "runtimeId": "${route.runtimeId}"
+                    "id": "env_act_download_install",
+                    "type": "ListRow",
+                    "visibleWhen": "${state.probe.showDownloadControls}",
+                    "props": {
+                      "icon": "download",
+                      "iconColor": "blue",
+                      "title": "下载并安装",
+                      "subtitle": "使用当前配置的源地址拉取并安装到沙箱",
+                      "progressKey": "${route.runtimeId}"
                     },
-                    "assignTo": "state.probe"
-                  },
-                  {
-                    "type": "toast",
-                    "message": "${state.actionResult.message}"
-                  }
-                ]
-              },
-              {
-                "id": "env_act_custom_config",
-                "type": "ListRow",
-                "props": {
-                  "icon": "tune",
-                  "iconColor": "indigo",
-                  "title": "配置自定义路径",
-                  "subtitle": "手动指定本机可执行文件或动态库路径"
-                },
-                "onClick": [
-                  {
-                    "type": "openModal",
-                    "title": "配置自定义运行环境路径",
-                    "submitLabel": "保存并检测",
-                    "fields": [
-                      {
-                        "field": "path",
-                        "label": "本地可执行文件 / 动态库路径",
-                        "placeholder": "留空保留当前配置"
-                      }
-                    ],
-                    "onSubmit": [
+                    "onClick": [
                       {
                         "type": "fetchPipeline",
-                        "pipeline": "setConfig",
+                        "pipeline": "downloadAndInstall",
                         "params": {
                           "runtimeId": "${route.runtimeId}",
-                          "path": "${form.path}"
+                          "url": "${state.downloadUrl}",
+                          "fallbackUrl": "${state.downloadUrl}"
                         },
                         "assignTo": "state.actionResult"
                       },
@@ -1179,54 +1029,313 @@
                         "message": "${state.actionResult.message}"
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "id": "env_act_copy_url",
-                "type": "ListRow",
-                "visibleWhen": "${state.probe.showDownloadControls}",
-                "props": {
-                  "icon": "copy",
-                  "iconColor": "teal",
-                  "title": "复制官方 / 当前下载地址"
-                },
-                "onClick": [
-                  {
-                    "type": "fetchPipeline",
-                    "pipeline": "copyText",
-                    "params": {
-                      "text": "${form.downloadUrl}",
-                      "fallbackText": "${state.downloadUrl}"
-                    },
-                    "assignTo": "state.actionResult"
                   },
                   {
-                    "type": "toast",
-                    "message": "${state.actionResult.message}"
-                  }
-                ]
-              },
-              {
-                "id": "env_act_reprobe",
-                "type": "ListRow",
-                "props": {
-                  "icon": "refresh",
-                  "iconColor": "blue",
-                  "title": "重新检测当前环境"
-                },
-                "onClick": [
-                  {
-                    "type": "fetchPipeline",
-                    "pipeline": "probeRuntime",
-                    "params": {
-                      "runtimeId": "${route.runtimeId}"
+                    "id": "env_act_install_deps",
+                    "type": "ListRow",
+                    "visibleWhen": "${route.supportsDeps}",
+                    "props": {
+                      "icon": "download",
+                      "iconColor": "blue",
+                      "title": "补齐缺失 Python 依赖 (pip)",
+                      "subtitle": "按需逐包容错安装，支持镜像源回退",
+                      "trailing": "补齐",
+                      "progressKey": "python"
                     },
-                    "assignTo": "state.probe"
+                    "onClick": [
+                      {
+                        "type": "openModal",
+                        "title": "通过 pip 下载安装 Python 依赖",
+                        "message": "可留空直接使用默认源，或填写国内镜像（如清华 PyPI 源）加速下载。",
+                        "submitLabel": "开始安装",
+                        "fields": [
+                          {
+                            "field": "indexUrl",
+                            "label": "PyPI 镜像地址（可选）",
+                            "placeholder": "留空使用默认 PyPI 源"
+                          }
+                        ],
+                        "onSubmit": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "installDeps",
+                            "params": {
+                              "runtimeId": "${route.runtimeId}",
+                              "indexUrl": "${form.indexUrl}"
+                            },
+                            "assignTo": "state.actionResult"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeRuntime",
+                            "params": {
+                              "runtimeId": "${route.runtimeId}"
+                            },
+                            "assignTo": "state.probe"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "${state.actionResult.message}"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "type": "toast",
-                    "message": "已完成环境重新检测"
+                    "id": "env_act_file_install",
+                    "type": "ListRow",
+                    "visibleWhen": "${state.probe.showDownloadControls}",
+                    "props": {
+                      "icon": "folder",
+                      "iconColor": "emerald",
+                      "title": "从文件安装",
+                      "subtitle": "${route.fileHint}"
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "installFromFile",
+                        "params": {
+                          "runtimeId": "${route.runtimeId}"
+                        },
+                        "assignTo": "state.actionResult"
+                      },
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "${route.runtimeId}"
+                        },
+                        "assignTo": "state.probe"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "env_act_uninstall",
+                    "type": "ListRow",
+                    "visibleWhen": "${state.probe.canUninstall}",
+                    "props": {
+                      "icon": "delete",
+                      "iconColor": "rose",
+                      "title": "删除卸载",
+                      "subtitle": "删除沙箱内已安装的运行时目录并清理关联配置"
+                    },
+                    "onClick": [
+                      {
+                        "type": "openModal",
+                        "mode": "confirm",
+                        "title": "确认删除运行时",
+                        "message": "只删除影客应用沙箱中管理的 ${route.runtimeId} 安装目录，并清理指向该目录的配置。系统安装和沙箱外自定义路径不会删除。",
+                        "submitLabel": "确认删除",
+                        "onConfirm": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "uninstall",
+                            "params": {
+                              "runtimeId": "${route.runtimeId}"
+                            },
+                            "assignTo": "state.actionResult"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeRuntime",
+                            "params": {
+                              "runtimeId": "${route.runtimeId}"
+                            },
+                            "assignTo": "state.probe"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "${state.actionResult.message}"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "env_detail_source_section",
+            "type": "Section",
+            "props": {
+              "title": "源地址与高级配置"
+            },
+            "children": [
+              {
+                "id": "env_detail_source_group",
+                "type": "ListGroup",
+                "children": [
+                  {
+                    "id": "env_act_edit_url",
+                    "type": "ListRow",
+                    "visibleWhen": "${state.probe.showDownloadControls}",
+                    "props": {
+                      "icon": "link",
+                      "iconColor": "teal",
+                      "title": "下载地址与镜像配置",
+                      "subtitle": "已收敛至弹窗，点击查看或修改自定义源地址"
+                    },
+                    "onClick": [
+                      {
+                        "type": "openModal",
+                        "title": "配置下载地址 / 镜像源",
+                        "message": "支持填写预装包清单 (.json)、压缩包 (.zip) 或直链地址。",
+                        "submitLabel": "保存地址",
+                        "fields": [
+                          {
+                            "field": "downloadUrl",
+                            "label": "下载地址或清单 URL",
+                            "placeholder": "${route.urlPlaceholder}",
+                            "defaultValue": "${state.downloadUrl}"
+                          }
+                        ],
+                        "onSubmit": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "downloadUrl": "${form.downloadUrl}"
+                            }
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已更新下载地址，可点击「下载并安装」"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "env_act_select_preset",
+                    "type": "ListRow",
+                    "visibleWhen": "${state.probe.showDownloadControls}",
+                    "props": {
+                      "icon": "swap",
+                      "iconColor": "purple",
+                      "title": "切换预置安装包 / 镜像",
+                      "subtitle": "一键切换官方或国内加速镜像源"
+                    },
+                    "onClick": [
+                      {
+                        "type": "openModal",
+                        "mode": "select",
+                        "title": "选择预置下载地址",
+                        "message": "选择对应平台的包或加速镜像填入输入框，再点击「下载并安装」。",
+                        "options": "${route.presets}",
+                        "onSelect": [
+                          {
+                            "type": "setState",
+                            "patch": {
+                              "downloadUrl": "${event.value}"
+                            }
+                          },
+                          {
+                            "type": "toast",
+                            "message": "已切换下载地址，可点击「下载并安装」"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "env_act_custom_config",
+                    "type": "ListRow",
+                    "props": {
+                      "icon": "tune",
+                      "iconColor": "indigo",
+                      "title": "配置自定义路径",
+                      "subtitle": "手动指定本机可执行文件或动态库路径"
+                    },
+                    "onClick": [
+                      {
+                        "type": "openModal",
+                        "title": "配置自定义运行环境路径",
+                        "submitLabel": "保存并检测",
+                        "fields": [
+                          {
+                            "field": "path",
+                            "label": "本地可执行文件 / 动态库路径",
+                            "placeholder": "留空保留当前配置"
+                          }
+                        ],
+                        "onSubmit": [
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "setConfig",
+                            "params": {
+                              "runtimeId": "${route.runtimeId}",
+                              "path": "${form.path}"
+                            },
+                            "assignTo": "state.actionResult"
+                          },
+                          {
+                            "type": "fetchPipeline",
+                            "pipeline": "probeRuntime",
+                            "params": {
+                              "runtimeId": "${route.runtimeId}"
+                            },
+                            "assignTo": "state.probe"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "${state.actionResult.message}"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "env_act_copy_url",
+                    "type": "ListRow",
+                    "visibleWhen": "${state.probe.showDownloadControls}",
+                    "props": {
+                      "icon": "copy",
+                      "iconColor": "teal",
+                      "title": "复制当前下载地址"
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "copyText",
+                        "params": {
+                          "text": "${state.downloadUrl}",
+                          "fallbackText": "${state.downloadUrl}"
+                        },
+                        "assignTo": "state.actionResult"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "env_act_reprobe",
+                    "type": "ListRow",
+                    "props": {
+                      "icon": "refresh",
+                      "iconColor": "blue",
+                      "title": "重新检测当前环境"
+                    },
+                    "onClick": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "${route.runtimeId}"
+                        },
+                        "assignTo": "state.probe"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "已完成环境重新检测"
+                      }
+                    ]
                   }
                 ]
               }
@@ -1502,33 +1611,33 @@
                 },
                 "onClick": [
                   {
-                  "type": "openModal",
-                  "mode": "confirm",
-                  "title": "确认删除迅雷扩展库",
-                  "message": "仅删除影客沙箱中的迅雷扩展文件。系统内置组件、外部自定义路径和其他环境配置不会删除。",
-                  "submitLabel": "确认删除",
-                  "onConfirm": [
-                    {
-                      "type": "fetchPipeline",
-                      "pipeline": "uninstall",
-                      "params": {
-                        "runtimeId": "thunder"
+                    "type": "openModal",
+                    "mode": "confirm",
+                    "title": "确认删除迅雷扩展库",
+                    "message": "仅删除影客沙箱中的迅雷扩展文件。系统内置组件、外部自定义路径和其他环境配置不会删除。",
+                    "submitLabel": "确认删除",
+                    "onConfirm": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "uninstall",
+                        "params": {
+                          "runtimeId": "thunder"
+                        },
+                        "assignTo": "state.actionResult"
                       },
-                      "assignTo": "state.actionResult"
-                    },
-                    {
-                      "type": "fetchPipeline",
-                      "pipeline": "probeRuntime",
-                      "params": {
-                        "runtimeId": "magnet"
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "magnet"
+                        },
+                        "assignTo": "state.probe"
                       },
-                      "assignTo": "state.probe"
-                    },
-                    {
-                      "type": "toast",
-                      "message": "${state.actionResult.message}"
-                    }
-                  ]
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
                   }
                 ]
               }
@@ -1617,33 +1726,33 @@
                 },
                 "onClick": [
                   {
-                  "type": "openModal",
-                  "mode": "confirm",
-                  "title": "确认删除 BT 引擎",
-                  "message": "仅删除影客沙箱中管理的开源 BT 引擎文件。系统安装和沙箱外自定义路径不会删除。",
-                  "submitLabel": "确认删除",
-                  "onConfirm": [
-                    {
-                      "type": "fetchPipeline",
-                      "pipeline": "uninstall",
-                      "params": {
-                        "runtimeId": "magnet"
+                    "type": "openModal",
+                    "mode": "confirm",
+                    "title": "确认删除 BT 引擎",
+                    "message": "仅删除影客沙箱中管理的开源 BT 引擎文件。系统安装和沙箱外自定义路径不会删除。",
+                    "submitLabel": "确认删除",
+                    "onConfirm": [
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "uninstall",
+                        "params": {
+                          "runtimeId": "magnet"
+                        },
+                        "assignTo": "state.actionResult"
                       },
-                      "assignTo": "state.actionResult"
-                    },
-                    {
-                      "type": "fetchPipeline",
-                      "pipeline": "probeRuntime",
-                      "params": {
-                        "runtimeId": "magnet"
+                      {
+                        "type": "fetchPipeline",
+                        "pipeline": "probeRuntime",
+                        "params": {
+                          "runtimeId": "magnet"
+                        },
+                        "assignTo": "state.probe"
                       },
-                      "assignTo": "state.probe"
-                    },
-                    {
-                      "type": "toast",
-                      "message": "${state.actionResult.message}"
-                    }
-                  ]
+                      {
+                        "type": "toast",
+                        "message": "${state.actionResult.message}"
+                      }
+                    ]
                   }
                 ]
               },

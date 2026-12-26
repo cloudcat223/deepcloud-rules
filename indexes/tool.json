@@ -1,7 +1,7 @@
 {
   "category": "tool",
   "total": 7,
-  "updatedAt": "2026-12-26T09:26:45.992Z",
+  "updatedAt": "2026-12-26T09:28:52.812Z",
   "rules": [
     {
       "id": "tool:biecuile-shell-template",
@@ -19,9 +19,16 @@
       "roles": [
         "searchable-source"
       ],
-      "contentHash": "13accba3dde6",
+      "contentHash": "de665cb4c5f4",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/biecuile-shell-template/rule.json",
       "versions": [
+        {
+          "version": "18",
+          "contentHash": "de665cb4c5f4",
+          "updatedAt": "2026-12-09",
+          "notes": "提供多源影视聚合浏览、刮削、追更和网盘播放能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/biecuile-shell-template/v18-de665c.json"
+        },
         {
           "version": "18",
           "contentHash": "13accba3dde6",
