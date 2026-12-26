@@ -29,6 +29,22 @@ test('一起听看能力底座保留 capability 分类并进入能力索引', ()
   assert.equal(indexed?.capabilityBase, true);
 });
 
+test('墨海浏览器作为 capability 能力底座进入索引并声明 browser-provider', () => {
+  const dir = path.join(ROOT_DIR, 'rules', 'tool', 'browser-workbench-v3');
+  const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
+  const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'rule.json'), 'utf8'));
+  const capIndex = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'indexes', 'capability.json'), 'utf8'));
+  const indexed = (capIndex.rules || []).find((rule) => rule.id === 'tool:browser-workbench-v3');
+
+  assert.equal(meta.category, 'capability');
+  assert.equal(meta.capabilityBase, true);
+  assert.equal(pkg.capabilityBase, true);
+  assert.deepEqual(pkg.roles, ['browser-provider']);
+  assert.ok(indexed, 'capability.json 必须包含 tool:browser-workbench-v3');
+  assert.equal(indexed.capabilityBase, true);
+  assert.deepEqual(indexed.roles, ['browser-provider']);
+});
+
 test('工具与能力底座 DeepPage DSL v1 模板格式完备且零预置商业域名', () => {
   const index = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'rules-index.json'), 'utf8'));
   const indexMap = new Map((index.rules || []).map((r) => [r.id, r]));

@@ -1,0 +1,149 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "dslContract": "v3",
+  "capabilityBase": true,
+  "app": {
+    "id": "browser-workbench-v3",
+    "name": "墨海浏览器",
+    "subtitle": "墨海极简新标签页与多标签工作台",
+    "version": 3,
+    "entryPage": "home",
+    "capabilityBase": true,
+    "description": "基于 DeepPage DSL v3 WebEmbed(chrome: quark) 的跨端响应式浏览器，支持多标签 LRU 保活、书签、历史、无痕与流媒体嗅探播放",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "墨海浏览器快速开始",
+      "summary": "使用内置浏览器浏览网页、管理书签与多标签页，并支持流媒体嗅探播放。",
+      "steps": [
+        {
+          "title": "启动与新标签页",
+          "description": "安装后可从「我的程序」或外部 http/https 链接直接唤起墨海浏览器，多标签页自动 LRU 保活。",
+          "checklist": [
+            "确认已开启墨海浏览器并允许作为浏览器服务使用"
+          ]
+        },
+        {
+          "title": "搜索与书签管理",
+          "description": "在地址栏切换内置搜索引擎或直接点击常用书签快速访问站点，也可按需开启无痕模式。",
+          "checklist": [
+            "按需选择默认搜索引擎与书签"
+          ]
+        },
+        {
+          "title": "媒体嗅探与播放",
+          "description": "访问包含音视频的网页时，可通过内置嗅探能力识别媒体资源并交给播放器打开。",
+          "checklist": [
+            "仅在你授权访问的网页中启用嗅探"
+          ]
+        }
+      ]
+    }
+  },
+  "roles": [
+    "browser-provider"
+  ],
+  "styleRecipe": {
+    "preset": "editorial",
+    "brandAccent": "ocean",
+    "surfaceMode": "paper"
+  },
+  "pages": {
+    "home": {
+      "title": "墨海浏览器",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "currentUrl": "about:blank",
+        "ua": "desktop"
+      },
+      "root": {
+        "id": "bw_root",
+        "type": "Page",
+        "style": {
+          "gap": "none"
+        },
+        "children": [
+          {
+            "id": "mainBrowser",
+            "type": "WebEmbed",
+            "style": {
+              "flex": 1
+            },
+            "props": {
+              "chrome": "quark",
+              "url": "${state.currentUrl}",
+              "ua": "${state.ua}",
+              "fullViewport": true,
+              "allowNewTabs": true,
+              "keepAliveTabs": 6,
+              "engines": [
+                {
+                  "value": "https://cn.bing.com/search?q={query}",
+                  "label": "必应"
+                },
+                {
+                  "value": "https://www.baidu.com/s?wd={query}",
+                  "label": "百度"
+                },
+                {
+                  "value": "https://duckduckgo.com/?q={query}",
+                  "label": "DuckDuckGo"
+                },
+                {
+                  "value": "https://www.google.com/search?q={query}",
+                  "label": "Google"
+                },
+                {
+                  "value": "https://github.com/search?q={query}",
+                  "label": "GitHub"
+                }
+              ],
+              "bookmarks": [
+                {
+                  "id": "bm-bing",
+                  "title": "必应搜索",
+                  "url": "https://cn.bing.com",
+                  "group": "常用"
+                },
+                {
+                  "id": "bm-baidu",
+                  "title": "百度一下",
+                  "url": "https://www.baidu.com",
+                  "group": "常用"
+                },
+                {
+                  "id": "bm-github",
+                  "title": "GitHub",
+                  "url": "https://github.com",
+                  "group": "开发"
+                },
+                {
+                  "id": "bm-mdn",
+                  "title": "MDN 文档",
+                  "url": "https://developer.mozilla.org",
+                  "group": "开发"
+                },
+                {
+                  "id": "bm-wikipedia",
+                  "title": "维基百科",
+                  "url": "https://zh.wikipedia.org",
+                  "group": "知识"
+                },
+                {
+                  "id": "bm-archive",
+                  "title": "Archive",
+                  "url": "https://archive.org",
+                  "group": "资料"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

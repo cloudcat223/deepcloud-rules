@@ -31,7 +31,7 @@ test('核心运行底座合并 6 个旧底座并收紧 capability 索引', () =>
     assert.equal(meta.replacedBy, CORE_ID);
     assert.equal(meta.hiddenInIndex, true);
   }
-  assert.equal(capIndex.total, 10, `收敛后 capability 总数应为 10，当前为 ${capIndex.total}`);
+  assert.equal(capIndex.total, 11, `收敛后 capability 总数应为 11，当前为 ${capIndex.total}`);
 });
 
 test('核心运行底座无损保留页面、跨模块导航与碰撞消解后的 pipeline', () => {

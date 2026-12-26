@@ -1,0 +1,24 @@
+{
+  "id": "browser-workbench-v3",
+  "name": "墨海浏览器",
+  "title": "墨海浏览器",
+  "category": "capability",
+  "engine": "deep-dsl-v1",
+  "version": 3,
+  "author": "DeepCloud Community",
+  "capabilityBase": true,
+  "roles": [
+    "browser-provider"
+  ],
+  "description": "基于 DeepPage DSL v3 WebEmbed 的跨端响应式浏览器能力底座，支持多标签 LRU 保活、书签、历史、无痕与流媒体嗅探播放。",
+  "tags": [
+    "能力底座",
+    "浏览器",
+    "墨海浏览器",
+    "WebEmbed",
+    "DeepDSL"
+  ],
+  "updatedAt": "2026-12-26",
+  "recommendTier": "core",
+  "sortOrder": 130
+}
