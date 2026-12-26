@@ -1,7 +1,7 @@
 {
   "category": "short_drama",
   "total": 2,
-  "updatedAt": "2026-12-26T10:42:17.058Z",
+  "updatedAt": "2026-12-26T13:48:55.898Z",
   "rules": [
     {
       "id": "short_drama:hongguo-duanju",
@@ -42,9 +42,16 @@
       "engine": "deep-dsl-v1",
       "recommendTier": "standard",
       "sortOrder": 211,
-      "contentHash": "0f052aa9ab8b",
+      "contentHash": "aee7c58efee6",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/short_drama/hongguo-duanju-deepapp/rule.json",
       "versions": [
+        {
+          "version": "6",
+          "contentHash": "aee7c58efee6",
+          "updatedAt": "2026-12-19",
+          "notes": "修复频道与详情传参、首页响应解包及搜索结果被弹层遮挡的问题；搜索服务不可用时可在本频道已加载的推荐中查找。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/short_drama/hongguo-duanju-deepapp/v6-aee7c5.json"
+        },
         {
           "version": "6",
           "contentHash": "0f052aa9ab8b",
