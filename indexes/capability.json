@@ -1,7 +1,7 @@
 {
   "category": "capability",
   "total": 15,
-  "updatedAt": "2026-12-25T02:23:06.409Z",
+  "updatedAt": "2026-12-26T09:26:45.992Z",
   "rules": [
     {
       "id": "tool:toolkit-bootstrap-hub",
@@ -373,9 +373,16 @@
         "searchable-source",
         "stream-resolver"
       ],
-      "contentHash": "d8456118e937",
+      "contentHash": "4a57d00fee0a",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/toolkit-catvod-host/rule.json",
       "versions": [
+        {
+          "version": "3",
+          "contentHash": "4a57d00fee0a",
+          "updatedAt": "2026-12-11",
+          "notes": "提供 CatVod 猫源导入运行和片源播放解析能力",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/toolkit-catvod-host/v3-4a57d0.json"
+        },
         {
           "version": "3",
           "contentHash": "d8456118e937",

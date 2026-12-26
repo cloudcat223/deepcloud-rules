@@ -1,0 +1,1335 @@
+{
+  "kind": "DeepApp",
+  "schemaVersion": "1.0",
+  "engine": "deep-dsl-v1",
+  "app": {
+    "id": "toolkit-catvod-host",
+    "name": "猫源运行服务",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "猫源服务快速开始",
+      "summary": "导入你信任的猫源包，检查运行状态后即可搜索和播放内容。",
+      "steps": [
+        {
+          "title": "准备猫源包",
+          "description": "使用本地导入功能选择自己提供的猫源压缩包或 index.js 文件。",
+          "checklist": ["只导入来源可信的文件"]
+        },
+        {
+          "title": "检查运行状态",
+          "description": "在服务页查看包解析和运行状态；遇到失败时按提示检查格式与运行环境。",
+          "checklist": ["确认猫源显示已加载"]
+        },
+        {
+          "title": "搜索与播放",
+          "description": "加载后可从搜索入口查询内容，并在详情页选择解析结果。",
+          "actionId": "open-capability"
+        }
+      ]
+    },
+    "version": 3,
+    "entryPage": "home",
+    "description": "提供 CatVod 猫源导入运行和片源播放解析能力",
+    "onboardingGuide": {
+      "version": 1,
+      "title": "猫源服务快速开始",
+      "summary": "导入你信任的猫源包，检查运行状态后即可搜索和播放内容。",
+      "steps": [
+        {
+          "title": "准备猫源包",
+          "description": "使用本地导入功能选择自己提供的猫源压缩包或 index.js 文件。",
+          "checklist": [
+            "只导入来源可信的文件"
+          ]
+        },
+        {
+          "title": "检查运行状态",
+          "description": "在服务页查看包解析和运行状态；遇到失败时按提示检查格式与运行环境。",
+          "checklist": [
+            "确认猫源显示已加载"
+          ]
+        },
+        {
+          "title": "搜索与播放",
+          "description": "加载后可从搜索入口查询内容，并在详情页选择解析结果。",
+          "actionId": "open-capability"
+        }
+      ]
+    }
+  },
+  "styleRecipe": {
+    "preset": "editorial",
+    "chrome": "app-shell",
+    "surfaceMode": "auto"
+  },
+  "roles": [
+    "searchable-source",
+    "stream-resolver"
+  ],
+  "contributes": {
+    "providers": [
+      {
+        "id": "catvod-search",
+        "role": "searchable-source",
+        "pipeline": "search",
+        "description": "CatVod 猫源跨源片源检索",
+        "priority": 85
+      },
+      {
+        "id": "catvod-play",
+        "role": "stream-resolver",
+        "pipeline": "resolvePlay",
+        "description": "CatVod 猫源 /play 与网盘分享直链解析",
+        "priority": 60
+      }
+    ],
+    "resourceImporters": [
+      {
+        "id": "catvod_subscription",
+        "section": "影视源与网盘",
+        "title": "CatVod 猫源订阅",
+        "subtitle": "输入猫源远程订阅链接（index.js.md5 / .gz / .js）并形成资源包",
+        "icon": "pets",
+        "color": "#14B8A6",
+        "pipeline": "importSubscription",
+        "modal": {
+          "title": "添加 CatVod 猫源订阅",
+          "submitLabel": "拉取并导入",
+          "fields": [
+            {
+              "field": "customName",
+              "label": "资源包名称（可选）",
+              "placeholder": "例如：主力猫源"
+            },
+            {
+              "field": "url",
+              "label": "猫源订阅链接 (md5 / gz / js)",
+              "placeholder": "https://.../index.js.md5"
+            }
+          ]
+        }
+      },
+      {
+        "id": "catvod_local_package",
+        "section": "从本地导入",
+        "title": "导入 CatVod 猫源包",
+        "subtitle": "选择猫源 index.js 或 .zip 压缩包（桌面 Node Worker 运行）",
+        "icon": "extension",
+        "color": "#14B8A6",
+        "target": "toolkitImportCatVod"
+      }
+    ]
+  },
+  "exports": {
+    "pipelines": {
+      "importSubscription": {
+        "description": "从远程 index.js.md5 / .gz / .js / .zip 订阅链接拉取猫源并展开多站点入库"
+      },
+      "resolveCatalogStage": {
+        "description": "统一分派单站点或 CatVodOpen 多站点聚合包各阶段请求并归一化"
+      },
+      "listSources": {
+        "description": "读取已导入的 CatVod / 猫源包列表"
+      },
+      "probeSource": {
+        "description": "在 Node Worker 中加载指定猫源目录并探测首屏健康度"
+      },
+      "fetchCategories": {
+        "description": "通过 nodeWorker + jsonExtract 提取 CatVod 分类 (/home)"
+      },
+      "fetchHome": {
+        "description": "通过 nodeWorker + jsonExtract 拉取首页条目 (/home)"
+      },
+      "fetchCategory": {
+        "description": "通过 nodeWorker + jsonExtract 拉取分类分页 (/category)"
+      },
+      "search": {
+        "description": "通过 nodeWorker + jsonExtract 检索片源 (/search)"
+      },
+      "fetchDetail": {
+        "description": "通过 nodeWorker + parsePlaylists 提取详情与 $$$ 播放线路 (/detail)"
+      },
+      "resolvePlay": {
+        "description": "通过 nodeWorker /play 解析并委托 stream-resolver 处理网盘分享链"
+      },
+      "checkJarRuntime": {
+        "description": "通过 androidJarBridge 查询当前端侧运行 .jar 能力边界"
+      },
+      "probeNodeEnv": {
+        "description": "探测当前平台 Node.js (CatVod) 运行时就绪状态"
+      }
+    }
+  },
+  "functions": {
+    "parseCatVodUrlPlan": {
+      "code": "const rawUrl = String((params && params.url) || \"\").trim();\n      if (!/^https?:\\/\\/[^/\\s]+/i.test(rawUrl)) {\n        throw new Error(\"请输入有效的 http/https 猫源订阅链接\");\n      }\n      const noQuery = rawUrl.split(/[?#]/)[0];\n      const hostMatch = rawUrl.match(/^https?:\\/\\/([^/:?#]+)/i);\n      const host = hostMatch ? hostMatch[1] : \"catvod\";\n      const pathPart = noQuery.replace(/^https?:\\/\\/[^/]+/i, \"\");\n      const segs = pathPart.split(\"/\").filter(Boolean);\n      const lower = noQuery.toLowerCase();\n      const isZip = lower.endsWith(\".zip\");\n      const isMd5 = lower.endsWith(\".md5\");\n      const isGz = lower.endsWith(\".gz\");\n\n      let indexUrl = rawUrl;\n      let fallbackUrl = \"\";\n      if (isMd5) {\n        const stripped = rawUrl.replace(/\\.md5(\\?.*)?$/i, \"\");\n        const baseJs = /\\.js$/i.test(stripped) ? stripped : rawUrl.replace(/[^/]+$/, \"index.js\");\n        indexUrl = baseJs + \".gz\";\n        fallbackUrl = baseJs;\n      } else if (isGz) {\n        fallbackUrl = rawUrl.replace(/\\.gz(\\?.*)?$/i, \"\");\n      }\n      const dirBase = noQuery.replace(/[^/]+$/, \"\");\n      const configUrl = dirBase + \"index.config.js\";\n\n      // 稳定 FNV-1a 64-bit 风格双 32-bit hex 摘要，确保不同 URL 不互相覆盖\n      let h1 = 2166136261;\n      let h2 = 33554467;\n      for (let i = 0; i < rawUrl.length; i++) {\n        const ch = rawUrl.charCodeAt(i);\n        h1 = Math.imul(h1 ^ ch, 16777619) >>> 0;\n        h2 = Math.imul(h2 ^ (ch + i), 2654435761) >>> 0;\n      }\n      const hash = h1.toString(16).padStart(8, \"0\") + h2.toString(16).padStart(8, \"0\");\n      const safeHost = host.replace(/[^a-zA-Z0-9._-]+/g, \"_\");\n      const dirName = \"CatVodHub/\" + safeHost + \"_\" + hash;\n\n      const customName = String((params && params.customName) || \"\").trim();\n      const inferred = segs.length >= 2 ? host + \" · \" + segs[segs.length - 2] : host;\n      const title = customName || inferred;\n\n      return {\n        rawUrl,\n        isZip,\n        isMd5,\n        dirName,\n        indexUrl,\n        fallbackUrl,\n        configUrl,\n        title,\n      };"
+    },
+    "extractCatVodMd5": {
+      "code": "const txt = String((params && params.md5Text) || (typeof input === \"string\" ? input : \"\") || \"\");\n      const m = txt.match(/\\b[0-9a-fA-F]{32}\\b/);\n      return m ? m[0].toLowerCase() : \"\";"
+    },
+    "assertCatVodIndex": {
+      "code": "const text = String((params && params.text) || (typeof input === 'string' ? input : '') || '');\n      const trimmed = text.trim();\n      if (!trimmed) {\n        throw new Error('未读取到 index.js 脚本内容');\n      }\n      if (/^<(!doctype\\s+html|html)\\b/i.test(trimmed)) {\n        throw new Error('下载到的内容为 HTML 网页而非 CatVod index.js 脚本');\n      }\n      const ok =\n        text.indexOf('catServerFactory') !== -1 ||\n        /\\bexport\\b.*\\bfunction\\s+start\\b|exports\\.start\\s*=|module\\s*\\[\\s*['\"]exports['\"]\\s*\\]|module\\s*\\[[^\\]]+\\]\\s*=\\s*\\{[^}]{0,300}['\"]?start['\"]?\\s*:|start\\s*\\(/.test(text);\n      if (!ok) {\n        throw new Error('下载的 index.js 不包含标准 CatVod 导出结构');\n      }\n      return { ok: true, dirPath: String((params && params.dirPath) || '') };"
+    },
+    "buildCatVodEntries": {
+      "code": "const dirPath = String((params && params.dirPath) || \"\");\n      const title = String((params && params.title) || \"CatVod 猫源\");\n      const cfg = (params && params.config) || input || {};\n\n      function stableHash(seed) {\n        let h1 = 2166136261;\n        let h2 = 33554467;\n        for (let i = 0; i < seed.length; i++) {\n          const ch = seed.charCodeAt(i);\n          h1 = Math.imul(h1 ^ ch, 16777619) >>> 0;\n          h2 = Math.imul(h2 ^ (ch + i), 2654435761) >>> 0;\n        }\n        return (h1.toString(16).padStart(8, \"0\") + h2.toString(16).padStart(8, \"0\")).slice(0, 12);\n      }\n\n      const sites = cfg && cfg.video && Array.isArray(cfg.video.sites) ? cfg.video.sites : [];\n      const validSites = [];\n      for (let i = 0; i < sites.length; i++) {\n        const s = sites[i];\n        if (!s || typeof s !== \"object\") continue;\n        const api = String(s.api || \"\").trim().replace(/\\/+$/, \"\");\n        const key = String(s.key || \"\").trim();\n        const name = String(s.name || key || \"\").trim();\n        if (!api.startsWith(\"/\") || !name) continue;\n        if (s.enable === false) continue;\n        if (key === \"nodejs_baseset\" || api.indexOf(\"/baseset/\") !== -1 || api.indexOf(\"/push/\") !== -1) continue;\n        validSites.push({ key, name, api });\n      }\n\n      if (validSites.length > 0) {\n        const items = validSites.map((s) => ({\n          id: \"tvbox_cat_\" + stableHash(dirPath + \"|\" + s.api),\n          kind: \"tvbox_cat\",\n          title: title + \" · \" + s.name,\n          baseUrl: dirPath,\n          ext: s.api,\n          group: title,\n        }));\n        return {\n          items,\n          count: items.length,\n          message: \"已展开 CatVod 聚合源「\" + title + \"」共 \" + items.length + \" 个站点\",\n        };\n      }\n\n      return {\n        items: [\n          {\n            id: \"tvbox_cat_\" + stableHash(dirPath),\n            kind: \"tvbox_cat\",\n            title,\n            baseUrl: dirPath,\n            ext: \"\",\n            group: \"CatVod 猫源\",\n          },\n        ],\n        count: 1,\n        message: \"已导入 CatVod 订阅：\" + title,\n      };"
+    },
+    "buildCatVodStageCall": {
+      "code": "const entry = (params && params.entry) || {};\n      const stage = String((params && params.stage) || \"home\").trim();\n      const step = (params && params.step) || {};\n      const prefix = String(entry.ext || \"\").trim().replace(/\\/+$/, \"\");\n      const category = String(step.category || \"\").trim();\n      const keyword = String(step.keyword || \"\").trim();\n      const page = Number(step.page || 1) || 1;\n      const itemId = String(step.id || step.detailUrl || \"\").trim();\n      const flag = String(step.flag || \"\").trim();\n\n      let subPath = \"/home\";\n      let body = {};\n      if (stage === \"list\" && category) {\n        subPath = \"/category\";\n        body = { id: category, page, filter: false, filters: {} };\n      } else if (stage === \"search\") {\n        subPath = \"/search\";\n        body = { wd: keyword, page };\n      } else if (stage === \"detail\") {\n        subPath = \"/detail\";\n        body = { id: itemId };\n      } else if (stage === \"play\") {\n        subPath = \"/play\";\n        body = { flag, id: String(step.url || itemId).trim(), flags: [] };\n      }\n\n      return {\n        sourceId: String(entry.id || \"\"),\n        dirPath: String(entry.baseUrl || \"\"),\n        prefix,\n        subPath,\n        path: prefix + subPath,\n        method: \"POST\",\n        body,\n      };"
+    },
+    "buildCatVodFallbackCall": {
+      "code": "const cfg = (params && params.config) || {};\n      const callPlan = (params && params.callPlan) || {};\n      if (callPlan.prefix) return { hasFallback: false };\n      const sites = cfg && cfg.video && Array.isArray(cfg.video.sites) ? cfg.video.sites : [];\n      for (let i = 0; i < sites.length; i++) {\n        const s = sites[i];\n        if (!s || typeof s !== \"object\") continue;\n        const api = String(s.api || \"\").trim().replace(/\\/+$/, \"\");\n        const key = String(s.key || \"\").trim();\n        if (!api.startsWith(\"/\") || s.enable === false) continue;\n        if (key === \"nodejs_baseset\" || api.indexOf(\"/baseset/\") !== -1 || api.indexOf(\"/push/\") !== -1) continue;\n        return {\n          hasFallback: true,\n          sourceId: callPlan.sourceId,\n          dirPath: callPlan.dirPath,\n          path: api + String(callPlan.subPath || \"/home\"),\n          body: callPlan.body || {},\n        };\n      }\n      return { hasFallback: false };"
+    },
+    "buildCatVodFirstCategoryCall": {
+      "code": "const stage = String((params && params.stage) || \"\").trim();\n      const step = (params && params.step) || {};\n      const category = String(step.category || \"\").trim();\n      if (!(stage === \"home\" || (stage === \"list\" && !category))) {\n        return { hasCatFallback: false };\n      }\n      const retryRes = params && params.retryRes;\n      const firstRes = params && params.firstRes;\n      const effective = retryRes && typeof retryRes === \"object\" && !retryRes.__err ? retryRes : firstRes;\n      if (!effective || typeof effective !== \"object\" || effective.__err) {\n        return { hasCatFallback: false };\n      }\n      const list = Array.isArray(effective.list) ? effective.list : [];\n      const cls = Array.isArray(effective.class) ? effective.class : [];\n      if (list.length > 0 || cls.length === 0) {\n        return { hasCatFallback: false };\n      }\n      const firstTid = String((cls[0] && cls[0].type_id) || \"\").trim();\n      if (!firstTid) return { hasCatFallback: false };\n      const fallbackPlan = params && params.fallbackPlan;\n      const callPlan = (params && params.callPlan) || {};\n      const basePath =\n        fallbackPlan && fallbackPlan.hasFallback && fallbackPlan.path\n          ? String(fallbackPlan.path).replace(/\\/home$/, \"\")\n          : String(callPlan.prefix || \"\").replace(/\\/+$/, \"\");\n      return {\n        hasCatFallback: true,\n        sourceId: callPlan.sourceId,\n        dirPath: callPlan.dirPath,\n        path: basePath + \"/category\",\n        body: { id: firstTid, page: 1, filter: false, filters: {} },\n      };"
+    },
+    "normalizeCatVodStageOutput": {
+      "code": "const stage = String((params && params.stage) || \"home\").trim();\n      const entry = (params && params.entry) || {};\n      const catRes = params && params.catRes;\n      const retryRes = params && params.retryRes;\n      const firstRes = params && params.firstRes;\n      let data = retryRes && typeof retryRes === \"object\" && !retryRes.__err ? retryRes : firstRes;\n      if (catRes && typeof catRes === \"object\" && !catRes.__err && Array.isArray(catRes.list) && catRes.list.length > 0) {\n        data = catRes;\n      }\n      if (!data || typeof data !== \"object\") return stage === \"categories\" ? [] : (stage === \"detail\" ? { playlists: [] } : []);\n      if (data.__err) return data;\n\n      if (stage === \"categories\") {\n        const cls = Array.isArray(data.class) ? data.class : [];\n        return cls.map((c) => ({\n          label: String((c && c.type_name) || \"\"),\n          value: String((c && c.type_id) || \"\"),\n        }));\n      }\n\n      if (stage === \"home\" || stage === \"list\" || stage === \"search\") {\n        const list = Array.isArray(data.list) ? data.list : [];\n        const srcId = String(entry.id || \"\");\n        const srcType = String(entry.kind || \"tvbox_cat\");\n        return list.map((it) => ({\n          id: String((it && (it.vod_id || it.id)) || \"\"),\n          title: String((it && (it.vod_name || it.title)) || \"\"),\n          cover: String((it && (it.vod_pic || it.cover)) || \"\"),\n          banner: String((it && (it.vod_pic || it.cover)) || \"\"),\n          badge: String((it && (it.vod_remarks || it.badge)) || \"\"),\n          subtitle: String((it && it.vod_actor) || \"\"),\n          url: String((it && (it.vod_id || it.id)) || \"\"),\n          sourceId: srcId,\n          sourceType: srcType,\n        }));\n      }\n\n      if (stage === \"detail\") {\n        const list = Array.isArray(data.list) ? data.list : [];\n        const d = list[0] || {};\n        const fromStr = String(d.vod_play_from || \"\").trim();\n        const urlStr = String(d.vod_play_url || \"\").trim();\n        const playlists = [];\n        if (fromStr || urlStr) {\n          const froms = fromStr ? fromStr.split(\"$$$\") : [\"\"];\n          const urls = urlStr ? urlStr.split(\"$$$\") : [];\n          for (let i = 0; i < Math.max(froms.length, urls.length); i++) {\n            const lineName = String(froms[i] || \"\").trim() || \"线路\" + (i + 1);\n            const segs = String(urls[i] || \"\").split(\"#\").filter(Boolean);\n            const episodes = segs.map((seg, idx) => {\n              const sep = seg.indexOf(\"$\");\n              if (sep === -1) {\n                const epTitle = \"第 \" + (idx + 1) + \" 集\";\n                return { name: epTitle, title: epTitle, url: seg, flag: lineName };\n              }\n              const epTitle = seg.slice(0, sep).trim() || \"第 \" + (idx + 1) + \" 集\";\n              const epUrl = seg.slice(sep + 1).trim();\n              return { name: epTitle, title: epTitle, url: epUrl, flag: lineName };\n            });\n            if (episodes.length > 0) {\n              playlists.push({ sourceName: lineName, name: lineName, episodes });\n            }\n          }\n        }\n        return {\n          id: String(d.vod_id || \"\"),\n          title: String(d.vod_name || \"\"),\n          cover: String(d.vod_pic || \"\"),\n          description: String(d.vod_content || \"\"),\n          playlists,\n        };\n      }\n\n      if (stage === \"play\") {\n        const rawHdr = data.header || data.headers;\n        const hdrObj = rawHdr && typeof rawHdr === \"object\" && !Array.isArray(rawHdr) ? rawHdr : null;\n        const hdrSuffix = hdrObj && Object.keys(hdrObj).length > 0 ? \";\" + JSON.stringify(hdrObj) : \"\";\n        function formatPlayUrl(u) {\n          let clean = String(u || \"\").trim().replace(/^push:\\/\\//i, \"\");\n          if (!clean) return \"\";\n          if (hdrSuffix && /^https?:\\/\\//i.test(clean) && clean.indexOf(\";{\") === -1 && clean.indexOf(\"@Referer=\") === -1) {\n            return clean + hdrSuffix;\n          }\n          return clean;\n        }\n\n        const rawUrl = data.url;\n        const urls = [];\n        if (Array.isArray(rawUrl)) {\n          for (let i = 0; i < rawUrl.length; i++) {\n            const cur = String(rawUrl[i] || \"\").trim();\n            const nxt = i + 1 < rawUrl.length ? String(rawUrl[i + 1] || \"\").trim() : \"\";\n            if (!/^https?:\\/\\//i.test(cur) && !/^push:\\/\\//i.test(cur) && (/^https?:\\/\\//i.test(nxt) || /^push:\\/\\//i.test(nxt))) {\n              urls.push({ name: cur || \"线路\" + (urls.length + 1), url: formatPlayUrl(nxt) });\n              i++;\n            } else if (/^https?:\\/\\//i.test(cur) || /^push:\\/\\//i.test(cur)) {\n              urls.push({ name: \"线路\" + (urls.length + 1), url: formatPlayUrl(cur) });\n            }\n          }\n        } else if (typeof rawUrl === \"string\" && rawUrl.trim()) {\n          urls.push({ name: \"默认线路\", url: formatPlayUrl(rawUrl) });\n        }\n\n        const primaryUrl = urls.length > 0 ? urls[0].url : formatPlayUrl(rawUrl);\n        return {\n          url: primaryUrl,\n          ...(urls.length > 1 ? { urls } : {}),\n          parse: data.parse || 0,\n          ...(hdrObj ? { header: hdrObj, headers: hdrObj } : {}),\n        };\n      }\n      return data;"
+    }
+  },
+  "pipelines": {
+    "probeNodeEnv": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "envDetector",
+          "action": "probeNode"
+        }
+      ]
+    },
+    "importSubscription": {
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "parseCatVodUrlPlan",
+          "params": {
+            "url": "${params.url}",
+            "customName": "${params.customName}"
+          },
+          "saveAs": "plan"
+        },
+        {
+          "op": "hostQuery",
+          "target": "sandboxFile",
+          "action": "fetchText",
+          "when": {
+            "value": "${vars.plan.isMd5}",
+            "eq": true
+          },
+          "url": "${vars.plan.rawUrl}",
+          "saveAs": "md5Text"
+        },
+        {
+          "op": "callFunction",
+          "fn": "extractCatVodMd5",
+          "params": {
+            "md5Text": "${vars.md5Text}"
+          },
+          "saveAs": "expectedMd5"
+        },
+        {
+          "op": "hostQuery",
+          "target": "sandboxFile",
+          "when": {
+            "value": "${vars.plan.isZip}",
+            "eq": false
+          },
+          "dirName": "${vars.plan.dirName}",
+          "fileName": "index.js",
+          "url": "${vars.plan.indexUrl}",
+          "fallbackUrl": "${vars.plan.fallbackUrl}",
+          "gunzip": true,
+          "expectedMd5": "${vars.expectedMd5}",
+          "saveAs": "savedIndex"
+        },
+        {
+          "op": "hostQuery",
+          "target": "sandboxFile",
+          "when": {
+            "value": "${vars.plan.isZip}",
+            "eq": false
+          },
+          "dirName": "${vars.plan.dirName}",
+          "fileName": "index.config.js",
+          "url": "${vars.plan.configUrl}",
+          "optional": true
+        },
+        {
+          "op": "hostQuery",
+          "target": "sandboxFile",
+          "action": "unzipUrl",
+          "when": {
+            "value": "${vars.plan.isZip}",
+            "eq": true
+          },
+          "dirName": "${vars.plan.dirName}",
+          "url": "${vars.plan.rawUrl}",
+          "saveAs": "savedIndex"
+        },
+        {
+          "op": "hostQuery",
+          "target": "sandboxFile",
+          "action": "readText",
+          "dirPath": "${vars.savedIndex.dirPath}",
+          "fileName": "index.js",
+          "maxChars": 65536,
+          "saveAs": "indexText"
+        },
+        {
+          "op": "callFunction",
+          "fn": "assertCatVodIndex",
+          "params": {
+            "text": "${vars.indexText}",
+            "dirPath": "${vars.savedIndex.dirPath}"
+          }
+        },
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${vars.savedIndex.dirPath}",
+          "dirPath": "${vars.savedIndex.dirPath}",
+          "path": "/config",
+          "method": "GET",
+          "saveAs": "configRes"
+        },
+        {
+          "op": "callFunction",
+          "fn": "buildCatVodEntries",
+          "params": {
+            "config": "${vars.configRes}",
+            "dirPath": "${vars.savedIndex.dirPath}",
+            "title": "${vars.plan.title}"
+          },
+          "saveAs": "built"
+        },
+        {
+          "op": "hostQuery",
+          "target": "resourceStore",
+          "action": "upsertBatch",
+          "items": "${vars.built.items}"
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "customName": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "outputContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "supported": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "loggedIn": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "resolveCatalogStage": {
+      "steps": [
+        {
+          "op": "callFunction",
+          "fn": "buildCatVodStageCall",
+          "params": {
+            "entry": "${params.entry}",
+            "stage": "${params.stage}",
+            "step": "${params.step}"
+          },
+          "saveAs": "callPlan"
+        },
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${vars.callPlan.sourceId}",
+          "dirPath": "${vars.callPlan.dirPath}",
+          "path": "${vars.callPlan.path}",
+          "method": "POST",
+          "body": "${vars.callPlan.body}",
+          "saveAs": "firstRes"
+        },
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "when": {
+            "value": "${vars.firstRes.statusCode}",
+            "eq": 404
+          },
+          "action": "call",
+          "sourceId": "${vars.callPlan.sourceId}",
+          "dirPath": "${vars.callPlan.dirPath}",
+          "path": "/config",
+          "method": "GET",
+          "saveAs": "fallbackCfg"
+        },
+        {
+          "op": "callFunction",
+          "fn": "buildCatVodFallbackCall",
+          "when": {
+            "value": "${vars.firstRes.statusCode}",
+            "eq": 404
+          },
+          "params": {
+            "config": "${vars.fallbackCfg}",
+            "callPlan": "${vars.callPlan}"
+          },
+          "saveAs": "fallbackPlan"
+        },
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "when": {
+            "value": "${vars.fallbackPlan.hasFallback}",
+            "eq": true
+          },
+          "action": "call",
+          "sourceId": "${vars.fallbackPlan.sourceId}",
+          "dirPath": "${vars.fallbackPlan.dirPath}",
+          "path": "${vars.fallbackPlan.path}",
+          "method": "POST",
+          "body": "${vars.fallbackPlan.body}",
+          "saveAs": "retryRes"
+        },
+        {
+          "op": "callFunction",
+          "fn": "buildCatVodFirstCategoryCall",
+          "params": {
+            "stage": "${params.stage}",
+            "step": "${params.step}",
+            "callPlan": "${vars.callPlan}",
+            "fallbackPlan": "${vars.fallbackPlan}",
+            "firstRes": "${vars.firstRes}",
+            "retryRes": "${vars.retryRes}"
+          },
+          "saveAs": "catPlan"
+        },
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "when": {
+            "value": "${vars.catPlan.hasCatFallback}",
+            "eq": true
+          },
+          "action": "call",
+          "sourceId": "${vars.catPlan.sourceId}",
+          "dirPath": "${vars.catPlan.dirPath}",
+          "path": "${vars.catPlan.path}",
+          "method": "POST",
+          "body": "${vars.catPlan.body}",
+          "saveAs": "catRes"
+        },
+        {
+          "op": "callFunction",
+          "fn": "normalizeCatVodStageOutput",
+          "params": {
+            "stage": "${params.stage}",
+            "entry": "${params.entry}",
+            "firstRes": "${vars.firstRes}",
+            "retryRes": "${vars.retryRes}",
+            "catRes": "${vars.catRes}",
+            "fallbackPlan": "${vars.fallbackPlan}"
+          }
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "type": "object"
+          },
+          "stage": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "step": {
+            "type": "object"
+          }
+        }
+      },
+      "outputContract": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "ready": {
+                  "type": "boolean"
+                },
+                "supported": {
+                  "type": "boolean"
+                },
+                "ok": {
+                  "type": "boolean"
+                },
+                "configured": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "loggedIn": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "token": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "playlists": {
+                "type": "array"
+              }
+            }
+          },
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "listSources": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "toolkit",
+          "toolkit": "catvod",
+          "action": "listSources"
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "title": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "ready": {
+              "type": "boolean"
+            },
+            "supported": {
+              "type": "boolean"
+            },
+            "ok": {
+              "type": "boolean"
+            },
+            "configured": {
+              "type": "boolean"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "loggedIn": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "token": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "probeSource": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "probe",
+          "sourceId": "${params.sourceId}",
+          "dirPath": "${params.dirPath}"
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "dirPath": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "outputContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "supported": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "loggedIn": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "fetchCategories": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${state.activeSourceId}",
+          "dirPath": "${state.dirPath}",
+          "path": "/home",
+          "method": "POST",
+          "body": {}
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.class[*]",
+          "fields": {
+            "label": "type_name",
+            "value": "type_id"
+          }
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": "CategoryItem[]"
+    },
+    "fetchHome": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${state.activeSourceId}",
+          "dirPath": "${state.dirPath}",
+          "path": "/home",
+          "method": "POST",
+          "body": {}
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list[*]",
+          "fields": {
+            "id": "vod_id||id",
+            "title": "vod_name||title",
+            "cover": "vod_pic||cover",
+            "banner": "vod_pic||cover",
+            "badge": "vod_remarks||badge",
+            "subtitle": "vod_actor",
+            "url": "vod_id||id"
+          }
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": "MediaItem[]"
+    },
+    "fetchCategory": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${params.sourceId}",
+          "dirPath": "${params.dirPath}",
+          "path": "/category",
+          "method": "POST",
+          "body": {
+            "id": "${params.category}",
+            "page": "${params.page}",
+            "filter": false,
+            "filters": {}
+          }
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list[*]",
+          "fields": {
+            "id": "vod_id||id",
+            "title": "vod_name||title",
+            "cover": "vod_pic||cover",
+            "banner": "vod_pic||cover",
+            "badge": "vod_remarks||badge",
+            "subtitle": "vod_actor",
+            "url": "vod_id||id"
+          }
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "dirPath": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "category": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "page": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "outputContract": "MediaItem[]"
+    },
+    "search": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${params.sourceId}",
+          "dirPath": "${params.dirPath}",
+          "path": "/search",
+          "method": "POST",
+          "body": {
+            "wd": "${params.keyword}",
+            "page": "${params.page}"
+          }
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list[*]",
+          "fields": {
+            "id": "vod_id||id",
+            "title": "vod_name||title",
+            "cover": "vod_pic||cover",
+            "banner": "vod_pic||cover",
+            "badge": "vod_remarks||badge",
+            "subtitle": "vod_actor",
+            "url": "vod_id||id"
+          }
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "dirPath": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "keyword": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "page": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "outputContract": "MediaItem[]"
+    },
+    "fetchDetail": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${route.sourceId}",
+          "dirPath": "${route.dirPath}",
+          "path": "/detail",
+          "method": "POST",
+          "body": {
+            "id": "${route.id}"
+          }
+        },
+        {
+          "op": "jsonExtract",
+          "root": "$.list",
+          "single": true,
+          "fields": {
+            "id": "vod_id",
+            "title": "vod_name",
+            "cover": "vod_pic",
+            "description": "vod_content",
+            "playFrom": "vod_play_from",
+            "playUrl": "vod_play_url"
+          }
+        },
+        {
+          "op": "parsePlaylists",
+          "fromField": "playFrom",
+          "urlField": "playUrl",
+          "groupDelimiter": "$$$",
+          "episodeDelimiter": "#",
+          "kvDelimiter": "$"
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "playlists": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "resolvePlay": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "nodeWorker",
+          "action": "call",
+          "sourceId": "${route.sourceId}",
+          "dirPath": "${route.dirPath}",
+          "path": "/play",
+          "method": "POST",
+          "body": {
+            "flag": "${item.flag}",
+            "id": "${item.url}",
+            "flags": []
+          }
+        },
+        {
+          "op": "callRole",
+          "role": "stream-resolver",
+          "pipeline": "resolveSharePlay",
+          "params": {
+            "url": "${response.data.url}"
+          },
+          "fallback": "${response.data}"
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    "checkJarRuntime": {
+      "steps": [
+        {
+          "op": "hostQuery",
+          "target": "androidJarBridge",
+          "action": "checkSupport"
+        }
+      ],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "supported": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "loggedIn": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "猫源运行服务",
+      "targets": [
+        "desktop",
+        "mobile"
+      ],
+      "state": {
+        "activeView": "home",
+        "lastImport": {},
+        "errorBanner": {},
+        "nodeEnv": {
+          "statusLabel": "检测中...",
+          "capabilitySummary": "正在检测 Node.js (CatVod) 运行环境..."
+        }
+      },
+      "onLoad": [
+        {
+          "type": "fetchPipeline",
+          "pipeline": "probeNodeEnv",
+          "assignTo": "state.nodeEnv"
+        }
+      ],
+      "root": {
+        "id": "cat_shell",
+        "type": "SidebarShell",
+        "props": {
+          "brandTitle": "CatVod 猫源",
+          "activeValue": "${state.activeView}",
+          "sections": [
+            {
+              "items": [
+                {
+                  "label": "CatVod 猫源",
+                  "value": "home",
+                  "icon": "source"
+                }
+              ]
+            }
+          ],
+          "footerItems": []
+        },
+        "children": [
+          {
+            "id": "cat_views",
+            "type": "ViewSwitch",
+            "bind": "${state.activeView}",
+            "children": [
+              {
+                "id": "cat_view_home",
+                "type": "Column",
+                "props": {
+                  "viewKey": "home",
+                  "centered": true,
+                  "maxWidth": 680,
+                  "gap": 14
+                },
+                "children": [
+                  {
+                    "id": "cat_lbl_catvod",
+                    "type": "Text",
+                    "props": {
+                      "text": "CatVod 运行时",
+                      "size": "xs",
+                      "tone": "muted",
+                      "weight": "semibold"
+                    }
+                  },
+                  {
+                    "id": "cat_grp_catvod",
+                    "type": "ListGroup",
+                    "children": [
+                      {
+                        "id": "cat_row_import",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "zip",
+                          "iconColor": "amber",
+                          "title": "导入猫源包",
+                          "trailing": "index.js / ZIP"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitImportCatVod"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "cat_row_import_url",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "link",
+                          "iconColor": "cyan",
+                          "title": "从订阅链接导入",
+                          "trailing": "md5 / gz / js"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openModal",
+                            "mode": "form",
+                            "title": "从订阅链接导入 CatVod 猫源",
+                            "message": "支持标准 index.js.md5、index.js.gz、index.js 或 .zip 远程链接；脚本将下载并隔离保存于本机沙箱运行。",
+                            "submitLabel": "下载并导入",
+                            "fields": [
+                              {
+                                "field": "url",
+                                "label": "猫源订阅链接",
+                                "placeholder": "https://.../index.js.md5"
+                              },
+                              {
+                                "field": "customName",
+                                "label": "自定义名称（可选）",
+                                "placeholder": "留空将自动从域名与路径生成"
+                              }
+                            ],
+                            "onSubmit": [
+                              {
+                                "type": "setState",
+                                "patch": {
+                                  "errorBanner": {},
+                                  "lastImport": {}
+                                }
+                              },
+                              {
+                                "type": "submitForm",
+                                "pipeline": "importSubscription",
+                                "assignTo": "state.lastImport",
+                                "errorTo": "state.errorBanner"
+                              },
+                              {
+                                "type": "toast",
+                                "when": {
+                                  "value": "${state.lastImport.imported}",
+                                  "notEmpty": true
+                                },
+                                "message": "已导入 ${state.lastImport.imported} 个猫源站点"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "cat_row_env",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "tune",
+                          "iconColor": "emerald",
+                          "title": "运行环境检测 (Node.js)",
+                          "subtitle": "${state.nodeEnv.capabilitySummary}",
+                          "trailing": "${state.nodeEnv.statusLabel}"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitEnvDetector"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "cat_row_manage",
+                        "type": "ListRow",
+                        "props": {
+                          "icon": "layers",
+                          "iconColor": "purple",
+                          "title": "已导入猫源资源包",
+                          "trailing": "管理资源包"
+                        },
+                        "onClick": [
+                          {
+                            "type": "openHost",
+                            "target": "toolkitManageSources",
+                            "packKind": "catvod"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "cat_import_ok_banner",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "visibleWhen": {
+                      "value": "${state.lastImport.imported}",
+                      "notEmpty": true
+                    },
+                    "props": {
+                      "title": "订阅导入成功",
+                      "subtitle": "已入库 ${state.lastImport.imported} 个猫源站点"
+                    }
+                  },
+                  {
+                    "id": "cat_import_err_banner",
+                    "type": "Section",
+                    "variant": "minimal-clean",
+                    "visibleWhen": {
+                      "value": "${state.errorBanner.message}",
+                      "notEmpty": true
+                    },
+                    "props": {
+                      "title": "导入异常",
+                      "subtitle": "${state.errorBanner.message}"
+                    }
+                  },
+                  {
+                    "id": "cat_lbl_footer",
+                    "type": "Text",
+                    "props": {
+                      "text": "支持桌面端 Node.js 与 Android 端 nodejs-mobile 沙箱运行，兼容标准猫源目录、ZIP 包与远程订阅。规则文件只保存在本机；若缺失运行时请点击上方「运行环境检测」一键补齐。",
+                      "size": "xs",
+                      "tone": "muted"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
