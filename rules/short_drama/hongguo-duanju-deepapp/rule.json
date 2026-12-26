@@ -1580,7 +1580,7 @@
                 "type": "Grid",
                 "props": {
                   "columns": {
-                    "mobile": 2,
+                    "mobile": 3,
                     "tablet": 4,
                     "desktop": 5
                   },
@@ -1650,7 +1650,7 @@
                 "type": "Grid",
                 "props": {
                   "columns": {
-                    "mobile": 2,
+                    "mobile": 3,
                     "tablet": 4,
                     "desktop": 5
                   },

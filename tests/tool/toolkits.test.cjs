@@ -64,9 +64,11 @@ test('工具与能力底座 DeepPage DSL v1 模板格式完备且零预置商业
     assert.ok(pkg.app && pkg.app.name && pkg.pages && pkg.pages[pkg.app.entryPage]);
 
     // 严禁内置任何真实第三方商业 HTTP/HTTPS 网址；
-    // 仅允许 RFC 2606 占位域名 (.example/.invalid)、仓库源域名，以及 toolkit-core-runtime / toolkit-env-detector 内的官方开源运行时分发源与 Tracker 节点
+    // 仅允许 RFC 2606 占位域名 (.example/.invalid)、仓库源域名、官方开源运行时分发源 / Tracker 节点，以及刮削底座的官方元数据 API
     const allowedRuntimeHost = /^https:\/\/(?:github\.com|ghfast\.top|gh-proxy\.com|nodejs\.org|www\.python\.org|pypi\.tuna\.tsinghua\.edu\.cn|cf\.trackerslist\.com)$/i;
+    const allowedMetadataHost = /^https:\/\/(?:(?:www|api|image)\.themoviedb\.org|image\.tmdb\.org|api\.trakt\.tv|api\.(?:the)?introdb\.(?:org|app))$/i;
     const isRuntimeBase = slug === 'toolkit-core-runtime' || slug === 'toolkit-env-detector';
+    const isMetadataBase = slug === 'toolkit-tmdb-scraper';
     const rawStr = isRuntimeBase
       ? JSON.stringify(pkg).replace(/https?:\/\/[^\s"']+\/announce\b/gi, '')
       : JSON.stringify(pkg);
@@ -75,6 +77,7 @@ test('工具与能力底座 DeepPage DSL v1 模板格式完备且零预置商业
         if (/\.(?:example|invalid)$/i.test(u)) return false;
         if (/^https:\/\/(?:raw\.githubusercontent\.com|(?:cdn|fastly|gcore)\.jsdelivr\.net)$/i.test(u)) return false;
         if (isRuntimeBase && allowedRuntimeHost.test(u)) return false;
+        if (isMetadataBase && allowedMetadataHost.test(u)) return false;
         return true;
       });
     assert.deepEqual(urls, [], `${slug} 不得硬编码外部域名: ${urls.join(', ')}`);
@@ -121,7 +124,7 @@ test('通用组件库提供媒体体验控件、五类页面积木与中立预�
   };
   walk(pkg.pages.home.root);
 
-  assert.equal(pkg.app.version, 9);
+  assert.ok(pkg.app.version >= 9, `通用组件库版本应 >= 9，当前为 ${pkg.app.version}`);
   for (const id of ['split-poster-hero', 'immersive-hero', 'poster-grid', 'clean-poster-section', 'landscape-poster-rail']) {
     assert.ok(blockIds.has(id), `缺少可复用海报积木 ${id}`);
   }

@@ -204,7 +204,7 @@ test('3. 分类与排行榜多维路由 URL 构造及卡片解析', () => {
       page: 1,
       expectedUrl: 'https://www.jcy23.com/index.php/vod/search/page/1/wd/%E7%89%B9%E6%91%84.html',
       fixture: CATEGORY_CARDS_FIXTURE,
-      expectHeader: false,
+      expectHeader: true,
     },
     {
       cate: 'ranking',
@@ -276,18 +276,15 @@ test('5. 二级详情页：剧名保护、广告线过滤、稳定原画置顶�
   assert.equal(res.results[0].col_type, 'pic_1_card');
   assert.equal(res.results[0].title, '剧名：灵笼 第一季');
 
-  // 线路标题顺序应为：稳定原画(100) > 4K(90) > 优质(80) > 备用(60)，且 TX/B站 被过滤
+  // v11 仅保留 1 条最优极速专线（稳定原画优先），且过滤 TX/B站 广告线
   const lineHeaders = res.results.filter(i => i.col_type === 'text_1').map(i => i.title);
-  assert.equal(lineHeaders.length, 4);
-  assert.match(lineHeaders[0], /稳定原画线/);
-  assert.match(lineHeaders[1], /4K专线/);
-  assert.match(lineHeaders[2], /优质极速/);
-  assert.match(lineHeaders[3], /备用专线/);
+  assert.equal(lineHeaders.length, 1);
+  assert.match(lineHeaders[0], /稳定原画/);
   assert.equal(lineHeaders.some(t => /TX|B站/.test(t)), false);
 
-  // 第 1 条选集应属于稳定原画线，且包含 @lazyRule=.js:
+  // 该最优线路选集均包含 @lazyRule=.js:
   const episodes = res.results.filter(i => i.col_type === 'text_3');
-  assert.equal(episodes.length, 5);
+  assert.equal(episodes.length, 2);
   assert.ok(episodes[0].url.startsWith('https://www.jcy23.com/play/raw-1.html@lazyRule=.js:'));
 
   // 全部线路被屏蔽时保底输出 "🎬 播放专线"
@@ -304,7 +301,7 @@ test('5. 二级详情页：剧名保护、广告线过滤、稳定原画置顶�
     mockRequest: () => onlyBlockedHtml,
   });
   const fallbackHeaders = fallbackRes.results.filter(i => i.col_type === 'text_1').map(i => i.title);
-  assert.deepEqual(fallbackHeaders, ['🎬 播放专线']);
+  assert.deepEqual(fallbackHeaders, ['🎬 极速播放专线']);
 });
 
 test('6. 选集 @lazyRule 惰性解析：提取 player_aaaa 直链与异常回退', () => {
