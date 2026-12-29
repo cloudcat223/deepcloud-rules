@@ -97,6 +97,8 @@ function buildIndex() {
       const category = String(metaData.category || cat.name).trim();
       const capabilityBase = metaData.capabilityBase === true || category === 'capability';
       const rawReplaces = metaData.replaces ?? (isDeepApp ? ruleData.replaces : undefined);
+      const rawCompat = metaData.compatibility && typeof metaData.compatibility === 'object' ? { ...(ruleData.compatibility && typeof ruleData.compatibility === 'object' ? ruleData.compatibility : {}), ...metaData.compatibility } : (ruleData.compatibility && typeof ruleData.compatibility === 'object' ? ruleData.compatibility : undefined);
+      const compatibility = rawCompat && Object.keys(rawCompat).length ? rawCompat : undefined;
       const replacesList = Array.isArray(rawReplaces)
         ? rawReplaces.map((v) => String(v || '').trim()).filter(Boolean)
         : (rawReplaces && typeof rawReplaces === 'object' ? Object.keys(rawReplaces).map((k) => k.trim()).filter(Boolean) : []);
@@ -113,6 +115,7 @@ function buildIndex() {
         recommendTier: metaData.recommendTier || 'standard',
         sortOrder: Number.isFinite(Number(metaData.sortOrder)) ? Number(metaData.sortOrder) : 500,
         capabilityBase: capabilityBase ? true : undefined,
+        compatibility,
         replaces: replacesList.length ? replacesList : undefined,
         removeReplaced: (replacesList.length && removeReplaced) ? true : undefined,
         roles: isDeepApp && Array.isArray(ruleData.roles) && ruleData.roles.length ? ruleData.roles : undefined,

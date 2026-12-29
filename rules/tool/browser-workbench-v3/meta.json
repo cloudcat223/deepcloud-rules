@@ -20,5 +20,9 @@
   ],
   "updatedAt": "2026-12-26",
   "recommendTier": "core",
-  "sortOrder": 130
+  "sortOrder": 130,
+  "compatibility": {
+    "electron": "unsupported",
+    "reason": "Electron 端已内置原生浏览器，无需单独装载墨海浏览器"
+  }
 }

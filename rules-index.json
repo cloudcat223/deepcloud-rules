@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 37,
-  "updatedAt": "2026-12-28T07:50:16.857Z",
+  "updatedAt": "2026-12-29T07:15:36.544Z",
   "rules": [
     {
       "id": "tool:biecuile-shell-template",
@@ -623,12 +623,23 @@
       "recommendTier": "core",
       "sortOrder": 130,
       "capabilityBase": true,
+      "compatibility": {
+        "electron": "unsupported",
+        "reason": "Electron 端已内置原生浏览器，无需单独装载墨海浏览器"
+      },
       "roles": [
         "browser-provider"
       ],
-      "contentHash": "cbd7bcf898bb",
+      "contentHash": "4ae51fd97862",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/browser-workbench-v3/rule.json",
       "versions": [
+        {
+          "version": "3",
+          "contentHash": "4ae51fd97862",
+          "updatedAt": "2026-12-26",
+          "notes": "基于 DeepPage DSL v3 WebEmbed 的跨端响应式浏览器能力底座，支持多标签 LRU 保活、书签、历史、无痕与流媒体嗅探播放。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/browser-workbench-v3/v3-4ae51f.json"
+        },
         {
           "version": "3",
           "contentHash": "cbd7bcf898bb",

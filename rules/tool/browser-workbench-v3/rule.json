@@ -145,5 +145,9 @@
         ]
       }
     }
+  },
+  "compatibility": {
+    "electron": "unsupported",
+    "reason": "Electron 端已内置原生浏览器，无需单独装载墨海浏览器"
   }
 }
