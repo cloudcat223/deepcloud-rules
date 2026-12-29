@@ -96,6 +96,11 @@ function buildIndex() {
       const contentHash = computeHash(rawRuleText);
       const category = String(metaData.category || cat.name).trim();
       const capabilityBase = metaData.capabilityBase === true || category === 'capability';
+      const rawHidden = typeof metaData.hiddenInLauncher === 'boolean'
+        ? metaData.hiddenInLauncher
+        : (isDeepApp && typeof ruleData.app?.hiddenInLauncher === 'boolean'
+          ? ruleData.app.hiddenInLauncher
+          : (typeof ruleData.hiddenInLauncher === 'boolean' ? ruleData.hiddenInLauncher : undefined));
       const rawReplaces = metaData.replaces ?? (isDeepApp ? ruleData.replaces : undefined);
       const rawCompat = metaData.compatibility && typeof metaData.compatibility === 'object' ? { ...(ruleData.compatibility && typeof ruleData.compatibility === 'object' ? ruleData.compatibility : {}), ...metaData.compatibility } : (ruleData.compatibility && typeof ruleData.compatibility === 'object' ? ruleData.compatibility : undefined);
       const compatibility = rawCompat && Object.keys(rawCompat).length ? rawCompat : undefined;
@@ -115,6 +120,7 @@ function buildIndex() {
         recommendTier: metaData.recommendTier || 'standard',
         sortOrder: Number.isFinite(Number(metaData.sortOrder)) ? Number(metaData.sortOrder) : 500,
         capabilityBase: capabilityBase ? true : undefined,
+        hiddenInLauncher: rawHidden,
         compatibility,
         replaces: replacesList.length ? replacesList : undefined,
         removeReplaced: (replacesList.length && removeReplaced) ? true : undefined,

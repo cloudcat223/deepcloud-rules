@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "total": 37,
-  "updatedAt": "2026-12-29T07:16:00.459Z",
+  "updatedAt": "2026-12-29T09:16:22.874Z",
   "rules": [
     {
       "id": "tool:biecuile-shell-template",
@@ -106,6 +106,7 @@
       "recommendTier": "core",
       "sortOrder": 20,
       "capabilityBase": true,
+      "hiddenInLauncher": true,
       "replaces": [
         "toolkit-netdisk-accounts",
         "toolkit-netdisk-resolver",
@@ -494,6 +495,7 @@
       "recommendTier": "core",
       "sortOrder": 120,
       "capabilityBase": true,
+      "hiddenInLauncher": true,
       "roles": [
         "system-utility"
       ],
@@ -623,6 +625,7 @@
       "recommendTier": "core",
       "sortOrder": 130,
       "capabilityBase": true,
+      "hiddenInLauncher": false,
       "compatibility": {
         "electron": "unsupported",
         "reason": "Electron 端已内置原生浏览器，无需单独装载墨海浏览器"
@@ -630,9 +633,16 @@
       "roles": [
         "browser-provider"
       ],
-      "contentHash": "4ae51fd97862",
+      "contentHash": "e226c197bebb",
       "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/rules/tool/browser-workbench-v3/rule.json",
       "versions": [
+        {
+          "version": "3",
+          "contentHash": "e226c197bebb",
+          "updatedAt": "2026-12-26",
+          "notes": "基于 DeepPage DSL v3 WebEmbed 的跨端响应式浏览器能力底座，支持多标签 LRU 保活、书签、历史、无痕与流媒体嗅探播放。",
+          "ruleUrl": "https://fastly.jsdelivr.net/gh/cloudcat223/deepcloud-rules@main/history/tool/browser-workbench-v3/v3-e226c1.json"
+        },
         {
           "version": "3",
           "contentHash": "4ae51fd97862",

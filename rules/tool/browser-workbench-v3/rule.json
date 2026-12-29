@@ -11,6 +11,7 @@
     "version": 3,
     "entryPage": "home",
     "capabilityBase": true,
+    "hiddenInLauncher": false,
     "description": "基于 DeepPage DSL v3 WebEmbed(chrome: quark) 的跨端响应式浏览器，支持多标签 LRU 保活、书签、历史、无痕与流媒体嗅探播放",
     "onboardingGuide": {
       "version": 1,
