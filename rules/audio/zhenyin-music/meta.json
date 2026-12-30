@@ -1,10 +1,10 @@
 {
   "title": "枕音",
   "author": "deepcloud",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "category": "audio",
   "description": "原生 DeepApp 音乐播放器与无损歌曲聚合检索工具",
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-31",
   "contributor": "deepcloud",
   "recommendTier": "recommended",
   "sortOrder": 260

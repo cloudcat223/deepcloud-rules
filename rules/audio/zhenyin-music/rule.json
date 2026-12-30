@@ -5,7 +5,7 @@
   "app": {
     "id": "zhenyin-music",
     "name": "枕音",
-    "version": 3,
+    "version": 4,
     "entryPage": "home",
     "description": "面向桌面与移动端的旗舰纯白盒音乐聚合微应用，支持精选首页、歌单广场、权威榜单、跨源搜歌、我的喜欢与最近播放。"
   },
@@ -167,7 +167,9 @@
             "subtitle": "artists[0].name || ar[0].name | trim",
             "artist": "artists[0].name || ar[0].name | trim",
             "cover": "album.picUrl || al.picUrl",
-            "badge": "album.name || al.name"
+            "badge": "album.name || al.name",
+            "album": "album.name || al.name",
+            "sourceTag": "_ | default('wy')"
           }
         }
       ]
@@ -222,7 +224,9 @@
             "subtitle": "artists[0].name || ar[0].name | trim",
             "artist": "artists[0].name || ar[0].name | trim",
             "cover": "album.picUrl || al.picUrl",
-            "badge": "album.name || al.name"
+            "badge": "album.name || al.name",
+            "album": "album.name || al.name",
+            "sourceTag": "_ | default('wy')"
           }
         }
       ]
@@ -255,7 +259,9 @@
                   "subtitle": "ARTIST | trim",
                   "artist": "ARTIST | trim",
                   "cover": "hts_MVPIC || web_albumpic_short | resolveUrl('https://img4.kuwo.cn/star/albumcover/')",
-                  "badge": "ALBUM"
+                  "badge": "ALBUM",
+                  "album": "ALBUM",
+                  "sourceTag": "_ | default('kw')"
                 }
               }
             },
@@ -275,7 +281,9 @@
                   "subtitle": "ar[0].name || artists[0].name | trim",
                   "artist": "ar[0].name || artists[0].name | trim",
                   "cover": "al.picUrl || album.picUrl",
-                  "badge": "al.name || album.name"
+                  "badge": "al.name || album.name",
+                  "album": "al.name || album.name",
+                  "sourceTag": "_ | default('wy')"
                 }
               }
             },
@@ -290,11 +298,14 @@
                 "root": "$.data[*]",
                 "fields": {
                   "id": "copyrightId || contentId || song",
+                  "copyrightId": "copyrightId",
                   "title": "song || name | trim",
                   "subtitle": "singer | trim",
                   "artist": "singer | trim",
                   "cover": "picture",
-                  "badge": "quality"
+                  "badge": "quality",
+                  "album": "album || quality",
+                  "sourceTag": "_ | default('mg')"
                 }
               }
             }
@@ -395,9 +406,13 @@
           "params": {
             "id": "${params.id}",
             "kwRid": "${params.kwRid}",
+            "hash": "${params.hash}",
+            "songmid": "${params.songmid}",
+            "copyrightId": "${params.copyrightId}",
             "sourceTag": "${params.sourceTag}",
             "title": "${params.title}",
             "artist": "${params.artist}",
+            "album": "${params.album}",
             "quality": "${params.quality}"
           },
           "fallback": {
@@ -409,10 +424,18 @@
           "op": "http",
           "sourceId": "builtin_resolve_kw",
           "when": {
-            "value": "${vars.resolved.url}",
-            "empty": true
+            "all": [
+              {
+                "value": "${vars.resolved.url}",
+                "empty": true
+              },
+              {
+                "value": "${params.kwRid}",
+                "notEmpty": true
+              }
+            ]
           },
-          "url": "http://nmobi.kuwo.cn/mobi.s?f=web&user=0&source=kwplayerhd_ar_1.1.4.5_tianbao_T1A_qirui.apk&type=convert_url_with_sign&rid=${params.kwRid}&br=${params.quality}",
+          "url": "http://nmobi.kuwo.cn/mobi.s?f=web&user=0&source=kwplayerhd_ar_1.1.4.5_tianbao_T1A_qirui.apk&type=convert_url_with_sign&rid=${params.kwRid}&br=320kmp3",
           "method": "GET",
           "headers": {
             "User-Agent": "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36"
@@ -422,8 +445,16 @@
         {
           "op": "jsonExtract",
           "when": {
-            "value": "${params.kwRid}",
-            "notEmpty": true
+            "all": [
+              {
+                "value": "${vars.resolved.url}",
+                "empty": true
+              },
+              {
+                "value": "${params.kwRid}",
+                "notEmpty": true
+              }
+            ]
           },
           "single": true,
           "root": "$",
@@ -463,10 +494,18 @@
           "op": "http",
           "sourceId": "builtin_resolve_kw",
           "when": {
-            "value": "${vars.kwHit.rid}",
-            "notEmpty": true
+            "all": [
+              {
+                "value": "${vars.resolved.url}",
+                "empty": true
+              },
+              {
+                "value": "${vars.kwHit.rid}",
+                "notEmpty": true
+              }
+            ]
           },
-          "url": "http://nmobi.kuwo.cn/mobi.s?f=web&user=0&source=kwplayerhd_ar_1.1.4.5_tianbao_T1A_qirui.apk&type=convert_url_with_sign&rid=${vars.kwHit.rid}&br=${params.quality}",
+          "url": "http://nmobi.kuwo.cn/mobi.s?f=web&user=0&source=kwplayerhd_ar_1.1.4.5_tianbao_T1A_qirui.apk&type=convert_url_with_sign&rid=${vars.kwHit.rid}&br=320kmp3",
           "method": "GET",
           "headers": {
             "User-Agent": "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36"
@@ -476,8 +515,16 @@
         {
           "op": "jsonExtract",
           "when": {
-            "value": "${vars.kwHit.rid}",
-            "notEmpty": true
+            "all": [
+              {
+                "value": "${vars.resolved.url}",
+                "empty": true
+              },
+              {
+                "value": "${vars.kwHit.rid}",
+                "notEmpty": true
+              }
+            ]
           },
           "single": true,
           "root": "$",
@@ -596,9 +643,13 @@
             "action": "lyric",
             "id": "${params.id}",
             "kwRid": "${params.kwRid}",
+            "hash": "${params.hash}",
+            "songmid": "${params.songmid}",
+            "copyrightId": "${params.copyrightId}",
             "sourceTag": "${params.sourceTag}",
             "title": "${params.title}",
-            "artist": "${params.artist}"
+            "artist": "${params.artist}",
+            "album": "${params.album}"
           },
           "fallback": {
             "lyric": ""
@@ -618,9 +669,13 @@
             "action": "pic",
             "id": "${params.id}",
             "kwRid": "${params.kwRid}",
+            "hash": "${params.hash}",
+            "songmid": "${params.songmid}",
+            "copyrightId": "${params.copyrightId}",
             "sourceTag": "${params.sourceTag}",
             "title": "${params.title}",
-            "artist": "${params.artist}"
+            "artist": "${params.artist}",
+            "album": "${params.album}"
           },
           "fallback": {
             "url": ""
@@ -852,10 +907,15 @@
                         "resolvePlayPipeline": "resolveSongUrl",
                         "params": {
                           "directSource": "auto",
+                          "sourceTag": "${item.sourceTag}",
                           "kwRid": "${item.kwRid}",
+                          "hash": "${item.hash}",
+                          "songmid": "${item.songmid}",
+                          "copyrightId": "${item.copyrightId}",
                           "id": "${item.id}",
                           "title": "${item.title}",
                           "artist": "${item.artist || item.subtitle}",
+                          "album": "${item.album || item.badge}",
                           "quality": "${state.quality}"
                         },
                         "title": "${item.title}",
@@ -1176,9 +1236,15 @@
                             "resolvePlayPipeline": "resolveSongUrl",
                             "params": {
                               "directSource": "auto",
+                              "sourceTag": "${item.sourceTag}",
+                              "kwRid": "${item.kwRid}",
+                              "hash": "${item.hash}",
+                              "songmid": "${item.songmid}",
+                              "copyrightId": "${item.copyrightId}",
                               "id": "${item.id}",
                               "title": "${item.title}",
-                              "artist": "${item.artist}",
+                              "artist": "${item.artist || item.subtitle}",
+                              "album": "${item.album || item.badge}",
                               "quality": "${state.quality}"
                             },
                             "title": "${item.title}",
@@ -1386,10 +1452,15 @@
                         "resolvePlayPipeline": "resolveSongUrl",
                         "params": {
                           "directSource": "auto",
+                          "sourceTag": "${item.sourceTag}",
                           "kwRid": "${item.kwRid}",
+                          "hash": "${item.hash}",
+                          "songmid": "${item.songmid}",
+                          "copyrightId": "${item.copyrightId}",
                           "id": "${item.id}",
                           "title": "${item.title}",
                           "artist": "${item.artist || item.subtitle}",
+                          "album": "${item.album || item.badge}",
                           "quality": "${state.quality}"
                         },
                         "title": "${item.title}",
@@ -1479,10 +1550,16 @@
                         "mediaType": "audio",
                         "resolvePlayPipeline": "resolveSongUrl",
                         "params": {
+                          "directSource": "auto",
+                          "sourceTag": "${item.sourceTag}",
                           "kwRid": "${item.kwRid}",
+                          "hash": "${item.hash}",
+                          "songmid": "${item.songmid}",
+                          "copyrightId": "${item.copyrightId}",
                           "id": "${item.id}",
                           "title": "${item.title}",
-                          "artist": "${item.artist}",
+                          "artist": "${item.artist || item.subtitle}",
+                          "album": "${item.album || item.badge}",
                           "quality": "${state.quality}"
                         },
                         "title": "${item.title}",
@@ -1634,10 +1711,15 @@
                         "resolvePlayPipeline": "resolveSongUrl",
                         "params": {
                           "directSource": "auto",
+                          "sourceTag": "${item.sourceTag}",
                           "kwRid": "${item.kwRid}",
+                          "hash": "${item.hash}",
+                          "songmid": "${item.songmid}",
+                          "copyrightId": "${item.copyrightId}",
                           "id": "${item.id}",
                           "title": "${item.title}",
                           "artist": "${item.artist || item.subtitle}",
+                          "album": "${item.album || item.badge}",
                           "quality": "${state.quality}"
                         },
                         "title": "${item.title}",
@@ -1780,9 +1862,15 @@
                     "resolvePlayPipeline": "resolveSongUrl",
                     "params": {
                       "directSource": "auto",
+                      "sourceTag": "${item.sourceTag}",
+                      "kwRid": "${item.kwRid}",
+                      "hash": "${item.hash}",
+                      "songmid": "${item.songmid}",
+                      "copyrightId": "${item.copyrightId}",
                       "id": "${item.id}",
                       "title": "${item.title}",
-                      "artist": "${item.artist}",
+                      "artist": "${item.artist || item.subtitle}",
+                      "album": "${item.album || item.badge}",
                       "quality": "${state.quality}"
                     },
                     "title": "${item.title}",
