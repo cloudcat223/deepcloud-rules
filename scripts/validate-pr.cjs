@@ -13,12 +13,10 @@ const fs = require('fs');
 const path = require('path');
 const { validateCapabilityOnboardingGuide } = require('./capability-onboarding-contract.cjs');
 const { validateBootstrapDirectory } = require('./bootstrap-contract.cjs');
+const { ALLOWED_CATEGORIES, VERSION_REGEX } = require('./issue-to-pr-parser.cjs');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const RULES_DIR = path.join(ROOT_DIR, 'rules');
-
-// 允许的规则顶层分类
-const ALLOWED_CATEGORIES = ['video', 'short_drama', 'audio', 'audiobook', 'capability', 'comic', 'crawler', 'tool'];
 
 // 恶意/高危敏感特征正则（IPv4 片段严格要求前后数字边界，避免误杀 Chrome/110.0.0.0 或 110.42.x.x）
 const DANGEROUS_PATTERNS = [
@@ -65,6 +63,22 @@ function scanRules() {
       if (fs.existsSync(metaJsonPath)) {
         try {
           metaData = JSON.parse(fs.readFileSync(metaJsonPath, 'utf8'));
+          if (!metaData || typeof metaData !== 'object' || Array.isArray(metaData)) {
+            issues.push(`[${cat.name}/${slug}] meta.json 必须是对象`);
+            metaData = null;
+          } else {
+            if (!String(metaData.title || metaData.name || '').trim()) {
+              issues.push(`[${cat.name}/${slug}] meta.json 缺失必填字段 title/name`);
+            }
+            const metaCat = metaData.category ? String(metaData.category).trim().toLowerCase() : '';
+            const isVirtualCapabilityInTool = cat.name === 'tool' && metaCat === 'capability';
+            if (metaCat && metaCat !== cat.name && !isVirtualCapabilityInTool) {
+              issues.push(`[${cat.name}/${slug}] meta.json 分类 (${metaData.category}) 与目录分类 (${cat.name}) 不一致`);
+            }
+            if (metaData.version !== undefined && !VERSION_REGEX.test(String(metaData.version).trim())) {
+              issues.push(`[${cat.name}/${slug}] meta.json 版本号格式不合法: ${metaData.version}`);
+            }
+          }
         } catch (err) {
           issues.push(`[${cat.name}/${slug}] meta.json 不是合法的 JSON: ${err.message}`);
         }
